@@ -82,8 +82,8 @@ en 79 declaraciones. Un sistema que no cubre los casos reales no se usa.
 Si hace falta un escalón nuevo, se suma acá y se documenta. Lo que no se hace
 es volver a escribir un rem suelto.
 
-Los fondos alternan entre tres: `color-bg` (#0a0a0a), `color-surface`
-(#141414) y `color-pasto` (#0d130c con textura). Dos secciones seguidas nunca
+El lima es sólo para acción y para lo elegido (Bloque 16); los adornos van en tiza. Los fondos alternan entre tres: `color-bg` (#0e1410, verde noche), `color-surface`
+(#141b16) y `color-pasto` (#0d130c con textura). Dos secciones seguidas nunca
 comparten fondo.
 
 ---
@@ -176,7 +176,7 @@ sumar una sección más son dos selectores.
 
 | Fondo | Modo | Por qué |
 |---|---|---|
-| `color-surface` (#141414) | `overlay`, opacidad 0.055 | Ahí overlay rinde. |
+| `color-surface` (#141b16) | `overlay`, opacidad 0.055 | Ahí overlay rinde. |
 | `color-bg` (#0a0a0a) | `screen`, opacidad 0.05 | Overlay da `2 × fondo × fuente`: con un fondo al 4% de luminancia el ruido queda en nada por más que se suba la opacidad. `screen` sí levanta los negros. |
 
 Ese fue un error real: se le puso grain a Parquización con `overlay` y quedó
