@@ -147,7 +147,7 @@ gratis.
 
 **Las cuatro etiquetas del sistema, de menos a más peso.**
 
-Todas van en mayúscula, en DM Sans, con `letter-spacing`. La diferencia es
+Todas van en mayúscula, en Sofia Sans, con `letter-spacing`. La diferencia es
 cuánto interrumpen.
 
 | | Qué es | Dónde |

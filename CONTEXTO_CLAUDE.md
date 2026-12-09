@@ -555,6 +555,21 @@ franja de cierre nueva antes de Contacto: "Tu cancha, lista para jugar" +
 "Pedí tu presupuesto" (mismo nombre que el botón del hero). Se mueve al
 entrar y después se queda quieta y deja de dibujar.
 
+**Bloque 15 — Tipografía deportiva (09-12-2026), rama `rediseno-visual`**
+Fase 1 de `docs/PLAN-IDENTIDAD.md`, combinación **B** elegida por Sebas.
+Fuentes alojadas en `fonts/` (OFL, licencias al lado), sin Google Fonts:
+- Sofia Sans Extra Condensed itálica 800–900 en mayúscula: títulos, logo, menú.
+- Sofia Sans: texto (cuerpo sube a 17px, bajadas a 18px, tarjetas a 16px).
+- Tourney itálica angosta: sólo etiquetas de los botones de deportes.
+- Anybody itálica ancha: sólo cifras cortas (pasos del Proceso, contador de tabs).
+Respaldos con medidas ajustadas (`Titulos Respaldo`, `Texto Respaldo`) para
+que el cambio de fuente no mueva nada. La CSP de `vercel.json` ya no permite
+dominios de Google. `main.js` espera a Sofia Sans Extra Condensed para partir
+"Grupo CESPAD" en letras.
+Medido contra `main`: CLS 0 en celu y compu (main: 0,061 en compu), LCP igual
+(≈350 ms), 60 fps. Inspector de gusto: 10 FAIL (main 12); los que quedan son
+de la fase 2 (etiquetas sobre títulos, numeración, vidrio, sombras).
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
 - El **hero de 5 paneles** con selector de deporte. Es lo más distintivo del

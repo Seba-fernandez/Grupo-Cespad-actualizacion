@@ -26,25 +26,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
 
-  <!-- Fuentes: preconnect + carga no bloqueante -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- Preload de las 2 fuentes del above-the-fold (hero-brand y hero-kicker/
-       hero-subtitle) para evitar el CLS por swap de fuente. URLs verificadas
-       contra el CSS real de Google Fonts (no las URLs viejas del pedido). -->
+  <!-- Fuentes propias, alojadas en el sitio (Bloque 15). Se precargan las
+       dos del primer pantallazo: títulos (Sofia Sans Extra Condensed
+       itálica) y texto (Sofia Sans). Tourney y Anybody se piden solas
+       cuando aparece algo que las usa. Licencias OFL en /fonts. -->
   <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="https://fonts.gstatic.com/s/bebasneue/v16/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" />
+    href="fonts/sofia-sans-extra-condensed-italic.woff2" />
   <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2" />
-
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap"
-    media="print" onload="this.media='all'" />
-  <noscript>
-    <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" />
-  </noscript>
+    href="fonts/sofia-sans.woff2" />
 
   <link rel="preload" as="image" href="img/aereo-tenis.webp" fetchpriority="high" />
 
@@ -56,6 +45,58 @@
        estas mismas reglas vuelven a matchear sin efecto visual.
        ============================================================ -->
   <style>
+    /* Fuentes (Bloque 15). Las "Respaldo" son Arial con las medidas
+       ajustadas para ocupar lo mismo que la fuente real mientras carga:
+       así el cambio de fuente no mueve la página (CLS). Medidas sacadas
+       de los archivos con fontTools. */
+    @font-face {
+      font-family: 'Sofia Sans Extra Condensed';
+      src: url('fonts/sofia-sans-extra-condensed-italic.woff2') format('woff2');
+      font-weight: 1 1000;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Sofia Sans';
+      src: url('fonts/sofia-sans.woff2') format('woff2');
+      font-weight: 1 1000;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Tourney';
+      src: url('fonts/tourney-italic.woff2') format('woff2');
+      font-weight: 100 900;
+      font-stretch: 75% 125%;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Anybody';
+      src: url('fonts/anybody-italic.woff2') format('woff2');
+      font-weight: 100 900;
+      font-stretch: 50% 150%;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Titulos Respaldo';
+      src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+      font-style: italic;
+      size-adjust: 58.7%;
+      ascent-override: 153.4%;
+      descent-override: 51.1%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: 'Texto Respaldo';
+      src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+      size-adjust: 94.3%;
+      ascent-override: 95.4%;
+      descent-override: 31.8%;
+      line-gap-override: 0%;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html { font-size: 100%; scroll-behavior: smooth; overflow-x: hidden; }
@@ -94,8 +135,10 @@
       --accent-20: rgba(var(--accent-rgb), 0.20);
       --hairline: rgba(255, 255, 255, 0.06);
 
-      --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
-      --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Sofia Sans Extra Condensed', 'Titulos Respaldo', 'Arial Narrow', sans-serif;
+      --font-body: 'Sofia Sans', 'Texto Respaldo', system-ui, -apple-system, sans-serif;
+      --font-tab: 'Tourney', var(--font-display);
+      --font-num: 'Anybody', var(--font-display);
 
       /* Tipografía — escala. Antes había 29 tamaños sueltos en 47 declaraciones
          y ni un token, mientras color, espaciado, radios, sombras y transiciones
@@ -106,10 +149,10 @@
       --text-2xs: 0.75rem;     /* 12px — etiquetas micro en mayúscula */
       --text-xs: 0.8125rem;    /* 13px — eyebrows, badges, pies, errores */
       --text-sm: 0.875rem;     /* 14px — labels de formulario */
-      --text-md: 0.9375rem;    /* 15px — texto de tarjeta y de lista */
-      --text-base: 1rem;       /* 16px — cuerpo y inputs (menos ya hace zoom iOS) */
-      --text-lg: 1.0625rem;    /* 17px — bajadas de sección */
-      --text-xl: 1.5rem;       /* 24px — títulos de tarjeta (Bebas) */
+      --text-md: 1rem;         /* 16px — texto de tarjeta y de lista */
+      --text-base: 1.0625rem;  /* 17px — cuerpo e inputs (16 o más evita el zoom de iOS) */
+      --text-lg: 1.125rem;     /* 18px — bajadas de sección */
+      --text-xl: 1.5rem;       /* 24px — títulos de tarjeta */
       --text-2xl: 1.6rem;      /* 25.6px — label de tab en desktop */
       --text-3xl: 2.2rem;      /* 35.2px — encabezado de comparativa */
       --text-4xl: 3rem;        /* 48px — número de paso del proceso */
@@ -239,8 +282,11 @@
       gap: 0.45em;
       line-height: 1;
       font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 800;
+      text-transform: uppercase;
       font-size: clamp(1.4rem, 3vw, 2rem);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.02em;
       color: var(--color-white);
       transition: color var(--transition-fast);
     }
@@ -265,6 +311,9 @@
       flex-direction: column;
       align-items: center;
       font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 800;
+      text-transform: uppercase;
       background-color: rgba(10, 10, 10, 0.97);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -293,7 +342,7 @@
 
     .nav-cta {
       margin-top: var(--space-8);
-      font-weight: 500;
+      font-weight: 800;
       background-color: var(--color-accent);
       color: #0a0a0a;
     }
@@ -482,8 +531,10 @@
 
     .sport-panel-label {
       font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 800;
       font-size: clamp(0.95rem, 3.4vw, 1.6rem);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--color-white);
       white-space: nowrap;
@@ -531,22 +582,26 @@
     .hero-brand {
       display: block;
       font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 900;
+      text-transform: uppercase;
       font-size: clamp(3.5rem, min(14vw, 18svh), 10rem);
       line-height: 0.9;
-      letter-spacing: 0.02em;
+      letter-spacing: 0;
       color: var(--color-white);
       text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
     }
 
     /* Bloque 13: la marca va siempre en una sola línea y el hero no
-       deja que su contenido lo ensanche. Mientras carga Bebas, la fuente de
-       respaldo es más ancha: antes partía la marca en dos y al llegar Bebas
-       el hero se achicaba de golpe (CLS 0,06 en main). En Bebas siempre
+       deja que su contenido lo ensanche. Mientras carga la fuente de títulos,
+       la de respaldo puede ser más ancha: antes partía la marca en dos y al
+       llegar la real el hero se achicaba de golpe (CLS 0,06 en main). Con la
+       fuente real siempre
        entra en una línea. */
     .hero { grid-template-columns: minmax(0, 1fr); }
 
     /* Ancho fijo para el contenido del hero y sus textos: si se ajustan al
-       texto, cambian de ancho cuando la fuente de respaldo pasa a Bebas, y
+       texto, cambian de ancho cuando la fuente de respaldo pasa a la real, y
        cada caja que se corre suma CLS. Con ancho fijo sólo se reacomoda el
        texto adentro, y eso no cuenta como corrimiento. */
     .hero-content { min-width: 0; width: 100%; }

@@ -67,7 +67,7 @@ def main():
                     for t in ds[f]['tokens']}
     # Los glass-frost/sheen/rim/filter son gradientes y filtros: el formato de
     # tokens no los admite, se explican en prosa en el README.
-    prosa = {'accent-rgb', 'font-display', 'font-body', 'reveal-delay',
+    prosa = {'accent-rgb', 'font-display', 'font-body', 'font-tab', 'font-num', 'reveal-delay',
              'glass-frost', 'glass-sheen', 'glass-rim', 'glass-filter',
              'title-lg', 'title-sm'}
     prosa |= {n for n in reales if n.startswith('text-')}

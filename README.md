@@ -24,7 +24,7 @@ lo va a mantener alguien que no necesariamente sabe npm.
 ## Stack
 
 HTML5 semántico, CSS3 con custom properties, JS vanilla en IIFEs. Deploy en
-Vercel, una preview por rama, con dominio propio y DNS en Cloudflare. Fuentes: Bebas Neue + DM Sans.
+Vercel, una preview por rama, con dominio propio y DNS en Cloudflare. Fuentes alojadas en el sitio: Sofia Sans Extra Condensed (títulos), Sofia Sans (texto), Tourney (botones de deportes) y Anybody (números), todas con licencia OFL.
 Métricas con Vercel Analytics y mapas de calor con Microsoft Clarity.
 
 Cada módulo de `main.js` hace early-return si su markup no existe, así que se

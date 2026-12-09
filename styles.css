@@ -96,8 +96,14 @@
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 
   /* Tipografía */
-  --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
-  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  /* Bloque 15: fuentes alojadas en el sitio (los @font-face están en el CSS
+     crítico de index.html, junto con las de respaldo de medidas ajustadas).
+     Títulos: Sofia Sans Extra Condensed itálica. Texto: Sofia Sans.
+     Botones de deportes: Tourney. Números grandes: Anybody ancha. */
+  --font-display: 'Sofia Sans Extra Condensed', 'Titulos Respaldo', 'Arial Narrow', sans-serif;
+  --font-body: 'Sofia Sans', 'Texto Respaldo', system-ui, -apple-system, sans-serif;
+  --font-tab: 'Tourney', var(--font-display);
+  --font-num: 'Anybody', var(--font-display);
 
   /* Tipografía — escala. Antes había 29 tamaños sueltos en 47 declaraciones
      y ni un token, mientras color, espaciado, radios, sombras y transiciones
@@ -108,10 +114,10 @@
   --text-2xs: 0.75rem;     /* 12px — etiquetas micro en mayúscula */
   --text-xs: 0.8125rem;    /* 13px — eyebrows, badges, pies, errores */
   --text-sm: 0.875rem;     /* 14px — labels de formulario */
-  --text-md: 0.9375rem;    /* 15px — texto de tarjeta y de lista */
-  --text-base: 1rem;       /* 16px — cuerpo y inputs (menos ya hace zoom iOS) */
-  --text-lg: 1.0625rem;    /* 17px — bajadas de sección */
-  --text-xl: 1.5rem;       /* 24px — títulos de tarjeta (Bebas) */
+  --text-md: 1rem;         /* 16px — texto de tarjeta y de lista */
+  --text-base: 1.0625rem;  /* 17px — cuerpo e inputs (16 o más evita el zoom de iOS) */
+  --text-lg: 1.125rem;     /* 18px — bajadas de sección */
+  --text-xl: 1.5rem;       /* 24px — títulos de tarjeta */
   --text-2xl: 1.6rem;      /* 25.6px — label de tab en desktop */
   --text-3xl: 2.2rem;      /* 35.2px — encabezado de comparativa */
   --text-4xl: 3rem;        /* 48px — número de paso del proceso */
@@ -487,7 +493,7 @@ button {
 }
 
 /* Segundo peso: secciones de apoyo. El letter-spacing sube un punto porque
-   a menor cuerpo, Bebas necesita más aire para no cerrarse. */
+   a menor cuerpo, la letra condensada necesita más aire para no cerrarse. */
 .section-title--sm {
   font-size: var(--title-sm);
   letter-spacing: 0.07em;
@@ -609,7 +615,7 @@ button {
 
 .nav-cta {
   margin-top: var(--space-8);
-  font-weight: 500;
+  font-weight: 800;
   background-color: var(--color-accent);
   color: #0a0a0a;
 }
@@ -3131,14 +3137,14 @@ button {
    ============================================================ */
 
 /* --- Marca del hero: ola letra por letra ---
-   main.js parte "Grupo CESPAD" en letras recién cuando Bebas ya cargó
+   main.js parte "Grupo CESPAD" en letras recién cuando la fuente de títulos ya cargó
    (así las letras no cambian de lugar con el cambio de fuente, que es lo
    que suma CLS) y cada letra hace una ola que arranca y termina en
    reposo. Nunca arranca transparente: el LCP no se toca. */
 .hero { grid-template-columns: minmax(0, 1fr); }
 
 /* Ancho fijo para el contenido del hero y sus textos: si se ajustan al
-   texto, cambian de ancho cuando la fuente de respaldo pasa a Bebas, y
+   texto, cambian de ancho cuando la fuente de respaldo pasa a la real, y
    cada caja que se corre suma CLS. Con ancho fijo sólo se reacomoda el
    texto adentro, y eso no cuenta como corrimiento. */
 .hero-content { min-width: 0; width: 100%; }
@@ -3479,6 +3485,81 @@ button {
     top: calc(var(--space-24) + var(--num) / 2);
     left: calc(50% + var(--num) * 0.55);
     width: calc(100% - var(--num) * 1.1);
+  }
+}
+
+/* --- Bloque 15: tipografía deportiva ---
+   Sofia Sans Extra Condensed no es sólo mayúsculas (Bebas sí): por eso
+   cada lugar que usa la letra de títulos lleva text-transform. Va en
+   itálica y negra, con menos espaciado que Bebas (se cierra menos). */
+:is(.section-title, .logo, .nav, .sport-panel-label, .hero-brand,
+    .deporte-detail-title, .por-que-title, .comparativa-heading,
+    .proceso-step-title, .insumo-nombre, .footer-brand, .cierre-titulo) {
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+:is(.section-title, .hero-brand, .deporte-detail-title, .comparativa-heading,
+    .footer-brand, .cierre-titulo) {
+  letter-spacing: 0;
+}
+
+:is(.logo, .nav, .sport-panel-label, .por-que-title, .proceso-step-title,
+    .insumo-nombre) {
+  letter-spacing: 0.02em;
+}
+
+.hero-brand,
+.cierre-titulo {
+  font-weight: 900;
+}
+
+/* Botones de deportes: Tourney, angosta. */
+.deportes-tab-label {
+  font-family: var(--font-tab);
+  font-style: italic;
+  font-weight: 700;
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Números grandes: Anybody ancha. Sólo cifras cortas: en textos largos
+   la versión ancha queda chica en el celular. */
+.stat-number,
+.proceso-number {
+  font-family: var(--font-num);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 135%;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 992px) {
+  /* Anybody ancha ocupa casi el doble que Bebas: número un poco más chico
+     y la línea entre pasos arranca más lejos del centro. */
+  .proceso-steps {
+    --num: clamp(3.25rem, 5.5vw, 5.5rem);
+  }
+
+  /* El título de Parquización vive en media columna: a tamaño completo
+     caía en tres renglones. */
+  .parquizacion-text .section-title {
+    font-size: clamp(2.5rem, 3.6vw, 3.25rem);
+  }
+
+  .proceso-step:not(:last-child)::after {
+    left: calc(50% + var(--num) * 1);
+    width: calc(100% - var(--num) * 2);
+  }
+
+  .deportes-tab::after {
+    font-family: var(--font-num);
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 125%;
+    letter-spacing: 0;
   }
 }
 

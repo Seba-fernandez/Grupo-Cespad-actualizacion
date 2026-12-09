@@ -107,8 +107,14 @@ correcto — en una pantalla angosta no querés 64px ni en la sección principal
 
 ## Tipografía
 
-**Bebas Neue** para display, siempre en mayúscula y con letter-spacing.
-**DM Sans** para todo lo demás. Dos familias, ninguna más.
+Combinación B (Bloque 15), alojada en `fonts/`:
+
+- **Sofia Sans Extra Condensed**, itálica, 800–900 y en mayúscula: títulos, logo y menú.
+- **Sofia Sans**: todo el texto de lectura.
+- **Tourney**, itálica y angosta (75%): sólo las etiquetas de los botones de deportes.
+- **Anybody**, itálica y ancha (135%): sólo cifras cortas (contadores, pasos del Proceso).
+
+Cada familia tiene un solo trabajo. Si aparece un uso nuevo, entra en una de las cuatro.
 
 La escala tiene diez escalones y **no se sale de ahí**. Antes había 29 tamaños
 sueltos, once de ellos entre 11 y 15px: diferencias que nadie distingue y que

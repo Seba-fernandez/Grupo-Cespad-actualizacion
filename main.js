@@ -615,7 +615,7 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
   if (REDUCED_MOTION) return;
 
   // --- Marca del hero: ola letra por letra ---
-  // Se parte recién cuando Bebas cargó (si se parte antes, el cambio de
+  // Se parte recién cuando la fuente de títulos cargó (si se parte antes, el cambio de
   // fuente mueve cada letra y eso suma CLS). Si la fuente tarda más de 4 s
   // o la persona ya bajó, no se anima. Al terminar, la marca vuelve a ser
   // texto plano: no quedan 12 spans colgando en el DOM.
@@ -626,24 +626,24 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
     // cuadro que el cambio de fuente.
     const despuesDelCambio = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
     // Ojo: document.fonts.load() responde al toque si la hoja de Google
-    // Fonts todavía no llegó (no hay ninguna Bebas registrada). Por eso se
-    // espera a que haya una Bebas con estado "loaded" de verdad.
-    const bebasLista = () => {
+    // Fonts todavía no llegó (no hay ninguna fuente de títulos registrada). Por eso se
+    // espera a que haya una fuente de títulos con estado "loaded" de verdad.
+    const titulosLista = () => {
       try {
         return [...document.fonts].some((f) =>
-          f.family.replace(/["']/g, '') === 'Bebas Neue' && f.status === 'loaded');
+          f.family.replace(/["']/g, '') === 'Sofia Sans Extra Condensed' && f.status === 'loaded');
       } catch { return false; }
     };
-    const esperarBebas = () => new Promise((listo) => {
-      if (bebasLista()) { listo(); return; }
+    const esperarTitulos = () => new Promise((listo) => {
+      if (titulosLista()) { listo(); return; }
       const alCargar = () => {
-        if (!bebasLista()) return;
+        if (!titulosLista()) return;
         document.fonts.removeEventListener('loadingdone', alCargar);
         listo();
       };
       document.fonts.addEventListener('loadingdone', alCargar);
     });
-    esperarBebas().then(() => despuesDelCambio(() => {
+    esperarTitulos().then(() => despuesDelCambio(() => {
       if (performance.now() > 4000 || window.scrollY > window.innerHeight / 2) return;
       const texto = marca.textContent;
       const lector = document.createElement('span');

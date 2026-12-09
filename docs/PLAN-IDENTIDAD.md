@@ -63,7 +63,7 @@ Por qué A: títulos y números son la misma familia en dos anchos, y ese juego 
 
 Peso: Anybody 62 KB + Tourney 32 KB + Sofia Sans 40 KB = 134 KB (con Sofia Sans Extra Condensed, 41 KB más en B y C). Alojadas en el sitio, con precarga de la de títulos.
 
-> ⚠️ Pendiente: Sebas elige A, B o C.
+**Elegida: B · Camiseta** (Sebas, 2026-12-09). Aplicada en el Bloque 15 (fase 1).
 
 Reglas:
 
