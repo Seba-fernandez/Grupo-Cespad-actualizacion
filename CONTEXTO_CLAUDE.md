@@ -178,7 +178,7 @@ El artifact **https://claude.ai/artifact/7j4tHUo3cRS3DZTtkKnMPm** (privado) es
 el visor, con preview en vivo de cada componente. Es cómodo para mirarlo o
 mostrarlo, pero **si los dos no coinciden, manda la carpeta.**
 
-Las cuatro reglas que más se rompen:
+Las cinco reglas que más se rompen:
 
 1. **Un solo acento.** Si algo necesita destacarse y el acento ya está cerca,
    se cambia el peso o la superficie, no se suma un color.
@@ -187,9 +187,9 @@ Las cuatro reglas que más se rompen:
 3. **Cuatro radios:** contenedor `lg`, tarjeta `md`, control `sm`, pastilla
    `pill`. **Excepción desde el Bloque 16:** los botones principales son
    rectángulos de 4 px (la cancha es un rectángulo).
+4. **El ritmo no se toca:** `space-xl` arriba y abajo en todas las secciones.
 5. **El lima es la señal de acción** (Bloque 16): botones, lo elegido y
    links. Adornos en tiza. Ver `docs/DECISIONES.md` §2.5.
-4. **El ritmo no se toca:** `space-xl` arriba y abajo en todas las secciones.
 
 **Si cambia un token en `styles.css`, se actualiza el sistema en el mismo
 commit.** Para no tener que confiar en que se hizo:
@@ -388,8 +388,8 @@ tumbar el sitio entero sin que nadie se dé cuenta:**
   con Google Fonts y su hash se sacó del CSP el 2026-12-09.) Al primer intento
   el CSP los bloqueó y la página quedaba sin estilos abajo del fold. Se
   resuelven con `'unsafe-hashes'` + el sha256 de cada handler, que está escrito
-  en el `vercel.json`. **Si cambiás el texto de uno de esos dos atributos, hay
-  que recalcular su hash o el sitio se rompe.**
+  en el `vercel.json`. **Si cambiás el texto de ese atributo, hay que recalcular
+  su hash o el sitio se rompe.**
 - `style-src` sí lleva `'unsafe-inline'`, y no hay forma de evitarlo: los
   swatches de color usan `style="--swatch: url(...)"` en el markup, y los
   hashes no aplican a atributos `style`. Es un riesgo mucho menor que el de
