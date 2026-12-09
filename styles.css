@@ -3581,18 +3581,49 @@ button {
 }
 
 .btn--primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   color: var(--color-ink);
   border: 0;
   background-color: var(--color-accent);
-  background-image: url('img/textura-pasto-tile.webp');
-  background-size: 300px auto;
-  background-blend-mode: soft-light;
   box-shadow: none;
+}
+
+.nav-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* La fibra va en una capa aparte al 60 %: conserva el lima de la marca
+   y deja ver el pasto sin ensuciarlo. Al pasar el mouse la fibra se corre
+   apenas, como el césped cuando lo pisan. */
+.btn--primary::before,
+.nav-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: url('img/textura-pasto-tile.webp') 0 0 / 240px auto;
+  mix-blend-mode: soft-light;
+  opacity: 0.6;
+  pointer-events: none;
+  transition: background-position 0.6s var(--ease-out), opacity var(--transition-fast);
+}
+
+.btn--primary:hover::before,
+.btn--primary:focus-visible::before,
+.nav-cta:hover::after,
+.nav-cta:focus-visible::after {
+  background-position: 18px -6px;
+  opacity: 0.75;
 }
 
 .btn--primary:hover,
 .btn--primary:focus-visible {
-  background-color: var(--color-accent-dark);
+  background-color: var(--color-accent);
 }
 
 /* Contacto del menú: mismo botón, sin el anillo que late. */
@@ -3601,9 +3632,6 @@ button {
     border-radius: 4px;
     color: var(--color-ink);
     background-color: var(--color-accent);
-    background-image: url('img/textura-pasto-tile.webp');
-    background-size: 300px auto;
-    background-blend-mode: soft-light;
     animation: none;
   }
 
@@ -3691,7 +3719,7 @@ button {
 /* En tablet el botón a todo el ancho queda desproporcionado: va a la
    izquierda, alineado con el título de la foto. */
 @media (min-width: 600px) and (max-width: 991px) {
-  .deporte-detail-body > .btn {
+  .deportes .deporte-detail-body > .btn {
     justify-self: start;
     margin-inline: var(--space-32);
   }
@@ -3740,8 +3768,8 @@ button {
     align-items: center;
     gap: var(--space-8);
     margin: var(--space-12);
-    padding: var(--space-4);
-    background: rgba(14, 20, 16, 0.78);
+    padding: 0 var(--space-4) 0 0;
+    background: rgba(14, 20, 16, 0.55);
     border: 0;
     border-radius: 999px;
     box-shadow: none;
@@ -3769,20 +3797,32 @@ button {
   }
 
   .deporte-colores-swatches {
-    gap: var(--space-4);
+    gap: 0;
   }
 
+  /* Área táctil de 44 px y círculo visible de 32: el padding queda
+     transparente (background-clip) y el aro es un outline hacia adentro,
+     así la pastilla tapa menos foto sin achicar lo que se puede tocar. */
   .deporte-colores .color-swatch {
     flex: 0 0 var(--tap);
     width: var(--tap);
     height: var(--tap);
-    border-width: 2px;
-    border-color: rgba(239, 237, 228, 0.35);
+    padding: 6px;
+    border: 0;
+    background-clip: content-box;
+    background-color: transparent;
+    outline: 1.5px solid rgba(239, 237, 228, 0.45);
+    outline-offset: -6px;
   }
 
   .deporte-colores .color-swatch.is-active {
-    border-color: var(--color-accent);
-    border-width: 3px;
+    outline: 2.5px solid var(--color-accent);
+    outline-offset: -5px;
+  }
+
+  .deporte-colores .color-swatch:focus-visible {
+    outline: 2.5px solid var(--color-white);
+    outline-offset: -3px;
   }
 
   /* El título no se esconde abajo de los colores. */

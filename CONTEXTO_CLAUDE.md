@@ -585,8 +585,22 @@ de la fase 2 (etiquetas sobre títulos, numeración, vidrio, sombras).
   deportes (antes saltaba 170 px entre pádel/tenis y el resto).
 Medido: CLS 0, LCP ≈310–350 ms, formulario y colores andando.
 
+**Bloque 16b — Ajustes que pidió Sebas (09-12-2026)**
+- **A Sebas le gusta** la selección de colores de césped **dentro de la foto**
+  de cada deporte (celu y tablet, que se ven igual). Se mantiene así. Pidió
+  que tape menos la foto: pastilla más transparente (55 %) y círculos
+  visibles de 32 px, con el área táctil de 44 px intacta (padding
+  transparente + aro con outline hacia adentro). En compu los colores siguen
+  en el cuerpo de la tarjeta, como estaban.
+- **A Sebas le gusta el lima con césped** y lo quiere pulido: la fibra va en
+  una capa aparte (`::before`, soft-light al 60 %, 240 px) para conservar el
+  lima de la marca sin ensuciarlo. Al pasar el mouse la fibra se corre un
+  poco. Mismo tratamiento en Contacto del menú.
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
+- Los **colores de césped sobre la foto** de Deportes en celu y tablet, y el
+  **botón lima con fibra de césped**: los eligió Sebas (Bloque 16b).
 - El **hero de 5 paneles** con selector de deporte. Es lo más distintivo del
   sitio, nadie en el rubro lo hace.
 - El **deep-link** hero → tab de Deportes (medido: tab activo en 42ms).
