@@ -16,6 +16,7 @@
    09. Carrusel de parquización (flechas en desktop, swipe en mobile)
    10. Insumos — la lista marcada arma el mensaje de WhatsApp
    11. Movimiento del Bloque 13 (títulos, imán, luz de cursor)
+   12. Cancha viva: carga diferida del fondo animado (Bloque 14)
    ============================================================ */
 
 'use strict';
@@ -734,4 +735,53 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
       pendiente = null;
     });
   }, { passive: true });
+})();
+
+/* ------------------------------------------------------------
+   12. CANCHA VIVA (Bloque 14)
+   El fondo animado de fibras de césped vive en cancha-viva.js y se
+   descarga recién cuando Deportes o Contacto están a 600px de entrar
+   en pantalla: la carga inicial no paga nada. Con movimiento reducido
+   o con ahorro de datos no se descarga.
+   ------------------------------------------------------------ */
+(function initCanchaViva() {
+  if (REDUCED_MOTION) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  if (!('IntersectionObserver' in window)) return;
+
+  const objetivos = [
+    [$('#deportes'), 'deportes'],
+    [$('#contacto'), 'contacto'],
+  ].filter(([el]) => el);
+  if (!objetivos.length) return;
+
+  let carga = null;
+  const cargar = () => {
+    if (!carga) {
+      carga = new Promise((listo, fallo) => {
+        const s = document.createElement('script');
+        s.src = 'cancha-viva.js';
+        s.onload = listo;
+        s.onerror = fallo;
+        document.head.append(s);
+      });
+    }
+    return carga;
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      io.unobserve(entry.target);
+      const nombre = entry.target.dataset.cancha;
+      cargar()
+        .then(() => window.CanchaViva && window.CanchaViva.crear(entry.target, nombre))
+        .catch(() => {});
+    }
+  }, { rootMargin: '600px 0px' });
+
+  objetivos.forEach(([el, nombre]) => {
+    el.dataset.cancha = nombre;
+    io.observe(el);
+  });
 })();

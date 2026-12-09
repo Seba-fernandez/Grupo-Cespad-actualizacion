@@ -36,6 +36,27 @@ motivo al lado para que no se deshaga sin querer.
 Las fotos de los tabs son las mismas del hero (`img/aereo-*.webp`), que ya
 están en caché cuando se llega a Deportes: **no suman descarga**.
 
+## 2b. Cancha viva: fondo animado con WebGL (Bloque 14)
+
+Fondo de Deportes y Contacto: una pared de fibras de césped (píldoras de
+4x14 px) vista en perspectiva, con olas de viento que la recorren. En la
+cresta la fibra se alarga, se inclina y se prende en verde lima. El cursor
+levanta las fibras que tiene cerca (sólo con mouse). Idea tomada de
+"Micro Slats" de React Bits (David Haz, MIT + Commons Clause); el código de
+`cancha-viva.js` es propio, sin dependencias.
+
+Reglas del fondo, con su motivo:
+
+- **Dos pasadas.** Primero el viento se calcula una vez por fibra, en una textura de un píxel por fibra (unos 10.000 píxeles). Después la pantalla sólo dibuja las píldoras leyendo esa textura. Porque cada fibra ocupa unos 130 píxeles: calcular el viento por píxel costaba 100 veces más. Medido: en celu con CPU 4x pasó de 19 fps y 2,4 s de tareas largas a 60 fps y 0.
+- **Se descarga tarde.** `main.js` pide `cancha-viva.js` recién cuando Deportes o Contacto están a 600 px de entrar en pantalla. La carga inicial no paga nada (verificado: al cargar arriba no se pide).
+- **Dibuja sólo lo que se ve.** Un IntersectionObserver corta el loop cuando la sección sale de pantalla, y `visibilitychange` lo corta con la pestaña oculta.
+- **Resolución tope:** dpr 1 en celu (las fibras de 4 px se ven nítidas igual) y 1.5 en compu. El celu dibuja a 30 cuadros por segundo.
+- **Guardián.** Mide el ritmo real: si promedia más de 34 ms por cuadro en compu o 50 ms en celu (60 cuadros), baja la resolución a la mitad. Si igual no llega, apaga la cancha con un fundido y queda el fondo de siempre.
+- **No arranca** con movimiento reducido, con ahorro de datos, sin WebGL, con 2 núcleos o menos o con 2 GB o menos. Si el navegador pierde el contexto de WebGL, el canvas se saca solo.
+- **Legibilidad.** Una máscara la apaga detrás de los textos que van directo sobre el fondo: el título de Deportes y el centro de Contacto. Contacto además tiene menos brillo lima (`tinte: 0.55`).
+
+> ⚠️ Pendiente: probar en un celular real de gama media y en una compu sin placa de video. En este entorno el WebGL lo dibuja la CPU (SwiftShader). Sirve como peor caso en celu, pero no mide la compu: ahí hasta `main` scrollea a 15 fps sin canvas.
+
 ## 3. Números medidos (2026-12-09)
 
 Chromium con Playwright, CPU con throttling 4x, servido en local, `main` y la
@@ -60,3 +81,12 @@ cuadros por script.
 - **Letras partidas en el HTML desde el inicio**, con entrada desde abajo. CLS de 0,13 en compu: al cambiar la fuente, cada letra se corría. Se reemplazó por la ola que se arma después de la carga.
 - **Esperar Bebas con `document.fonts.load()`.** Respondía antes de que existiera la Bebas y las letras se partían en la fuente de respaldo (CLS de 0,02 a 0,06 según la corrida).
 - **Deportes con 112 px abajo.** Con la sección a pantalla completa no entraba en 900 px. Ahora tiene 40 px abajo, sólo en compu. Es la única sección que rompe el ritmo de `space-112`, y es a propósito.
+
+### Bloque 14 (2026-12-09), celu 390 con CPU 4x y WebGL por CPU (peor caso)
+
+| Versión | LCP | fps quieto en Deportes | fps al scrollear | Tareas largas | CLS |
+|---|---|---|---|---|---|
+| `main` | 332 ms | 60,1 | 59,7 | 0 ms | 0 |
+| Bloque 14 | 368 ms | 60,2 | 54,3 | 0 ms | 0 |
+
+CLS sin la parte del scroll: 1440 → 0,016 · 390 → 0.

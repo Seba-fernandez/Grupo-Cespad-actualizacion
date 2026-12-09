@@ -532,6 +532,18 @@ errores de consola y sin desborde horizontal en 375, 390, 820, 1280 y 1440.
 La rama la subió Claude porque Sebas lo pidió en el chat del 09-12-2026; el
 merge a `main` sigue siendo de Sebas.
 
+**Bloque 14 — Fondos vivos (09-12-2026), rama `bloque-14-fondos-vivos`**
+(sale de `bloque-13-rediseno-visible` y la incluye). Sebas pidió fondos
+animados del estilo de reactbits.dev/backgrounds/micro-slats para dar
+profundidad. Se hizo la **cancha viva**: fibras de césped en perspectiva
+con olas de viento y crestas verde lima, detrás de Deportes y Contacto.
+Archivo nuevo `cancha-viva.js` (WebGL1, sin dependencias, se descarga sólo
+cerca de esas secciones). Reglas, guardián de rendimiento y números en
+`docs/ANIMACION-Y-VELOCIDAD.md` §2b. Si el fondo no puede correr, quedan
+las franjas de corte quietas (Deportes) y el fondo liso (Contacto).
+Verificado: botones de Deportes, formulario hasta WhatsApp con la cancha
+detrás, movimiento reducido (no descarga el archivo) y CLS (0,016 / 0).
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
 - El **hero de 5 paneles** con selector de deporte. Es lo más distintivo del

@@ -3382,6 +3382,76 @@ button {
   }
 }
 
+/* --- Cancha viva (Bloque 14) ---
+   Canvas de WebGL que arma cancha-viva.js: fibras de césped con olas
+   de viento. Va detrás del contenido, se funde arriba y abajo para no
+   cortar contra la sección vecina y aparece con un fundido la primera
+   vez. Si no hay WebGL o hay movimiento reducido, no existe y queda el
+   fondo de siempre (en Deportes, las franjas de corte). */
+.cancha-viva {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+.cancha-viva.is-on {
+  opacity: 1;
+}
+
+.deportes.has-cancha::after {
+  display: none;
+}
+
+/* En Deportes se apaga detrás del título y la bajada (arriba al centro),
+   que van directo sobre el fondo. El panel tiene su propio vidrio. */
+.deportes .cancha-viva {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
+    radial-gradient(ellipse 48% 26% at 50% 22%, rgba(0, 0, 0, 0.15) 0, rgba(0, 0, 0, 0.15) 50%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
+    radial-gradient(ellipse 48% 26% at 50% 22%, rgba(0, 0, 0, 0.15) 0, rgba(0, 0, 0, 0.15) 50%, #000 100%);
+  mask-composite: intersect;
+}
+
+@media (max-width: 767px) {
+  .deportes .cancha-viva {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%),
+      radial-gradient(ellipse 75% 16% at 50% 14%, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.12) 55%, #000 100%);
+    mask-image:
+      linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%),
+      radial-gradient(ellipse 75% 16% at 50% 14%, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.12) 55%, #000 100%);
+  }
+}
+
+/* En Contacto el texto va directo sobre el fondo: la cancha se apaga en
+   el centro (donde están el texto y el formulario) y queda viva en los
+   bordes. Dos máscaras cruzadas: fundido arriba/abajo y óvalo central. */
+.contacto .cancha-viva {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
+    radial-gradient(ellipse 50% 60% at 50% 50%, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.12) 55%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
+    radial-gradient(ellipse 50% 60% at 50% 50%, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.12) 55%, #000 100%);
+  mask-composite: intersect;
+}
+
+.contacto > .container {
+  position: relative;
+  z-index: 1;
+}
+
 /* --- Proceso más grande en compu ---
    Con la sección a pantalla completa, los números chicos dejaban la mitad
    de la pantalla vacía. La línea se recalcula desde el tamaño del número. */
