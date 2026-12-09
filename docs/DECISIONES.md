@@ -40,8 +40,9 @@ techo es 6,0. Los FAIL que quedan son de la fase 2.
 - **Elegido:** `rediseno-visual`, un commit por paso. Claude sube a esa rama;
   el merge a `main` lo decide Sebas.
 - **Descartado:** una rama por bloque (`bloque-12/13/14`). Se juntaban ramas
-  encadenadas que nadie iba a mergear por separado. Borradas el 2026-12-09
-  porque su contenido entero está en `rediseno-visual`.
+  encadenadas que nadie iba a mergear por separado. Su contenido entero está
+  en `rediseno-visual`; quedan para que Sebas las borre en GitHub (la sesión
+  de Claude no tiene permiso para borrar ramas remotas).
 - **Por qué:** Sebas pidió una sola rama; con cambios encadenados, varias
   ramas sólo suman confusión.
 
