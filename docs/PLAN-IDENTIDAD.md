@@ -101,7 +101,7 @@ La profundidad sale de material real y de capas planas. El vidrio y los brillos 
 
 | Componente | Hoy | Propuesta |
 |---|---|---|
-| Botón principal | Píldora con degradé y resplandor | Rectángulo de esquinas de 2 px, lima plano. La cancha es un rectángulo |
+| Botón principal | Píldora con degradé y resplandor | Rectángulo de esquinas de 4 px, lima con fibra de césped (hecho en los bloques 16 y 16b). La cancha es un rectángulo |
 | Botón secundario | Borde de 1 px | Texto con subrayado grueso blanco tiza |
 | Ceja sobre títulos | 8 en la página | Se eliminan. Si la ceja decía algo útil, pasa al título o a la bajada |
 | Numeración 01-04 | Proceso y Deportes | Proceso pasa a lista ordenada real, donde el orden lo cuenta el tamaño (pasos que crecen). Deportes sin números |
@@ -152,6 +152,7 @@ La escala de la skill copia la del jurado de Awwwards, y ahí los "sitio del dí
 
 ## 8. Lo que Sebas tiene que decidir
 
-1. Tipografía: combinación A (recomendada), B o C de Anybody + Tourney + Sofia Sans.
-2. Si los colores de campo salen del catálogo real (hay que mirar las muestras).
-3. Si Marcelo puede sacar las fotos del punto 3.6 en la próxima obra.
+1. ~~Tipografía~~ → elegida la B (2026-12-09).
+2. Cejas sobre los títulos: fundirlas en título y bajada o reemplazarlas por otro recurso de storytelling (propuesta en `docs/fase-2/`).
+3. Si los colores de campo salen del catálogo real (hay que mirar las muestras).
+4. Si Marcelo puede sacar las fotos del punto 3.6 en la próxima obra.
