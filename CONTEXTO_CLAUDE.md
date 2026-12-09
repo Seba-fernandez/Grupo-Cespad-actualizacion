@@ -467,6 +467,40 @@ sola URL, porque es una landing). El HSTS del `vercel.json` no molestó: el SSL
 se emitió antes de que hiciera falta. **Si algún día cambia el dominio
 canónico, hay que tocar esas seis URLs y los dos archivos.**
 
+**Bloque 12 — Pulido visual (09-12-2026), rama `bloque-12-pulido-visual`.**
+Auditoría con Playwright en 1440x900, 1280x720, 820x1180, 390x844 y 375x667.
+Cuatro cambios chicos, sin tocar copy, paleta, tipografía ni estructura:
+
+1. **Tabs de Deportes sin cajas.** En desktop eran cinco piezas de vidrio
+   con canto, cada una de 165px de alto: competían con la foto y estiraban la
+   sección. Ahora son una lista tipográfica (número `01`-`05`, ícono, nombre)
+   separada por líneas finitas, y el activo lo marca **un indicador que viaja**
+   de un tab al otro (pastilla de acento con el filo izquierdo de siempre).
+   En mobile el mismo indicador corre por debajo del control segmentado, con
+   una raya de acento abajo. Se sacó el canto por tab (`.deportes-tab::before`
+   salió de la lista del canto); el contenedor mobile lo conserva. Sobre los
+   tabs de desktop hay una luz que sigue al cursor (sólo mouse, sólo opacidad).
+   El indicador lo crea `initDeportes` en `main.js` y se mueve sólo con
+   `transform`; sin JS el `.is-active` sigue marcando el tab.
+2. **Deportes entra en una pantalla.** `.deporte-detail` pasó de
+   `min-height: 54rem` fijo a `clamp(36rem, calc(100svh - 11rem), 54rem)`.
+   Al llegar al módulo se ven tabs, foto, colores y botón sin scrollear.
+   La sección bajó de 1361 a 1221px en 1440x900 y de 1361 a 1073px en 1280x720.
+3. **Hero en notebooks bajas.** En 1280x720 medía 739px y los nombres de los
+   deportes quedaban bajo el pliegue. `.hero-brand` usa
+   `min(14vw, 18svh)` (también en el CSS crítico inline) y el padding de abajo
+   en desktop pasó de 40svh a 38svh. Con 900px de alto o más no cambia.
+4. **Línea del Proceso.** Era un trazo de 16px entre columnas que se leía como
+   error de render. Ahora une cada número con el siguiente y se dibuja cuando
+   el paso aparece (`scaleX`/`scaleY`, con el mismo escalón de delay).
+
+Sobre 100vh por sección: se midió y **sólo el hero tiene que ocupar la
+pantalla**. Forzar `min-height: 100dvh` en el resto agrega aire vacío en
+desktop (Proceso mide 0.63 de pantalla) y en mobile no hace nada, porque el
+contenido ya mide entre 1.2 y 2.6 pantallas. El hero sigue con `100svh` y no
+`dvh` a propósito: `dvh` cambia de alto cuando la barra del navegador aparece
+o se esconde, y eso hace saltar el hero mientras se scrollea.
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
 - El **hero de 5 paneles** con selector de deporte. Es lo más distintivo del

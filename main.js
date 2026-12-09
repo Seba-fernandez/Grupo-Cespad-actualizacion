@@ -244,8 +244,54 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
     });
 
     details.forEach((d) => { d.hidden = d.dataset.detail !== sport; });
+    moverIndicador();
     return true;
   };
+
+  // Indicador deslizante (Bloque 12): una sola pieza que viaja al tab
+  // activo. Se mide con offset* (relativo al tablist) y se mueve sólo con
+  // transform. Si algo falla acá, el .is-active del CSS sigue marcando.
+  let indicador = null;
+  function moverIndicador(instantaneo = false) {
+    if (!indicador) return;
+    const tab = tabs.find((t) => t.classList.contains('is-active'));
+    if (!tab || !tab.offsetWidth) return;
+    indicador.classList.toggle('is-instant', instantaneo);
+    const st = indicador.style;
+    st.setProperty('--ind-x', `${tab.offsetLeft}px`);
+    st.setProperty('--ind-y', `${tab.offsetTop}px`);
+    st.setProperty('--ind-w', `${tab.offsetWidth}px`);
+    st.setProperty('--ind-h', `${tab.offsetHeight}px`);
+  }
+
+  if (tablist) {
+    indicador = document.createElement('span');
+    indicador.className = 'deportes-tabs-indicator';
+    indicador.setAttribute('aria-hidden', 'true');
+    tablist.prepend(indicador);
+    tablist.classList.add('has-indicator');
+    moverIndicador(true);
+    // Cambia el layout (rotar el celular, cruzar 992px, cargar la fuente):
+    // se reubica sin animar para que no "viaje" desde la posición vieja.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => moverIndicador(true)).observe(tablist);
+    }
+  }
+
+  // Luz que sigue al cursor sobre los tabs (sólo mouse, 1 vez por frame).
+  if (tablist && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !REDUCED_MOTION) {
+    let pendiente = null;
+    tablist.addEventListener('pointermove', (e) => {
+      const tab = e.target.closest('.deportes-tab');
+      if (!tab || pendiente) return;
+      pendiente = requestAnimationFrame(() => {
+        const r = tab.getBoundingClientRect();
+        tab.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        tab.style.setProperty('--my', `${e.clientY - r.top}px`);
+        pendiente = null;
+      });
+    }, { passive: true });
+  }
 
   // Clicks dentro de la sección: tabs y swatches.
   section.addEventListener('click', (e) => {

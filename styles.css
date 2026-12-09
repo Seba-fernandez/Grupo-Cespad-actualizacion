@@ -301,7 +301,6 @@ button {
 .sport-panel-icon::before,
 .deportes-panel::before,
 .deportes-tabs::before,
-.deportes-tab::before,
 .por-que-item::before,
 .comparativa-col::before,
 .parq-nav::before {
@@ -344,7 +343,6 @@ button {
   .sport-panel-icon,
   .deportes-panel,
   .deportes-tabs,
-  .deportes-tab,
   .por-que-item,
   .comparativa-col,
   .parq-nav {
@@ -354,7 +352,6 @@ button {
   .sport-panel-icon::before,
   .deportes-panel::before,
   .deportes-tabs::before,
-  .deportes-tab::before,
   .por-que-item::before,
   .comparativa-col::before,
   .parq-nav::before {
@@ -814,7 +811,11 @@ button {
 .hero-brand {
   display: block;
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 14vw, 10rem);
+  /* Bloque 12: el min() con svh frena la marca en pantallas bajas
+     (notebook 1280x720): antes el hero medía 739px y los nombres de los
+     deportes quedaban debajo del pliegue. En pantallas de 900px de alto
+     o más no cambia nada. */
+  font-size: clamp(3.5rem, min(14vw, 18svh), 10rem);
   line-height: 0.9;
   letter-spacing: 0.02em;
   color: var(--color-white);
@@ -1159,14 +1160,23 @@ button {
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.deportes-tab:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 20%;
-  width: 1px;
-  height: 60%;
-  background: rgba(255, 255, 255, 0.08);
+/* Separadores verticales del control segmentado: sólo hasta tablet.
+   En desktop el ::after pasa a ser el número de orden del tab. */
+@media (max-width: 991px) {
+  .deportes-tab:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 20%;
+    width: 1px;
+    height: 60%;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .deportes-tab.is-active::after,
+  .deportes-tab.is-active + .deportes-tab::after {
+    opacity: 0;
+  }
 }
 
 .deportes-tab-icon {
@@ -1196,13 +1206,42 @@ button {
   color: var(--color-accent);
 }
 
-.deportes-tab.is-active::after,
-.deportes-tab.is-active + .deportes-tab::after {
-  opacity: 0;
-}
 
 .deportes-tab:focus-visible {
   outline-offset: -3px;
+}
+
+/* --- Indicador deslizante (Bloque 12) ---
+   Una sola pieza que viaja al tab activo en vez de que cada tab prenda su
+   propio fondo: el ojo sigue el movimiento y entiende el cambio. La crea
+   main.js (initDeportes) y le pasa posición y tamaño por custom props;
+   sólo se anima transform. Sin JS no existe y el .is-active de arriba
+   sigue marcando el activo. */
+.deportes-tab {
+  z-index: 1;
+}
+
+.deportes-tabs-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: var(--ind-w, 0);
+  height: var(--ind-h, 0);
+  transform: translate3d(var(--ind-x, 0), var(--ind-y, 0), 0);
+  background: var(--accent-12);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+  pointer-events: none;
+  transition: transform 0.5s var(--ease-out);
+}
+
+/* Primer posicionado (carga, resize): sin viaje, aparece en su lugar. */
+.deportes-tabs-indicator.is-instant {
+  transition: none;
+}
+
+.deportes-tabs.has-indicator .deportes-tab.is-active {
+  background: transparent;
 }
 
 /* --- Card --- */
@@ -1818,10 +1857,19 @@ button {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: -0.5rem;
+  bottom: -1.25rem;
   width: 1px;
-  height: 1rem;
+  height: 2.5rem;
   background: linear-gradient(to bottom, var(--color-accent), transparent);
+  /* Bloque 12: la línea se dibuja cuando aparece el paso, en vez de estar
+     ahí desde antes. Sólo transform. */
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.9s var(--ease-out) calc(var(--reveal-delay, 0ms) + 0.3s);
+}
+
+.proceso-step.is-visible:not(:last-child)::after {
+  transform: none;
 }
 
 .proceso-number {
@@ -2507,14 +2555,19 @@ button {
     gap: 0;
   }
 
+  /* Bloque 12: antes era un trazo de 16px entre columnas que se leía como
+     un error de render. Ahora une un número con el siguiente: arranca a
+     3rem del centro del paso y cruza hasta 3rem antes del próximo. */
   .proceso-step:not(:last-child)::after {
-    left: auto;
-    right: -0.5rem;
+    left: calc(50% + 3rem);
     bottom: auto;
-    top: 3.5rem;
-    width: 1rem;
+    top: 3rem;
+    width: calc(100% - 6rem);
     height: 1px;
-    background: linear-gradient(to right, var(--color-accent), transparent);
+    background: linear-gradient(to right,
+      rgba(var(--accent-rgb), 0.9), rgba(var(--accent-rgb), 0.1));
+    transform: scaleX(0);
+    transform-origin: left;
   }
 }
 
@@ -2718,7 +2771,7 @@ button {
   .hero-content {
     max-width: 55rem;
     margin-inline: auto;
-    padding-block: calc(var(--header-h) + var(--space-32)) 40svh;
+    padding-block: calc(var(--header-h) + var(--space-32)) 38svh;
   }
 
   .sport-panel:hover,
@@ -2766,74 +2819,125 @@ button {
     display: none;
   }
 
+  /* Bloque 12: los tabs dejan de ser cinco cajas de vidrio con canto.
+     Quedan como una lista tipográfica (número, ícono, nombre) sobre el
+     panel, separadas por una línea finita. El único volumen lo tiene el
+     indicador que viaja al activo: así el activo se lee de lejos y los
+     demás no compiten con la foto. */
+  .deportes-tabs {
+    counter-reset: deporte;
+  }
+
   .deportes-tab {
     flex-direction: row;
-    justify-content: space-evenly;
+    justify-content: flex-start;
     gap: var(--space-16);
-    padding: var(--space-16) var(--space-20);
-    /* 4B.2: cada tab es una pieza de cristal propia, con frost, especular
-       concentrado y canto. El tinte es más denso que en 4B.1 porque el tab
-       apoya sobre el panel (que ya es vidrio) y sobre la textura de pasto:
-       con 0.35 los dos vidrios se sumaban en una sopa gris. */
-    background:
-      var(--glass-frost),
-      var(--glass-sheen),
-      linear-gradient(165deg, rgba(14, 19, 11, 0.46), rgba(14, 19, 11, 0.62));
+    padding: var(--space-16) var(--space-24);
     border-radius: var(--radius-md);
-    box-shadow: var(--glass-bevel), var(--shadow-sm);
-    backdrop-filter: var(--glass-filter);
-    -webkit-backdrop-filter: var(--glass-filter);
+    background: transparent;
+    counter-increment: deporte;
+    transition: color var(--transition-fast);
   }
 
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .deportes-tab { background: rgba(14, 19, 11, 0.92); }
+  /* Número de orden. El "/ ''" lo deja fuera del nombre accesible:
+     el lector de pantalla sigue diciendo "Pádel", no "01 Pádel". */
+  .deportes-tab::after {
+    content: counter(deporte, decimal-leading-zero);
+    content: counter(deporte, decimal-leading-zero) / '';
+    position: static;
+    order: -1;
+    width: auto;
+    height: auto;
+    background: none;
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.28);
+    transition: color var(--transition-fast);
   }
 
-  .deportes-tab:not(:last-child)::after {
-    display: none;
+  /* Línea separadora: va en el borde de abajo y se apaga alrededor del
+     activo, que ya tiene su propio volumen. */
+  .deportes-tab:not(:last-child) {
+    background-image: linear-gradient(var(--hairline), var(--hairline));
+    background-size: calc(100% - 2 * var(--space-24)) 1px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+  }
+
+  .deportes-tab.is-active,
+  .deportes-tab:has(+ .deportes-tab.is-active) {
+    background-image: none;
   }
 
   .deportes-tab-icon {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2rem;
+    height: 2rem;
   }
 
   .deportes-tab-label {
     font-size: var(--text-2xl);
     letter-spacing: 0.1em;
+    transition: transform var(--transition-normal) var(--ease-out);
+  }
+
+  /* Luz que sigue al cursor (main.js pasa --mx/--my). Sólo opacidad. */
+  .deportes-tab::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(9rem circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.07), transparent 70%);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+    pointer-events: none;
   }
 
   .deportes-tab:hover:not(.is-active) {
-    background:
-      var(--glass-frost),
-      var(--glass-sheen),
-      linear-gradient(165deg, rgba(22, 30, 18, 0.52), rgba(22, 30, 18, 0.66));
-    transform: translateY(-2px);
-    box-shadow: var(--glass-bevel), var(--shadow-md);
+    background-color: transparent;
+    color: var(--color-text);
+  }
+
+  .deportes-tab:hover:not(.is-active)::before {
+    opacity: 1;
+  }
+
+  .deportes-tab:hover:not(.is-active) .deportes-tab-icon {
+    transform: none;
+  }
+
+  .deportes-tab:hover .deportes-tab-label,
+  .deportes-tab.is-active .deportes-tab-label {
+    transform: translateX(6px);
   }
 
   .deportes-tab.is-active {
-    /* 4B.2: el activo es el mismo cristal teñido de acento. El filo verde
-       de la izquierda (4A) ya no puede ser un border-left, porque el borde
-       es el canto: lo hace un inset box-shadow de 4px, que da lo mismo en
-       pantalla y no descuadra el padding. */
-    background:
-      var(--glass-frost),
-      var(--glass-sheen),
-      linear-gradient(165deg, rgba(var(--accent-rgb), 0.20), rgba(var(--accent-rgb), 0.12));
-    box-shadow:
-      inset 4px 0 0 var(--color-accent),
-      var(--glass-bevel),
-      0 8px 24px rgba(var(--accent-rgb), 0.22);
+    color: var(--color-white);
   }
 
-  /* El canto del activo va en acento, no en blanco. */
-  .deportes-tab.is-active::before {
-    background: linear-gradient(135deg,
-      rgba(var(--accent-rgb), 0.95) 0%,
-      rgba(var(--accent-rgb), 0.45) 30%,
-      rgba(255, 255, 255, 0.35) 55%,
-      rgba(var(--accent-rgb), 0.85) 100%);
+  .deportes-tab.is-active .deportes-tab-icon,
+  .deportes-tab.is-active::after {
+    color: var(--color-accent);
+  }
+
+  /* Indicador en desktop: pastilla de acento con filo a la izquierda,
+     la misma firma que tenía el tab activo (4A), ahora en movimiento. */
+  .deportes-tabs-indicator {
+    border-radius: var(--radius-md);
+    background: linear-gradient(165deg,
+      rgba(var(--accent-rgb), 0.20), rgba(var(--accent-rgb), 0.08));
+    box-shadow:
+      inset 3px 0 0 var(--color-accent),
+      0 8px 24px rgba(var(--accent-rgb), 0.16);
+  }
+
+  /* Sin indicador (JS caído): el activo conserva su fondo propio. */
+  .deportes-tabs:not(.has-indicator) .deportes-tab.is-active {
+    background: linear-gradient(165deg,
+      rgba(var(--accent-rgb), 0.20), rgba(var(--accent-rgb), 0.08));
+    box-shadow: inset 3px 0 0 var(--color-accent);
   }
 
   /* Alto fijo del detalle para todos los deportes: antes cada foto usaba
@@ -2842,8 +2946,13 @@ button {
      saltar la página. Ahora el detalle mide siempre lo mismo y la foto
      (flex:1) ocupa lo que deja el body: más baja en pádel/tenis, más alta
      en fútbol/rugby/hockey. cover recorta los bordes, sin reescalar. */
+  /* Bloque 12: el alto acompaña a la pantalla. 11rem = header (5rem) +
+     padding del panel (4rem) + 2rem de aire, así el módulo entero (tabs,
+     foto, colores y botón) entra en una sola pantalla al llegar a él.
+     Piso de 36rem para que el contenido nunca se apriete; techo en los
+     54rem de antes. */
   .deporte-detail {
-    min-height: 54rem;
+    min-height: clamp(36rem, calc(100svh - 11rem), 54rem);
   }
 
   .deporte-detail-body {

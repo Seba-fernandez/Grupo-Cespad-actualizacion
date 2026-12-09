@@ -20,8 +20,9 @@ el sitio se sentía desarmado sin que se pudiera señalar por qué.
 
 Preguntá qué hace la pieza, no cómo querés que se vea.
 
-- **¿Flota sobre algo?** Elevada. Tarjetas, tabs, botones sobre foto, paneles,
-  flechas del carrusel, íconos de deporte del hero.
+- **¿Flota sobre algo?** Elevada. Tarjetas, botones sobre foto, paneles,
+  flechas del carrusel, íconos de deporte del hero. Los tabs de Deportes no:
+  son filas, y el volumen lo pone el indicador que viaja al activo (Bloque 12).
 - **¿Recibe algo del usuario?** Hundida. Inputs, textarea, el panel que
   contiene los swatches de color.
 
@@ -98,7 +99,7 @@ Esta es la decisión, y es más importante de lo que parece.
 - **Tarjetas en grilla** cuando cada ítem es independiente y se compara con los
   de al lado: Por qué elegirnos, las columnas de la Comparativa.
 - **Un panel con filas** cuando los ítems son una lista: Insumos, los tabs de
-  Deportes en mobile.
+  Deportes (mobile y desktop).
 
 **No estampes tarjetas en todo.** Borde, relleno, radio y sombra cada uno dice
 "objeto separado", y se gastan por rol. Con seis ítems, seis tarjetas son ruido
