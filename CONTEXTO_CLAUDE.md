@@ -10,8 +10,9 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 - **Rama de trabajo:** `rediseno-visual` (bloques 12 a 16b). `main` es lo
   publicado. El merge lo decide Sebas.
 - **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fase 1
-  (tipografía) hecha; fase 3 parcial (color por roles); **la próxima es la
-  fase 2** (sacar marcas de IA: cejas, numeración, vidrio, sombras).
+  (tipografía) hecha; fase 3 parcial (color por roles); **fase 2 en curso**:
+  cejas hechas (Bloque 17); faltan numeración, vidrio, sombras, etiquetas
+  chicas y el badge "Nuestro estándar".
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.
@@ -634,6 +635,25 @@ Medido: CLS 0, LCP ≈310–350 ms, formulario y colores andando.
   lima de la marca sin ensuciarlo. Al pasar el mouse la fibra se corre un
   poco. Mismo tratamiento en Contacto del menú.
 
+**Bloque 17 — Fase 2, cejas fuera y hero ordenado (09-12-2026)**
+Sebas eligió la opción A de `docs/fase-2/cejas-propuesta.md` (capturas en
+`docs/fase-2/img/`), armada por dos subagentes Sonnet encadenados.
+- Se borraron las 10 cejas (7 visibles y 3 de secciones ocultas). Los títulos
+  que iban detrás bajaron un paso de `data-reveal-delay`.
+- Deportes: "Cada deporte pide una cancha distinta". Parquización: "Parquización
+  para tu casa" (a 375 px el título viejo daba 3 renglones).
+- Hero: la marca primero y debajo "Canchas de césped sintético en toda
+  Argentina" en Sofia Sans 600, sin mayúsculas espaciadas, dentro del `h1`.
+  Bajada reducida a una frase; la lista de deportes ya está en los paneles.
+  Sebas pidió menos texto en el medio del hero sin perder SEO.
+- SEO: `<title>` y `og:title` = "Canchas de césped sintético en Córdoba y
+  Argentina | Grupo CESPAD"; meta descripción con qué, deportes, dónde y
+  "presupuesto sin cargo"; `theme-color` verde noche.
+Medido: ningún título pasa de 2 renglones (375/390/1440), nombres de deportes
+del hero dentro de la primera pantalla (575 de 667, 752 de 844), CLS 0,
+LCP 300–304 ms (main 316–352), formulario hasta WhatsApp, tabs y movimiento
+reducido sin errores. Inspector: 8 FAIL (la ceja que queda es el badge).
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
 - Los **colores de césped sobre la foto** de Deportes en celu y tablet, y el
@@ -723,9 +743,9 @@ escribir alguno, se respeta la sustancia listada acá, no la redacción vieja.
 - **Nosotros (sticker):** "Los mejores materiales".
 - **Nosotros (descripción):** "…proyectos de parquización que perduran en el
   tiempo. Combinamos conocimiento y los mejores materiales…".
-- **Deportes (título):** eyebrow "Deporte por deporte" + H2 "Cada uno pide una
-  cancha distinta". (La fase 2 revisa todas las cejas; si se mueve, se
-  conserva la sustancia y lo decide Sebas.) **No volver a enumerar los cinco deportes en el H2**, se
+- **Deportes (título):** H2 "Cada deporte pide una cancha distinta". (Hasta
+  la fase 2 era eyebrow "Deporte por deporte" + "Cada uno pide una cancha
+  distinta"; Sebas aprobó fundirlo el 2026-12-09.) **No volver a enumerar los cinco deportes en el H2**, se
   hace eterno y los nombres ya están en otros cinco lugares de la página.
 - **Deportes (subtítulo):** "Seleccioná tu deporte de interés y conocé los
   detalles de cada uno", con negrita en "Seleccioná tu deporte" y "detalles de
@@ -737,7 +757,13 @@ escribir alguno, se respeta la sustancia listada acá, no la redacción vieja.
 - **Rugby:** usos intensivos y la mejor absorción de impactos.
 - **Hockey:** superficies de arena y de agua, todo tipo de partido, alto nivel.
 - **Parquización:** el mismo césped de clubes adaptado a jardines, quinchos,
-  terrazas y comercios. El gancho es chicos, mascotas y no regar.
+  terrazas y comercios. El gancho es chicos, mascotas y no regar. Desde la
+  fase 2 el H2 es "Parquización para tu casa" y "la misma superficie que pisan
+  los clubes" va en la bajada.
+- **Hero:** h1 = "Grupo CESPAD" + "Canchas de césped sintético en toda
+  Argentina" (debajo, en letra de lectura). Bajada: "Del club profesional al
+  patio de tu casa." Los cinco deportes ya están nombrados en los paneles del
+  hero, en la meta descripción y en el JSON-LD.
 - **Por qué elegirnos:** Alta durabilidad / Instalación / Presupuesto sin cargo.
 - **Comparativa:** 4 ítems por lado. El de CESPAD cierra con postventa y
   seguimiento.

@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="theme-color" content="#0e1410" />
   <meta name="description"
-    content="Grupo CESPAD — Canchas deportivas premium en Argentina. Fútbol, pádel, tenis, hockey y rugby. Del club profesional al patio de tu casa." />
+    content="Venta e instalación de canchas de césped sintético para pádel, tenis, fútbol, rugby y hockey, y parquización. Desde Córdoba a toda Argentina. Presupuesto sin cargo." />
 
-  <title>Grupo CESPAD — Canchas Deportivas Premium</title>
+  <title>Canchas de césped sintético en Córdoba y Argentina | Grupo CESPAD</title>
 
   <!-- Google pide ícono cuadrado en múltiplos de 48px y busca /favicon.ico en la raíz -->
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -18,7 +18,7 @@
   <link rel="canonical" href="https://www.grupocespad.com/" />
 
   <!-- Open Graph. OJO: og:image debe seguir siendo .jpg o .png (WhatsApp/Facebook no leen webp de forma confiable) -->
-  <meta property="og:title" content="Grupo CESPAD — Canchas Deportivas Premium" />
+  <meta property="og:title" content="Canchas de césped sintético en Córdoba y Argentina | Grupo CESPAD" />
   <meta property="og:description"
     content="Fútbol, pádel, tenis, hockey y rugby. Del club profesional al patio de tu casa. Pedí tu presupuesto." />
   <meta property="og:image" content="https://www.grupocespad.com/img/og-image.jpg" />
@@ -561,17 +561,20 @@
 
     .hero-content a { pointer-events: auto; }
 
-    .hero-title { margin-bottom: var(--space-16); }
+    .hero-title { margin-bottom: var(--space-12); }
 
+    /* Fase 2: qué hacemos y dónde, debajo de la marca, en letra de
+       lectura. Sigue dentro del h1 (palabra clave + geo). */
     .hero-kicker {
       display: block;
       font-family: var(--font-body);
-      font-size: clamp(0.72rem, 2.6vw, 0.9rem);
+      font-size: clamp(1.125rem, 2vw, 1.5rem);
       font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--color-accent);
-      margin-bottom: var(--space-8);
+      line-height: 1.25;
+      color: var(--color-white);
+      margin-top: var(--space-12);
+      text-wrap: balance;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
     }
 
     .hero-brand {
@@ -607,8 +610,8 @@
     .hero-brand { white-space: nowrap; }
 
     .hero-subtitle {
-      font-size: clamp(1rem, 2.5vw, 1.35rem);
-      color: rgba(240, 240, 240, 0.92);
+      font-size: clamp(1rem, 1.6vw, 1.125rem);
+      color: var(--color-text-muted);
       max-width: 40rem;
       margin-bottom: var(--space-32);
       line-height: 1.5;
@@ -995,12 +998,11 @@
         <!-- El H1 ahora contiene la keyword + la geo Y la marca.
              Visualmente es idéntico: el kicker ocupa el lugar del eyebrow anterior. -->
         <h1 class="hero-title">
-          <span class="hero-kicker">Canchas de césped sintético en toda Argentina</span>
           <span class="hero-brand">Grupo CESPAD</span>
+          <span class="hero-kicker">Canchas de césped sintético en toda Argentina</span>
         </h1>
         <p class="hero-subtitle">
-          Del club profesional, al patio de tu casa.<br />
-          Pádel, tenis, fútbol, rugby y hockey.
+          Del club profesional al patio de tu casa.
         </p>
         <a href="#contacto" class="btn btn--primary">Pedí tu presupuesto</a>
       </div>
@@ -1063,7 +1065,6 @@
       <div class="container nosotros-inner">
 
         <div class="nosotros-text" data-reveal data-reveal-delay="1">
-          <p class="section-eyebrow">Nuestra historia</p>
           <h2 class="section-title section-title--sm">El detalle es lo que dura.</h2>
           <p class="nosotros-desc">
             En Grupo CESPAD hacemos canchas deportivas de alto nivel y proyectos de
@@ -1099,9 +1100,8 @@
       <div class="container">
 
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Deporte por deporte</p>
-          <h2 class="section-title" data-reveal data-reveal-delay="1">Cada uno pide una cancha distinta</h2>
-          <p class="section-desc" data-reveal data-reveal-delay="2">
+          <h2 class="section-title" data-reveal>Cada deporte pide una cancha distinta</h2>
+          <p class="section-desc" data-reveal data-reveal-delay="1">
             <strong>Seleccioná tu deporte</strong> de interés y conocé los
             <strong>detalles de cada uno</strong>.
           </p>
@@ -1358,10 +1358,9 @@
         </div>
 
         <div class="parquizacion-text" data-reveal data-reveal-delay="1">
-          <p class="section-eyebrow">También en tu casa</p>
-          <h2 class="section-title">Parquización con el mismo césped de los clubes</h2>
+          <h2 class="section-title">Parquización para tu casa</h2>
           <p class="parquizacion-desc">
-            La misma superficie que pisan los clubes, adaptada a la escala de tu casa.
+            La misma superficie que pisan los clubes, adaptada a la escala de cada espacio.
           </p>
           <ul class="parquizacion-list">
             <li><strong>Verde todo el año</strong>, sin riego ni cortes</li>
@@ -1380,8 +1379,7 @@
     <section class="por-que bg-pasto cv-auto" aria-label="Por qué elegirnos">
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Nuestro diferencial</p>
-          <h2 class="section-title section-title--sm" data-reveal data-reveal-delay="1">Por qué elegirnos</h2>
+          <h2 class="section-title section-title--sm" data-reveal>Por qué elegirnos</h2>
         </div>
 
         <div class="por-que-grid">
@@ -1425,9 +1423,8 @@
       <div class="container">
 
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>La diferencia se nota</p>
-          <h2 class="section-title section-title--sm" data-reveal data-reveal-delay="1">Cancha estándar vs cancha CESPAD</h2>
-          <p class="section-desc" data-reveal data-reveal-delay="2">
+          <h2 class="section-title section-title--sm" data-reveal>Cancha estándar vs cancha CESPAD</h2>
+          <p class="section-desc" data-reveal data-reveal-delay="1">
             El precio inicial no siempre refleja el costo real. Comparalo con lo que recibís
             cuando trabajás con nosotros.
           </p>
@@ -1468,8 +1465,7 @@
     <section class="proceso cv-auto" aria-label="Nuestro proceso de trabajo">
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Cómo trabajamos</p>
-          <h2 class="section-title section-title--sm" data-reveal data-reveal-delay="1">De la consulta al primer partido</h2>
+          <h2 class="section-title section-title--sm" data-reveal>De la consulta al primer partido</h2>
         </div>
 
         <ol class="proceso-steps">
@@ -1518,7 +1514,6 @@
       <div class="container insumos-inner">
 
         <div class="insumos-intro" data-reveal>
-          <p class="section-eyebrow">Materiales · sin instalación</p>
           <h2 class="section-title section-title--sm">Insumos, sin instalación</h2>
           <p class="insumos-desc">
             Para constructores, contratistas y clientes que ya tienen quién instale.
@@ -1603,9 +1598,8 @@
     <section class="proyectos cv-auto" id="proyectos" aria-label="Nuestros proyectos" hidden>
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Nuestro trabajo</p>
-          <h2 class="section-title" data-reveal data-reveal-delay="1">Canchas instaladas en toda Argentina</h2>
-          <p class="section-desc" data-reveal data-reveal-delay="2">
+          <h2 class="section-title" data-reveal>Canchas instaladas en toda Argentina</h2>
+          <p class="section-desc" data-reveal data-reveal-delay="1">
             Cada obra habla por nosotros. Un recorrido por algunos de los proyectos que
             instalamos en clubes, casas y espacios públicos.
           </p>
@@ -1628,8 +1622,7 @@
     <section class="testimonios cv-auto" aria-label="Testimonios de clientes" hidden>
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Lo que dicen</p>
-          <h2 class="section-title section-title--sm" data-reveal data-reveal-delay="1">Clientes que ya confían</h2>
+          <h2 class="section-title section-title--sm" data-reveal>Clientes que ya confían</h2>
         </div>
         <div class="testimonios-grid"></div>
       </div>
@@ -1656,7 +1649,6 @@
       <div class="container contacto-inner">
 
         <div data-reveal>
-          <p class="section-eyebrow">Hablemos</p>
           <h2 class="section-title">Pedí tu presupuesto sin cargo</h2>
           <p class="contacto-desc">
             Completá el formulario y te respondemos por <strong>WhatsApp</strong>, con una

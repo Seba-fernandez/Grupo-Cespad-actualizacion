@@ -26,7 +26,7 @@ Las mediciones se hacen siempre igual: Playwright con CPU 4x más lenta,
 | CLS celu | 0 | 0 |
 | LCP celu / compu | ≈340–420 / 330–390 ms | ≈310–380 / 330–390 ms |
 | fps al scrollear | 60 | 60 |
-| Inspector taste-skill | 12 FAIL, 7 WARN | 8 FAIL, 7 WARN |
+| Inspector taste-skill | 12 FAIL, 7 WARN | 8 FAIL, 7 WARN (Bloque 17) |
 | Lugares con lima | ~60 | 8 |
 
 Meta: 8/10 o más en la escala de la skill y cero FAIL. Con FAIL abiertos el
@@ -126,6 +126,21 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   raya lima arriba; la estándar queda en la superficie baja.
 - **Descartado:** cristal teñido de lima con canto degradé y resplandor.
 
+### 2.9 Cejas y hero (Bloque 17, fase 2)
+- **Elegido: A · fundir y sacar.** Las 10 cejas se van; lo que aportaban pasa
+  al título (Deportes, Parquización) o al `h1` del hero.
+- **Descartado: B · entrada de capítulo en negrita.** Obligaba a inventar dos
+  bajadas ("Lo que sostenemos en cada obra", "La consulta no tiene costo") que
+  se leían como relleno, y dejaba Parquización en 3 renglones a 375 px.
+- **Hero:** de 4 bloques de texto (ceja, marca, 2 renglones de bajada) a 3
+  (marca, qué y dónde, una frase). Los deportes siguen nombrados en los
+  paneles, la meta descripción y el JSON-LD.
+- **SEO:** el `<title>` pasó de "Canchas Deportivas Premium" (sin la palabra
+  que se busca ni lugar) a "Canchas de césped sintético en Córdoba y
+  Argentina | Grupo CESPAD".
+- **Proceso:** dos subagentes Sonnet encadenados por archivos del repo (copy →
+  capturas en navegador), Sebas eligió con las capturas.
+
 ---
 
 ## 3. Lecciones de proceso
@@ -147,7 +162,7 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
 | Fase | Qué | Estado |
 |---|---|---|
 | 1 | Tipografía | Hecha (Bloque 15) |
-| 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **Próxima.** Cejas: propuesta en `docs/fase-2/` |
+| 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **En curso.** Cejas hechas (17). Faltan numeración, vidrio, sombras, etiquetas chicas y el badge |
 | 3 | Color y profundidad | Parcial: roles de color hechos (16). Faltan campos de color por capítulo y la línea de cancha como marco |
 | 4 | Secciones que cambian de forma (Por qué elegirnos sin tarjetas, Proceso con pasos que crecen) | Pendiente |
 | 5 | Fotos reales (brief en `PLAN-IDENTIDAD.md` §3.6) | Depende de Marcelo |

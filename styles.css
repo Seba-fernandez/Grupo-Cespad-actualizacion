@@ -798,21 +798,23 @@ button {
   pointer-events: auto;
 }
 
-/* El H1 tiene dos partes: kicker (keyword + geo) y marca.
-   Visualmente es igual que antes; el kicker ocupa el lugar del eyebrow. */
+/* El H1 tiene dos partes: la marca y, debajo, qué hacemos y dónde
+   (palabra clave + geo). Fase 2: dejó de ser ceja en mayúsculas espaciadas
+   y pasó a letra de lectura, una sola jerarquía por renglón. */
 .hero-title {
-  margin-bottom: var(--space-16);
+  margin-bottom: var(--space-12);
 }
 
 .hero-kicker {
   display: block;
   font-family: var(--font-body);
-  font-size: clamp(0.72rem, 2.6vw, 0.9rem);
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-  margin-bottom: var(--space-8);
+  line-height: 1.25;
+  color: var(--color-white);
+  margin-top: var(--space-12);
+  text-wrap: balance;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
 
 .hero-brand {
@@ -830,8 +832,8 @@ button {
 }
 
 .hero-subtitle {
-  font-size: clamp(1rem, 2.5vw, 1.35rem);
-  color: rgba(240, 240, 240, 0.92);
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  color: var(--color-text-muted);
   max-width: 40rem;
   margin-bottom: var(--space-32);
   line-height: 1.5;
@@ -3642,7 +3644,6 @@ button {
 
 /* Adornos en tiza. */
 .section-eyebrow,
-.hero-kicker,
 .deporte-colores-label {
   color: var(--color-text-muted);
 }

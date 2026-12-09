@@ -152,7 +152,7 @@ cuánto interrumpen.
 
 | | Qué es | Dónde |
 |---|---|---|
-| **Eyebrow** | Texto suelto en acento, sin fondo | Arriba de cada título de sección |
+| ~~Eyebrow~~ | **Eliminado en la fase 2 (2026-12-09).** No se vuelve a usar | — |
 | **Pastilla** | Acento al 12% con borde al 20% | Unidad de venta en Insumos, estados |
 | **Badge** | Acento macizo sobre casi negro | Una sola pieza del sitio |
 | **Quieta** | Gris atenuado, sin fondo | Contador del panel de Insumos |
@@ -179,7 +179,6 @@ decora, sacala.
 
 ### Medidas
 
-- Eyebrow: `text-xs` (13px), `letter-spacing: .12em`, peso 600.
 - Pastilla y quieta: `text-2xs` (12px), `letter-spacing: .07em`, peso 600.
 - Badge: `text-2xs`, `letter-spacing: .12em`, peso 700.
 - Todas en `radius-pill`, salvo el eyebrow y la quieta, que no llevan fondo.
@@ -191,19 +190,21 @@ tenue**: ahí el texto desaparece.
 
 ## Título de sección
 
-**El encabezado de una sección: eyebrow, título y bajada opcional.**
+**El encabezado de una sección: título y bajada opcional.**
 
 Los dos pesos y cómo elegirlos están en el README (Jerarquía de títulos). Acá
 va el resto.
 
-### El eyebrow
+### Sin eyebrow (fase 2, 2026-12-09)
 
-Una línea corta arriba del título, en acento, mayúscula, `text-xs` con
-`letter-spacing: .12em`.
+La etiqueta chica en mayúsculas arriba del título se eliminó en todo el sitio:
+es una de las marcas más reconocibles de página hecha con IA, y el 79 % de los
+visitantes escanea, así que **el título tiene que entenderse solo**. Si un
+título necesita contexto, ese contexto va en el título o en la bajada. Detalle
+y opciones descartadas en `docs/fase-2/` y `docs/DECISIONES.md` §2.9.
 
-Tiene que ser una **etiqueta o una afirmación corta**, no una frase. Y ojo con
-un tic que ya apareció: cuatro de nueve empiezan con "Nuestro/a". Si el que
-estás escribiendo también, buscá otra entrada.
+En el hero, "Canchas de césped sintético en toda Argentina" sigue dentro del
+`h1` (palabra clave + geo), debajo de la marca y en letra de lectura.
 
 ### La bajada
 
