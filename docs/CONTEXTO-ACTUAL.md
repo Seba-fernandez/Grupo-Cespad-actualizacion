@@ -22,7 +22,7 @@ fases, `docs/PLAN-IDENTIDAD.md`. Si algo de acá choca con el repo, gana el repo
 ## Dónde vive
 - Repo `Seba-fernandez/Grupo-Cespad-actualizacion`. Publicado: `main` en
   https://www.grupocespad.com/ (Vercel, DNS en Cloudflare).
-- Trabajo actual: rama **`rediseno-visual`** (bloques 12 a 16b). Claude sube a
+- Trabajo actual: rama **`rediseno-visual`** (bloques 12 a 17). Claude sube a
   esa rama; el merge a `main` lo decide Sebas.
 - Ramas viejas para que Sebas borre en GitHub: `bloque-12/13/14`,
   `ccr-fd170781-pkkidn`, `vercelignore-notas` (todo lo útil ya está en
