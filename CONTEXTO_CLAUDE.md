@@ -12,6 +12,7 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 - **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fase 1
   (tipografía) hecha; fase 3 parcial (color por roles); **la próxima es la
   fase 2** (sacar marcas de IA: cejas, numeración, vidrio, sombras).
+- **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.
 - **Elegido por Sebas, no tocar:** tipografía B (Sofia Sans Extra Condensed +
