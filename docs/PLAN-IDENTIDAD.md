@@ -32,15 +32,27 @@ Prueba del competidor: cualquier instalador tiene líneas de cancha. Lo propio d
 
 ### 3.1 Tipografía
 
-Comparación hecha con el texto real de la web: `docs/img/comparacion-tipografia.webp`. Las tres opciones son gratuitas para uso comercial (licencia SIL Open Font License) y se alojan en el propio sitio, sin Google Fonts.
+**Actualizado 2026-12-09:** Sebas pidió letras con más carácter deportivo. La primera tanda (Mona Sans, Big Shoulders, Archivo, en `docs/img/comparacion-tipografia.webp`) quedó como referencia. La comparación nueva está en `docs/img/tipografias-deportivas.webp`: seis letras deportivas puestas sobre el texto real (título, botones de deportes y un número grande), cada título ajustado a dos líneas. Todas tienen licencia SIL Open Font License: gratis, también para uso comercial, y se alojan en el propio sitio.
 
-| | Títulos | Texto | Carácter | Peso |
+| | Letra | Referencia deportiva | Título en 2 líneas a 390 px | Peso |
 |---|---|---|---|---|
-| **A · recomendada** | Mona Sans angosta (ancho 75), negra | Mona Sans normal | Sobria, firme, de empresa seria | 1 archivo, 98 KB |
-| B | Big Shoulders Display, extra negrita | Mona Sans normal | La más deportiva: letra de cartel de estadio | 2 archivos, 134 KB |
-| C | Archivo extra angosta (ancho 62) | Archivo normal | Técnica, de obra | 1 archivo, 90 KB |
+| Hoy | Bebas Neue | — | 51 px | 14 KB |
+| 1 | Anybody, ancha e itálica | Autos de carrera, indumentaria técnica | 20 px | 62 KB |
+| 2 | Big Shoulders Stencil | Esténcil de estadio y de obra: números y marcas pintadas | 41 px | 60 KB |
+| **3** | **Sofia Sans Extra Condensed, itálica** | **Camiseta e indumentaria: letra comprimida, negra e inclinada** | **46 px** | **41 KB** |
+| 4 | Saira, angulosa e itálica | Tecnología deportiva, cronómetros | 44 px | 116 KB por estilo |
+| 5 | Teko | Tablero de resultados | 43 px | 15 KB |
+| 6 | Tourney, itálica | Carteles de campeonato | 33 px | 32 KB |
 
-Por qué A: una sola familia con eje de ancho hace títulos angostos y texto cómodo con un único archivo. Mantiene el espíritu de títulos condensados en mayúsculas (lo que tu sistema ya tiene) y le suma peso y calidad de dibujo. B tiene la misma silueta alta y finita que Bebas, así que el cambio se notaría menos.
+**Recomendación: 3 + 2.**
+
+- **Sofia Sans Extra Condensed itálica** para títulos, botones de deportes y menú. Es la que más se parece a la letra de las marcas deportivas, mantiene el tamaño grande en el celular y pesa 41 KB.
+- **Big Shoulders Stencil** sólo para números grandes: medidas de cancha, pasos del Proceso y cifras. El esténcil es la plantilla con que se pintan números y marcas en canchas y obras, así que la letra cuenta algo del rubro.
+- **Sofia Sans** (la misma familia, ancho normal) para el texto corrido. Una superfamilia para todo lo que se lee y una letra de acento para los números.
+
+Descartadas para títulos: Anybody y Tourney quedan muy chicas en el celular (20 y 33 px), y Teko se parece demasiado a Bebas como para que el cambio se note.
+
+> ⚠️ Pendiente: Sebas elige. Si elige otra, el resto del plan no cambia.
 
 Reglas:
 
@@ -127,6 +139,6 @@ La escala de la skill copia la del jurado de Awwwards, y ahí los "sitio del dí
 
 ## 8. Lo que Sebas tiene que decidir
 
-1. Tipografía: A (recomendada), B o C.
+1. Tipografía: la combinación 3 + 2 (recomendada) u otra de la hoja de letras deportivas.
 2. Si los colores de campo salen del catálogo real (hay que mirar las muestras).
 3. Si Marcelo puede sacar las fotos del punto 3.6 en la próxima obra.
