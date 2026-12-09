@@ -22,7 +22,8 @@ Preguntá qué hace la pieza, no cómo querés que se vea.
 
 - **¿Flota sobre algo?** Elevada. Tarjetas, botones sobre foto, paneles,
   flechas del carrusel, íconos de deporte del hero. Los tabs de Deportes no:
-  son filas, y el volumen lo pone el indicador que viaja al activo (Bloque 12).
+  son tiras de foto (la foto aérea de cada cancha) y el activo lo marcan la
+  foto a color y la raya verde que viaja (Bloque 13).
 - **¿Recibe algo del usuario?** Hundida. Inputs, textarea, el panel que
   contiene los swatches de color.
 

@@ -23,6 +23,7 @@
    19. WhatsApp FAB
    20. Media queries
    21. Movimiento reducido
+   22. Bloque 13: pantalla completa y movimiento
    ============================================================ */
 
 /* ============================================================
@@ -1211,6 +1212,52 @@ button {
   outline-offset: -3px;
 }
 
+/* --- Foto de la cancha en cada tab (Bloque 13) ---
+   Cada tab lleva la foto aérea de su deporte: son las mismas del hero, que
+   ya están en caché, así que no suman descarga. Apagada en reposo, a color
+   en el activo. Sólo se animan opacity y transform. */
+.deportes-tab {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.deportes-tab[data-sport="padel"]  { --tab-foto: url('img/aereo-padel.webp'); }
+.deportes-tab[data-sport="tenis"]  { --tab-foto: url('img/aereo-tenis.webp'); }
+.deportes-tab[data-sport="futbol"] { --tab-foto: url('img/aereo-futbol.webp'); }
+.deportes-tab[data-sport="rugby"]  { --tab-foto: url('img/aereo-rugby.webp'); }
+.deportes-tab[data-sport="hockey"] { --tab-foto: url('img/aereo-hockey.webp'); }
+
+.deportes-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to top, rgba(10, 10, 10, 0.9), rgba(10, 10, 10, 0.3)),
+    var(--tab-foto, none);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.18;
+  transform: scale(1.15);
+  transition:
+    opacity var(--transition-normal),
+    transform 0.9s var(--ease-out);
+  pointer-events: none;
+}
+
+.deportes-tab:hover::before {
+  opacity: 0.4;
+}
+
+.deportes-tab.is-active::before {
+  opacity: 1;
+  transform: none;
+}
+
+.deportes-tab.is-active .deportes-tab-label {
+  color: var(--color-white);
+}
+
 /* --- Indicador deslizante (Bloque 12) ---
    Una sola pieza que viaja al tab activo en vez de que cada tab prenda su
    propio fondo: el ojo sigue el movimiento y entiende el cambio. La crea
@@ -1225,12 +1272,14 @@ button {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 0;
   width: var(--ind-w, 0);
   height: var(--ind-h, 0);
   transform: translate3d(var(--ind-x, 0), var(--ind-y, 0), 0);
-  background: var(--accent-12);
-  box-shadow: inset 0 -2px 0 var(--color-accent);
+  /* Bloque 13: va arriba de las fotos (z 2) y es sólo la raya de acento;
+     el relleno ya lo pone la foto del activo. */
+  z-index: 2;
+  background: transparent;
+  box-shadow: inset 0 -3px 0 var(--color-accent);
   pointer-events: none;
   transition: transform 0.5s var(--ease-out);
 }
@@ -2793,7 +2842,7 @@ button {
 
   /* Deportes: tabs a la izquierda como cards verticales */
   .deportes-panel {
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 300px 1fr;
     gap: var(--space-32);
     padding: var(--space-32);
   }
@@ -2856,18 +2905,10 @@ button {
     transition: color var(--transition-fast);
   }
 
-  /* Línea separadora: va en el borde de abajo y se apaga alrededor del
-     activo, que ya tiene su propio volumen. */
-  .deportes-tab:not(:last-child) {
-    background-image: linear-gradient(var(--hairline), var(--hairline));
-    background-size: calc(100% - 2 * var(--space-24)) 1px;
-    background-position: center bottom;
-    background-repeat: no-repeat;
-  }
-
-  .deportes-tab.is-active,
-  .deportes-tab:has(+ .deportes-tab.is-active) {
-    background-image: none;
+  /* Bloque 13: sin líneas separadoras. Cada tab es una tira de foto con
+     su propio tono, el aire de 8px entre tiras ya las separa. */
+  .deportes-tab {
+    min-height: 5.5rem;
   }
 
   .deportes-tab-icon {
@@ -2881,27 +2922,17 @@ button {
     transition: transform var(--transition-normal) var(--ease-out);
   }
 
-  /* Luz que sigue al cursor (main.js pasa --mx/--my). Sólo opacidad. */
+  /* Foto: en desktop el degradé va de izquierda a derecha, para que el
+     nombre se lea sobre la parte oscura y la cancha se vea a la derecha. */
   .deportes-tab::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(9rem circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.07), transparent 70%);
-    opacity: 0;
-    transition: opacity var(--transition-fast);
-    pointer-events: none;
+    background-image:
+      linear-gradient(90deg, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0.45) 55%, rgba(10, 10, 10, 0.1) 100%),
+      var(--tab-foto, none);
   }
 
   .deportes-tab:hover:not(.is-active) {
     background-color: transparent;
     color: var(--color-text);
-  }
-
-  .deportes-tab:hover:not(.is-active)::before {
-    opacity: 1;
   }
 
   .deportes-tab:hover:not(.is-active) .deportes-tab-icon {
@@ -2926,11 +2957,10 @@ button {
      la misma firma que tenía el tab activo (4A), ahora en movimiento. */
   .deportes-tabs-indicator {
     border-radius: var(--radius-md);
-    background: linear-gradient(165deg,
-      rgba(var(--accent-rgb), 0.20), rgba(var(--accent-rgb), 0.08));
+    background: transparent;
     box-shadow:
-      inset 3px 0 0 var(--color-accent),
-      0 8px 24px rgba(var(--accent-rgb), 0.16);
+      inset 4px 0 0 var(--color-accent),
+      0 12px 32px rgba(var(--accent-rgb), 0.22);
   }
 
   /* Sin indicador (JS caído): el activo conserva su fondo propio. */
@@ -3098,6 +3128,286 @@ button {
 }
 
 /* ============================================================
+   22. BLOQUE 13 — PANTALLA COMPLETA Y MOVIMIENTO
+   ------------------------------------------------------------
+   Todo lo de este bloque anima sólo transform y opacity, y cada
+   efecto tiene su versión quieta en "21. Movimiento reducido".
+   Detalle y números medidos: docs/ANIMACION-Y-VELOCIDAD.md
+   ============================================================ */
+
+/* --- Marca del hero: ola letra por letra ---
+   main.js parte "Grupo CESPAD" en letras recién cuando Bebas ya cargó
+   (así las letras no cambian de lugar con el cambio de fuente, que es lo
+   que suma CLS) y cada letra hace una ola que arranca y termina en
+   reposo. Nunca arranca transparente: el LCP no se toca. */
+.hero { grid-template-columns: minmax(0, 1fr); }
+
+/* Ancho fijo para el contenido del hero y sus textos: si se ajustan al
+   texto, cambian de ancho cuando la fuente de respaldo pasa a Bebas, y
+   cada caja que se corre suma CLS. Con ancho fijo sólo se reacomoda el
+   texto adentro, y eso no cuenta como corrimiento. */
+.hero-content { min-width: 0; width: 100%; }
+
+.hero-title,
+.hero-subtitle { width: 100%; }
+
+.hero-brand { white-space: nowrap; }
+
+.hb-c {
+  display: inline-block;
+  animation: hb-ola 0.9s var(--ease-out);
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+@keyframes hb-ola {
+  35% { transform: translateY(-0.14em) skewY(-4deg); }
+}
+
+/* --- Secciones a pantalla completa ---
+   100vh en compu y tablet, 100dvh en celu (con 100vh antes como respaldo
+   para navegadores viejos). Es min-height: si el contenido mide más, la
+   sección crece; nunca se corta nada. El contenido queda centrado en alto.
+   El hero sigue con 100svh: dvh lo haría saltar al aparecer la barra del
+   navegador mientras se scrollea. */
+.nosotros,
+.deportes,
+.parquizacion,
+.por-que,
+.comparativa,
+.proceso,
+.contacto {
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+}
+
+:is(.nosotros, .deportes, .parquizacion, .por-que, .comparativa, .proceso, .contacto) > .container {
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .nosotros,
+  .deportes,
+  .parquizacion,
+  .por-que,
+  .comparativa,
+  .proceso,
+  .contacto {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+
+/* Deportes en compu: la sección entera (título + módulo) entra en una
+   pantalla de 900px de alto o más. Es la única que rompe el ritmo de
+   space-112 abajo, a propósito: con 112 arriba y abajo no entraba. El
+   detalle se achica con la pantalla; en notebooks bajas el piso de 30rem
+   manda y la sección crece en vez de apretar el contenido. */
+@media (min-width: 992px) {
+  .deportes {
+    padding-block: var(--space-112) var(--space-40);
+  }
+
+  .deportes .section-header {
+    margin-bottom: var(--space-32);
+  }
+
+  .deporte-detail {
+    min-height: clamp(30rem, calc(100svh - 25rem), 54rem);
+  }
+
+  /* Un poco menos de relleno y swatches de 72px en vez de 96px: sin esto
+     el contenido de pádel y tenis medía más que el alto disponible. */
+  :root { --swatch-size: 4.5rem; }
+
+  .deporte-detail-hero-overlay {
+    padding: var(--space-32);
+  }
+
+  /* Colores y botón en una sola fila: le devuelve a la foto el alto que
+     se lleva el selector de colores. Sin colores (fútbol, rugby, hockey)
+     queda sólo el botón, igual que antes. */
+  .deporte-detail-body {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: var(--space-24) var(--space-32);
+  }
+
+  .deporte-detail-body > .deporte-colores {
+    flex: 0 1 auto;
+  }
+
+  .deporte-detail-body > .btn {
+    flex: none;
+    align-self: flex-end;
+  }
+}
+
+/* --- Botones: imán y apretado acolchonado ---
+   main.js mueve --mag-x/--mag-y (sólo con mouse). Al apretar se hunde
+   rápido (120 ms) y vuelve lento con un rebote mínimo (460 ms). */
+.btn {
+  --mag-x: 0px;
+  --mag-y: 0px;
+  --lift: 0px;
+  --press: 1;
+  transform: translate3d(var(--mag-x), calc(var(--mag-y) + var(--lift)), 0) scale(var(--press));
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform 0.46s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.btn--primary:hover,
+.btn--primary:focus-visible,
+.btn--outline:hover,
+.btn--outline:focus-visible {
+  --lift: -2px;
+  transform: translate3d(var(--mag-x), calc(var(--mag-y) + var(--lift)), 0) scale(var(--press));
+}
+
+.btn:active {
+  --press: 0.97;
+  transition-duration: var(--transition-fast), var(--transition-fast), var(--transition-fast), 0.12s;
+}
+
+/* --- Títulos palabra por palabra ---
+   main.js parte el título en palabras (.tw) sólo si hay JS y no hay
+   movimiento reducido. Cada palabra sube desde atrás de su propio borde. */
+.section-title.is-split[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.tw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.tw-i {
+  display: inline-block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 0.9s var(--ease-out);
+  transition-delay: calc(var(--wi) * 70ms);
+}
+
+.section-title.is-in .tw-i {
+  transform: none;
+}
+
+/* --- Por qué elegirnos y Comparativa: luz que sigue al cursor --- */
+.por-que-item,
+.comparativa-col {
+  isolation: isolate;
+}
+
+.por-que-item::after,
+.comparativa-col::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(16rem circle at var(--mx, 50%) var(--my, 0%),
+    rgba(var(--accent-rgb), 0.16), transparent 65%);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  pointer-events: none;
+}
+
+.por-que-item:hover::after,
+.comparativa-col:hover::after {
+  opacity: 1;
+}
+
+/* --- Por qué elegirnos más grande en compu ---
+   A pantalla completa las tres tarjetas de 245px quedaban chicas en el
+   medio de 900px de pasto. Más aire adentro, ícono y título más grandes. */
+@media (min-width: 992px) {
+  .por-que-item {
+    padding: var(--space-48) var(--space-32);
+  }
+
+  .por-que-icon {
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: var(--space-24);
+  }
+
+  .por-que-title {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-12);
+  }
+
+  .por-que-desc {
+    font-size: var(--text-lg);
+  }
+}
+
+/* --- Deportes: franjas de corte de una cancha ---
+   Las franjas claras y oscuras que deja la cortadora en el césped. Se
+   deslizan con el scroll donde el navegador tiene animation-timeline;
+   en el resto quedan quietas (mismo dibujo, sin movimiento). */
+.deportes {
+  overflow-x: clip;
+}
+
+.deportes::after {
+  content: '';
+  position: absolute;
+  inset: 0 -12%;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg,
+    rgba(255, 255, 255, 0.045) 0 7rem,
+    transparent 7rem 14rem);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .deportes::after {
+      animation: franjas linear both;
+      animation-timeline: view();
+    }
+
+    @keyframes franjas {
+      from { transform: translate3d(-7%, 0, 0); }
+      to   { transform: translate3d(7%, 0, 0); }
+    }
+  }
+}
+
+/* --- Proceso más grande en compu ---
+   Con la sección a pantalla completa, los números chicos dejaban la mitad
+   de la pantalla vacía. La línea se recalcula desde el tamaño del número. */
+@media (min-width: 992px) {
+  .proceso-steps {
+    --num: clamp(4rem, 7vw, 7rem);
+  }
+
+  .proceso-number {
+    font-size: var(--num);
+    line-height: 1;
+    margin-bottom: var(--space-16);
+  }
+
+  .proceso-step-title {
+    font-size: var(--text-2xl);
+  }
+
+  .proceso-step:not(:last-child)::after {
+    top: calc(var(--space-24) + var(--num) / 2);
+    left: calc(50% + var(--num) * 0.55);
+    width: calc(100% - var(--num) * 1.1);
+  }
+}
+
+/* ============================================================
    21. MOVIMIENTO REDUCIDO
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
@@ -3121,5 +3431,11 @@ button {
 
   .marquee-track.is-ready {
     animation: none;
+  }
+
+
+  .btn {
+    --mag-x: 0px;
+    --mag-y: 0px;
   }
 }

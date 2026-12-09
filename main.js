@@ -15,6 +15,7 @@
    08. WhatsApp global (FAB, teléfono) + año
    09. Carrusel de parquización (flechas en desktop, swipe en mobile)
    10. Insumos — la lista marcada arma el mensaje de WhatsApp
+   11. Movimiento del Bloque 13 (títulos, imán, luz de cursor)
    ============================================================ */
 
 'use strict';
@@ -276,21 +277,6 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => moverIndicador(true)).observe(tablist);
     }
-  }
-
-  // Luz que sigue al cursor sobre los tabs (sólo mouse, 1 vez por frame).
-  if (tablist && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !REDUCED_MOTION) {
-    let pendiente = null;
-    tablist.addEventListener('pointermove', (e) => {
-      const tab = e.target.closest('.deportes-tab');
-      if (!tab || pendiente) return;
-      pendiente = requestAnimationFrame(() => {
-        const r = tab.getBoundingClientRect();
-        tab.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        tab.style.setProperty('--my', `${e.clientY - r.top}px`);
-        pendiente = null;
-      });
-    }, { passive: true });
   }
 
   // Clicks dentro de la sección: tabs y swatches.
@@ -615,4 +601,137 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
   });
 
   actualizar();
+})();
+
+/* ------------------------------------------------------------
+   11. MOVIMIENTO DEL BLOQUE 13
+   Tres efectos chicos, cada uno con early-return si no aplica:
+   títulos palabra por palabra, imán en los botones y luz que sigue
+   al cursor en las tarjetas. Nada de esto se carga con movimiento
+   reducido, y sin JS el sitio se ve igual que antes.
+   ------------------------------------------------------------ */
+(function initMovimiento() {
+  if (REDUCED_MOTION) return;
+
+  // --- Marca del hero: ola letra por letra ---
+  // Se parte recién cuando Bebas cargó (si se parte antes, el cambio de
+  // fuente mueve cada letra y eso suma CLS). Si la fuente tarda más de 4 s
+  // o la persona ya bajó, no se anima. Al terminar, la marca vuelve a ser
+  // texto plano: no quedan 12 spans colgando en el DOM.
+  const marca = $('.hero-brand');
+  if (marca && document.fonts && marca.children.length === 0) {
+    // Dos frames de espera: que el cambio de fuente se pinte primero y
+    // recién después aparezcan las letras, para que no caigan en el mismo
+    // cuadro que el cambio de fuente.
+    const despuesDelCambio = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+    // Ojo: document.fonts.load() responde al toque si la hoja de Google
+    // Fonts todavía no llegó (no hay ninguna Bebas registrada). Por eso se
+    // espera a que haya una Bebas con estado "loaded" de verdad.
+    const bebasLista = () => {
+      try {
+        return [...document.fonts].some((f) =>
+          f.family.replace(/["']/g, '') === 'Bebas Neue' && f.status === 'loaded');
+      } catch { return false; }
+    };
+    const esperarBebas = () => new Promise((listo) => {
+      if (bebasLista()) { listo(); return; }
+      const alCargar = () => {
+        if (!bebasLista()) return;
+        document.fonts.removeEventListener('loadingdone', alCargar);
+        listo();
+      };
+      document.fonts.addEventListener('loadingdone', alCargar);
+    });
+    esperarBebas().then(() => despuesDelCambio(() => {
+      if (performance.now() > 4000 || window.scrollY > window.innerHeight / 2) return;
+      const texto = marca.textContent;
+      const lector = document.createElement('span');
+      lector.textContent = texto;
+      lector.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+      const letras = document.createElement('span');
+      letras.setAttribute('aria-hidden', 'true');
+      let i = 0;
+      for (const ch of texto) {
+        if (ch === ' ') { letras.append(' '); continue; }
+        const c = document.createElement('span');
+        c.className = 'hb-c';
+        c.style.setProperty('--i', i++);
+        c.textContent = ch;
+        letras.append(c);
+      }
+      marca.replaceChildren(lector, letras);
+      letras.lastElementChild?.addEventListener('animationend', () => {
+        marca.textContent = texto;
+      }, { once: true });
+    })).catch(() => {});
+  }
+
+  // --- Títulos: se parten en palabras y suben al entrar en pantalla ---
+  if ('IntersectionObserver' in window) {
+    const titulos = $$('.section-title').filter((t) =>
+      !t.closest('[hidden]') && t.children.length === 0 && t.textContent.trim());
+
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    }, { threshold: 0, rootMargin: '0px 0px -60px 0px' });
+
+    titulos.forEach((t) => {
+      const palabras = t.textContent.trim().split(/\s+/);
+      t.textContent = '';
+      palabras.forEach((palabra, i) => {
+        const caja = document.createElement('span');
+        caja.className = 'tw';
+        const interior = document.createElement('span');
+        interior.className = 'tw-i';
+        interior.style.setProperty('--wi', i);
+        interior.textContent = palabra;
+        caja.append(interior);
+        t.append(caja, i < palabras.length - 1 ? ' ' : '');
+      });
+      t.classList.add('is-split');
+      io.observe(t);
+    });
+  }
+
+  // Lo que sigue es sólo para mouse: en el celular no hay cursor que seguir.
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  // --- Imán: el botón se corre hasta 8px hacia el cursor ---
+  const IMAN_MAX = 8;
+  $$('.btn--primary').forEach((btn) => {
+    let frame = null;
+    btn.addEventListener('pointermove', (e) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        btn.style.setProperty('--mag-x', `${(dx * IMAN_MAX).toFixed(1)}px`);
+        btn.style.setProperty('--mag-y', `${(dy * IMAN_MAX * 0.6).toFixed(1)}px`);
+        frame = null;
+      });
+    }, { passive: true });
+    btn.addEventListener('pointerleave', () => {
+      if (frame) { cancelAnimationFrame(frame); frame = null; }
+      btn.style.setProperty('--mag-x', '0px');
+      btn.style.setProperty('--mag-y', '0px');
+    });
+  });
+
+  // --- Luz que sigue al cursor en tarjetas (un solo oyente delegado) ---
+  let pendiente = null;
+  document.addEventListener('pointermove', (e) => {
+    const card = e.target.closest?.('.por-que-item, .comparativa-col');
+    if (!card || pendiente) return;
+    pendiente = requestAnimationFrame(() => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      pendiente = null;
+    });
+  }, { passive: true });
 })();

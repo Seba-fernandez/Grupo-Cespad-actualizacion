@@ -501,6 +501,37 @@ contenido ya mide entre 1.2 y 2.6 pantallas. El hero sigue con `100svh` y no
 `dvh` a propósito: `dvh` cambia de alto cuando la barra del navegador aparece
 o se esconde, y eso hace saltar el hero mientras se scrollea.
 
+**Bloque 13 — Rediseño visible (09-12-2026), rama `bloque-13-rediseno-visible`**
+(sale de `bloque-12-pulido-visual` y la incluye). Sebas pidió que se note el
+cambio: el Bloque 12 había quedado demasiado sutil. Movimiento, alturas y
+números medidos en **`docs/ANIMACION-Y-VELOCIDAD.md`**.
+
+1. **Secciones a pantalla completa:** `min-height: 100vh` en compu y tablet y
+   `100dvh` en celu, con el contenido centrado en alto. El hero sigue en
+   `100svh`. Deportes entra entera en una pantalla de 900 px: el detalle se ata
+   al alto de la pantalla, los colores y el botón van en una fila, y la
+   sección tiene 40 px abajo en vez de 112 (única excepción al ritmo).
+2. **Tabs de Deportes con foto:** cada tab es la foto aérea de su cancha, la
+   misma del hero, así que no suma descarga. Apagada en reposo y a color en el
+   activo. El indicador que viaja quedó como la raya verde (izquierda en
+   compu, abajo en celu). Reemplaza a la lista con número del Bloque 12.
+3. **Movimiento:** la marca del hero hace una ola letra por letra, los títulos
+   suben palabra por palabra, los botones verdes tienen imán (sólo con mouse) y
+   todos se hunden al apretar. Por qué elegirnos y Comparativa tienen luz que
+   sigue al cursor, y en Deportes hay franjas de corte de césped que se
+   deslizan con el scroll.
+4. **Proceso y Por qué elegirnos más grandes en compu**, para que la pantalla
+   completa no quede vacía.
+5. **CLS del hero arreglado:** el CSS crítico no tenía las reglas de desktop
+   (header de 80 px, ancho máximo del hero), y la fuente de respaldo partía la
+   marca en dos. `main` tenía CLS de 0,061 en compu; la rama da 0,016.
+
+Verificado con Playwright: tabs (click, teclado, link del hero, cambio de
+tamaño, movimiento reducido), colores, formulario hasta abrir WhatsApp, sin
+errores de consola y sin desborde horizontal en 375, 390, 820, 1280 y 1440.
+La rama la subió Claude porque Sebas lo pidió en el chat del 09-12-2026; el
+merge a `main` sigue siendo de Sebas.
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
 - El **hero de 5 paneles** con selector de deporte. Es lo más distintivo del

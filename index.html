@@ -538,6 +538,24 @@
       text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
     }
 
+    /* Bloque 13: la marca va siempre en una sola línea y el hero no
+       deja que su contenido lo ensanche. Mientras carga Bebas, la fuente de
+       respaldo es más ancha: antes partía la marca en dos y al llegar Bebas
+       el hero se achicaba de golpe (CLS 0,06 en main). En Bebas siempre
+       entra en una línea. */
+    .hero { grid-template-columns: minmax(0, 1fr); }
+
+    /* Ancho fijo para el contenido del hero y sus textos: si se ajustan al
+       texto, cambian de ancho cuando la fuente de respaldo pasa a Bebas, y
+       cada caja que se corre suma CLS. Con ancho fijo sólo se reacomoda el
+       texto adentro, y eso no cuenta como corrimiento. */
+    .hero-content { min-width: 0; width: 100%; }
+
+    .hero-title,
+    .hero-subtitle { width: 100%; }
+
+    .hero-brand { white-space: nowrap; }
+
     .hero-subtitle {
       font-size: clamp(1rem, 2.5vw, 1.35rem);
       color: rgba(240, 240, 240, 0.92);
@@ -605,6 +623,19 @@
     @keyframes pulse-down {
       0%, 100% { transform: translateY(0); }
       50%      { transform: translateY(8px); }
+    }
+
+    /* Bloque 13: espejo de las reglas de desktop de styles.css. Sin esto el
+       primer render usaba el header de 64px y el hero sin ancho máximo, y
+       al llegar styles.css el hero se acomodaba de golpe (CLS 0,06 en main). */
+    @media (min-width: 992px) {
+      :root { --header-h: 5rem; }
+
+      .hero-content {
+        max-width: 55rem;
+        margin-inline: auto;
+        padding-block: calc(var(--header-h) + var(--space-32)) 38svh;
+      }
     }
 
     @media (max-width: 599px) {
