@@ -544,6 +544,17 @@ las franjas de corte quietas (Deportes) y el fondo liso (Contacto).
 Verificado: botones de Deportes, formulario hasta WhatsApp con la cancha
 detrás, movimiento reducido (no descarga el archivo) y CLS (0,016 / 0).
 
+**Rama única desde el 09-12-2026:** Sebas pidió trabajar con una sola rama.
+Se trabaja en **`rediseno-visual`** (contiene los bloques 12, 13 y 14), con
+un commit por paso. Las ramas `bloque-12/13/14` quedan como estaban hasta
+que Sebas decida borrarlas.
+
+**Cancha viva, ajuste (09-12-2026):** se sacó de Deportes y Contacto
+(competía con las fotos reales y con el formulario). Ahora vive sólo en una
+franja de cierre nueva antes de Contacto: "Tu cancha, lista para jugar" +
+"Pedí tu presupuesto" (mismo nombre que el botón del hero). Se mueve al
+entrar y después se queda quieta y deja de dibujar.
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
 - El **hero de 5 paneles** con selector de deporte. Es lo más distintivo del

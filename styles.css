@@ -1004,11 +1004,6 @@ button {
 .nosotros > .container,
 .parquizacion > .container,
 .proceso > .container,
-.contacto > .container {
-  position: relative;
-  z-index: 1;
-}
-
 /* ============================================================
    10. NOSOTROS
    ============================================================ */
@@ -3384,10 +3379,9 @@ button {
 
 /* --- Cancha viva (Bloque 14) ---
    Canvas de WebGL que arma cancha-viva.js: fibras de césped con olas
-   de viento. Va detrás del contenido, se funde arriba y abajo para no
-   cortar contra la sección vecina y aparece con un fundido la primera
-   vez. Si no hay WebGL o hay movimiento reducido, no existe y queda el
-   fondo de siempre (en Deportes, las franjas de corte). */
+   de viento. Va sólo en la franja de cierre, detrás del texto, se
+   funde arriba y abajo y aparece con un fundido la primera vez. Si no
+   hay WebGL o hay movimiento reducido, no existe y queda el fondo liso. */
 .cancha-viva {
   position: absolute;
   inset: 0;
@@ -3405,51 +3399,62 @@ button {
   opacity: 1;
 }
 
-.deportes.has-cancha::after {
-  display: none;
-}
-
-/* En Deportes se apaga detrás del título y la bajada (arriba al centro),
-   que van directo sobre el fondo. El panel tiene su propio vidrio. */
-.deportes .cancha-viva {
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
-    radial-gradient(ellipse 48% 26% at 50% 22%, rgba(0, 0, 0, 0.15) 0, rgba(0, 0, 0, 0.15) 50%, #000 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
-    radial-gradient(ellipse 48% 26% at 50% 22%, rgba(0, 0, 0, 0.15) 0, rgba(0, 0, 0, 0.15) 50%, #000 100%);
-  mask-composite: intersect;
+/* --- Franja de cierre (Bloque 14) ---
+   El único lugar con la cancha viva. A pantalla completa, con el título
+   centrado (el único momento centrado de la página) y la cancha apagada
+   detrás del texto con una máscara ovalada. */
+.cierre {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+  padding-block: var(--space-112);
+  background-color: var(--color-bg);
+  overflow: hidden;
 }
 
 @media (max-width: 767px) {
-  .deportes .cancha-viva {
-    -webkit-mask-image:
-      linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%),
-      radial-gradient(ellipse 75% 16% at 50% 14%, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.12) 55%, #000 100%);
-    mask-image:
-      linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%),
-      radial-gradient(ellipse 75% 16% at 50% 14%, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.12) 55%, #000 100%);
+  .cierre {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 }
 
-/* En Contacto el texto va directo sobre el fondo: la cancha se apaga en
-   el centro (donde están el texto y el formulario) y queda viva en los
-   bordes. Dos máscaras cruzadas: fundido arriba/abajo y óvalo central. */
-.contacto .cancha-viva {
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
-    radial-gradient(ellipse 50% 60% at 50% 50%, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.12) 55%, #000 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
-    radial-gradient(ellipse 50% 60% at 50% 50%, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0.12) 55%, #000 100%);
-  mask-composite: intersect;
-}
-
-.contacto > .container {
+.cierre-inner {
   position: relative;
   z-index: 1;
+  width: 100%;
+  text-align: center;
+}
+
+.cierre-titulo {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  color: var(--color-white);
+  text-wrap: balance;
+  margin-bottom: var(--space-24);
+}
+
+.cierre-texto {
+  max-width: 34rem;
+  margin: 0 auto var(--space-40);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+  text-wrap: pretty;
+}
+
+.cierre .cancha-viva {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%),
+    radial-gradient(ellipse 42% 34% at 50% 50%, rgba(0, 0, 0, 0.18) 0, rgba(0, 0, 0, 0.18) 45%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%),
+    radial-gradient(ellipse 42% 34% at 50% 50%, rgba(0, 0, 0, 0.18) 0, rgba(0, 0, 0, 0.18) 45%, #000 100%);
+  mask-composite: intersect;
 }
 
 /* --- Proceso más grande en compu ---

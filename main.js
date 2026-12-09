@@ -740,7 +740,7 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 /* ------------------------------------------------------------
    12. CANCHA VIVA (Bloque 14)
    El fondo animado de fibras de césped vive en cancha-viva.js y se
-   descarga recién cuando Deportes o Contacto están a 600px de entrar
+   descarga recién cuando la franja de cierre está a 600px de entrar
    en pantalla: la carga inicial no paga nada. Con movimiento reducido
    o con ahorro de datos no se descarga.
    ------------------------------------------------------------ */
@@ -750,8 +750,7 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
   if (!('IntersectionObserver' in window)) return;
 
   const objetivos = [
-    [$('#deportes'), 'deportes'],
-    [$('#contacto'), 'contacto'],
+    [$('.cierre'), 'cierre'],
   ].filter(([el]) => el);
   if (!objetivos.length) return;
 

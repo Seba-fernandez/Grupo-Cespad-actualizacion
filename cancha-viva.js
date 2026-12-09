@@ -7,6 +7,10 @@
    inclina y se prende en verde lima. El cursor (sólo con mouse)
    levanta las fibras que tiene cerca.
 
+   Va sólo en la franja de cierre. Se mueve 6 s al entrar en pantalla
+   (y 2,5 s cada vez que pasa el mouse) y después frena hasta quedarse
+   quieta: ahí deja de dibujar y no gasta nada.
+
    Idea tomada de "Micro Slats" de React Bits (reactbits.dev,
    David Haz, MIT + Commons Clause). Este archivo es una versión
    propia: WebGL1 en dos pasadas, sin dependencias y sin la
@@ -31,13 +35,10 @@
   // Ajustes por sección. Los colores salen de la marca:
   // fibra apagada (verde césped oscuro) → cresta (acento lima).
   var PRESETS = {
-    deportes: {
-      perspectiva: 0.62, escala: 0.7, velocidad: 0.55, direccion: 4.25,
-      fibra: [4, 14], aire: [3, 5], alfa: 0.8, bruma: 0.7, tinte: 1
-    },
-    contacto: {
-      perspectiva: 0.15, escala: 0.95, velocidad: 0.4, direccion: 3.9,
-      fibra: [4, 12], aire: [3, 5], alfa: 0.55, bruma: 0.3, tinte: 0.55
+    // Franja de cierre: la cancha vista en perspectiva, entera.
+    cierre: {
+      perspectiva: 0.7, escala: 0.6, velocidad: 0.55, direccion: 4.25,
+      fibra: [4, 14], aire: [3, 5], alfa: 0.95, bruma: 0.55, tinte: 1
     }
   };
 
@@ -280,6 +281,7 @@
         puntero.ty = e.clientY - r.top;
         if (puntero.f < 0.01) { puntero.x = puntero.tx; puntero.y = puntero.ty; }
         puntero.tf = 1;
+        despertar(2500);
       }, { passive: true });
       seccion.addEventListener('pointerleave', function () { puntero.tf = 0; });
     }
@@ -321,6 +323,13 @@
     }
 
     var apagada = false;
+    var despiertaHasta = 0;
+    var ritmo = 0;
+    function despertar(ms) {
+      despiertaHasta = Math.max(despiertaHasta, performance.now() + ms);
+      arrancar();
+    }
+
     var visible = false;
     var raf = 0;
     var tiempo = 0;
@@ -335,7 +344,11 @@
       var crudo = ultimo ? ahora - ultimo : 0;
       var dt = Math.min(crudo / 1000, 0.05);
       ultimo = ahora;
-      tiempo += dt * cfg.velocidad * 1.6;
+      // Calma: a toda velocidad mientras está "despierta" (al entrar en
+      // pantalla o al mover el mouse) y después frena hasta quedarse quieta.
+      var objetivo = ahora < despiertaHasta ? 1 : 0;
+      ritmo += (objetivo - ritmo) * (objetivo ? 0.08 : 0.03);
+      tiempo += dt * cfg.velocidad * 1.6 * ritmo;
       if (!introInicio) introInicio = ahora;
       var intro = Math.min((ahora - introInicio) / 1600, 1);
       intro = 1 - Math.pow(1 - intro, 3);
@@ -362,6 +375,9 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       vigilar(crudo);
+      // Quieta del todo (y con la entrada terminada): se deja de dibujar.
+      // El último cuadro queda en pantalla y no gasta nada hasta despertar.
+      if (objetivo === 0 && ritmo < 0.01 && intro >= 1 && puntero.f < 0.01) return;
       raf = requestAnimationFrame(cuadro);
     }
 
@@ -377,7 +393,7 @@
       visible = entries[0].isIntersecting;
       if (visible) {
         canvas.classList.add('is-on');
-        arrancar();
+        despertar(6000);
       }
     }, { threshold: 0 }).observe(seccion);
 

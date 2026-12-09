@@ -38,7 +38,14 @@ están en caché cuando se llega a Deportes: **no suman descarga**.
 
 ## 2b. Cancha viva: fondo animado con WebGL (Bloque 14)
 
-Fondo de Deportes y Contacto: una pared de fibras de césped (píldoras de
+**Actualizado 2026-12-09:** se sacó de Deportes y de Contacto. Ahí competía
+con las fotos reales y con el formulario. Vive sólo en la **franja de cierre**
+(antes de Contacto), donde es el contenido y no un fondo detrás de otra cosa.
+Se mueve 6 s al entrar en pantalla (2,5 s más cada vez que pasa el mouse),
+frena hasta quedarse quieta y deja de dibujar: quieta no gasta nada
+(medido: 0 cuadros en 2 s).
+
+Qué es: una pared de fibras de césped (píldoras de
 4x14 px) vista en perspectiva, con olas de viento que la recorren. En la
 cresta la fibra se alarga, se inclina y se prende en verde lima. El cursor
 levanta las fibras que tiene cerca (sólo con mouse). Idea tomada de
@@ -48,12 +55,12 @@ levanta las fibras que tiene cerca (sólo con mouse). Idea tomada de
 Reglas del fondo, con su motivo:
 
 - **Dos pasadas.** Primero el viento se calcula una vez por fibra, en una textura de un píxel por fibra (unos 10.000 píxeles). Después la pantalla sólo dibuja las píldoras leyendo esa textura. Porque cada fibra ocupa unos 130 píxeles: calcular el viento por píxel costaba 100 veces más. Medido: en celu con CPU 4x pasó de 19 fps y 2,4 s de tareas largas a 60 fps y 0.
-- **Se descarga tarde.** `main.js` pide `cancha-viva.js` recién cuando Deportes o Contacto están a 600 px de entrar en pantalla. La carga inicial no paga nada (verificado: al cargar arriba no se pide).
+- **Se descarga tarde.** `main.js` pide `cancha-viva.js` recién cuando la franja de cierre está a 600 px de entrar en pantalla. La carga inicial no paga nada (verificado: al cargar arriba no se pide).
 - **Dibuja sólo lo que se ve.** Un IntersectionObserver corta el loop cuando la sección sale de pantalla, y `visibilitychange` lo corta con la pestaña oculta.
 - **Resolución tope:** dpr 1 en celu (las fibras de 4 px se ven nítidas igual) y 1.5 en compu. El celu dibuja a 30 cuadros por segundo.
 - **Guardián.** Mide el ritmo real: si promedia más de 34 ms por cuadro en compu o 50 ms en celu (60 cuadros), baja la resolución a la mitad. Si igual no llega, apaga la cancha con un fundido y queda el fondo de siempre.
 - **No arranca** con movimiento reducido, con ahorro de datos, sin WebGL, con 2 núcleos o menos o con 2 GB o menos. Si el navegador pierde el contexto de WebGL, el canvas se saca solo.
-- **Legibilidad.** Una máscara la apaga detrás de los textos que van directo sobre el fondo: el título de Deportes y el centro de Contacto. Contacto además tiene menos brillo lima (`tinte: 0.55`).
+- **Legibilidad.** Una máscara ovalada la apaga detrás del título, el texto y el botón de la franja.
 
 > ⚠️ Pendiente: probar en un celular real de gama media y en una compu sin placa de video. En este entorno el WebGL lo dibuja la CPU (SwiftShader). Sirve como peor caso en celu, pero no mide la compu: ahí hasta `main` scrollea a 15 fps sin canvas.
 
