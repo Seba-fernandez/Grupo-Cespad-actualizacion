@@ -1,0 +1,13 @@
+# Archivos del repo que no se publican en www.grupocespad.com.
+# Actúa sólo sobre Vercel: GitHub los sigue guardando y mostrando.
+
+# Notas de trabajo y documentación
+*.md
+docs/
+design-system/
+
+# Fuentes de recompresión de imágenes
+img/_originales/
+
+# Salidas de herramientas
+.taste-skill/

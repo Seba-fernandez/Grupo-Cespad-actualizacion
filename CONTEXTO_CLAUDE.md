@@ -5,6 +5,25 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 
 ---
 
+## 0. Estado actual (leer primero) — actualizado 2026-12-09
+
+- **Rama de trabajo:** `rediseno-visual` (bloques 12 a 16b). `main` es lo
+  publicado. El merge lo decide Sebas.
+- **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fase 1
+  (tipografía) hecha; fase 3 parcial (color por roles); **la próxima es la
+  fase 2** (sacar marcas de IA: cejas, numeración, vidrio, sombras).
+- **Qué se eligió, qué se descartó, con números y por qué:**
+  **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.
+- **Elegido por Sebas, no tocar:** tipografía B (Sofia Sans Extra Condensed +
+  Sofia Sans + Tourney + Anybody), botón lima con fibra de césped, colores de
+  césped dentro de la foto en celu y tablet.
+- **Reglas de movimiento y velocidad:** `docs/ANIMACION-Y-VELOCIDAD.md`.
+- **Cómo verificar cada bloque:** CLS, LCP y fps contra `main`; formulario
+  hasta WhatsApp; tabs con teclado; "reducir movimiento"; sin desborde en
+  375, 390, 820, 1280 y 1440; `python design-system/verificar.py`.
+
+---
+
 ## 1. El negocio
 
 Grupo CESPAD vende e instala canchas de césped sintético en **Córdoba,
@@ -39,8 +58,11 @@ Tres perfiles de cliente:
   `grupocespad.com` redirige con 308 a `www`. La URL vieja
   https://grupo-cespad-actualizacion.vercel.app/ sigue andando como espejo,
   pero ya no es la canónica.
-- **Ramas (28-09-2026):** sólo `main`. `bloque-6-insumos` y
-  `bloque-4-deportes` ya se mergearon y se borraron.
+- **Ramas (2026-12-09):** `main` (publicado) y `rediseno-visual` (trabajo
+  actual). El 2026-12-09, a pedido de Sebas, se borraron `bloque-12/13/14`
+  (todo su contenido está en `rediseno-visual`), `ccr-fd170781-pkkidn`
+  (agregaba y revertía plugins: diferencia cero) y `vercelignore-notas` (su
+  `.vercelignore` se pasó a `rediseno-visual`).
 - **Sistema de diseño:** la carpeta `design-system/` del repo (ver punto 4b).
   **Se consulta antes de agregar cualquier cosa nueva.**
 - **Diseño de Insumos, hecho aparte con Claude Design:**
@@ -161,7 +183,10 @@ Las cuatro reglas que más se rompen:
 2. **Sólo dos superficies:** elevada (flota) y hundida (recibe algo). No hay
    una tercera.
 3. **Cuatro radios:** contenedor `lg`, tarjeta `md`, control `sm`, pastilla
-   `pill`.
+   `pill`. **Excepción desde el Bloque 16:** los botones principales son
+   rectángulos de 4 px (la cancha es un rectángulo).
+5. **El lima es la señal de acción** (Bloque 16): botones, lo elegido y
+   links. Adornos en tiza. Ver `docs/DECISIONES.md` §2.5.
 4. **El ritmo no se toca:** `space-xl` arriba y abajo en todas las secciones.
 
 **Si cambia un token en `styles.css`, se actualiza el sistema en el mismo
@@ -188,8 +213,17 @@ HTML5 semántico + CSS3 con custom properties + JS vanilla en IIFEs.
 | `main.js` | Módulos IIFE independientes, cada uno hace early-return si su markup no existe (por eso se puede borrar una sección sin romper nada). Acá vive `CONFIG` con el número de WhatsApp: **es el único lugar donde se toca**, alimenta el FAB, el teléfono visible y los botones de cada deporte. **Número definitivo: `5491131496374` (+54 9 11 3149-6374, Buenos Aires).** Reemplazó al viejo de Córdoba (351); no volver a "corregirlo" a un 351. El único otro lugar donde aparece es el `telephone` del JSON-LD en `index.html`. |
 | `img/_originales/` | Fuente de reprocesamiento, no se sirve. Incluye `logos/` con los logos viejos (ver punto 9). |
 
-Fuentes (Google Fonts): **Bebas Neue** (display) + **DM Sans** (body).
+Fuentes alojadas en `fonts/` (Bloque 15, OFL): **Sofia Sans Extra Condensed**
+itálica (títulos), **Sofia Sans** (texto), **Tourney** (botones de deportes) y
+**Anybody** (cifras). Ya no se usa Google Fonts.
 `IntersectionObserver` para reveals y contadores.
+
+| Archivo nuevo del rediseño | Qué es |
+|---|---|
+| `cancha-viva.js` | Fondo de césped en WebGL de la franja de cierre. Se descarga sólo cerca de esa sección |
+| `fonts/` | Las cuatro fuentes y sus licencias |
+| `docs/` | Plan de identidad, decisiones, animación y velocidad, capturas de comparación |
+| `.vercelignore` | Que Vercel no publique notas, `docs/`, `design-system/` ni originales |
 
 ### Convenciones de imágenes
 - `pastos/*.webp` → 200px, q78
@@ -210,8 +244,8 @@ Fuentes (Google Fonts): **Bebas Neue** (display) + **DM Sans** (body).
 **Performance (bloques 1, 2A-2D).** Payload de 12.6MB a ~3MB. Compresión de
 imágenes, preload del LCP, CSS crítico inline, `content-visibility`, preload de
 las 2 woff2 del above-the-fold. Resultado: **mobile PageSpeed 92** (FCP 0.9s,
-LCP 2.8s), **desktop 90**. CLS desktop 0.191, aceptado como no crítico porque el
-tráfico principal es mobile.
+LCP 2.8s), **desktop 90**. CLS desktop 0.191 en ese momento; **resuelto en
+los bloques 13 y 15** (hoy 0 en `rediseno-visual`).
 
 **Bloque 4A — Deportes.** Container de 90rem sólo en esta sección. Tabs
 laterales en desktop con altura fija distribuidos en columna; en mobile, tabs
@@ -346,9 +380,10 @@ tumbar el sitio entero sin que nadie se dé cuenta:**
   Analytics dejó de ser un `<script>` inline y pasó al tope de `main.js`
   (módulo 00). El orden se mantiene porque los dos scripts son `defer` y los
   defer corren en orden de aparición.
-- **Los dos `onload` inline del `<head>` son intocables.** `onload="this.media
-  ='all'"` en la hoja de Google Fonts y `onload="this.rel='stylesheet'"` en el
-  preload de `styles.css` son los que cargan el CSS diferido. Al primer intento
+- **El `onload` inline del `<head>` es intocable.** `onload="this.rel=
+  'stylesheet'"` en el preload de `styles.css` carga el CSS diferido. (Hasta el
+  Bloque 15 había otro, `this.media='all'`, en la hoja de Google Fonts; se fue
+  con Google Fonts y su hash se sacó del CSP el 2026-12-09.) Al primer intento
   el CSP los bloqueó y la página quedaba sin estilos abajo del fold. Se
   resuelven con `'unsafe-hashes'` + el sha256 de cada handler, que está escrito
   en el `vercel.json`. **Si cambiás el texto de uno de esos dos atributos, hay
@@ -545,9 +580,8 @@ Verificado: botones de Deportes, formulario hasta WhatsApp con la cancha
 detrás, movimiento reducido (no descarga el archivo) y CLS (0,016 / 0).
 
 **Rama única desde el 09-12-2026:** Sebas pidió trabajar con una sola rama.
-Se trabaja en **`rediseno-visual`** (contiene los bloques 12, 13 y 14), con
-un commit por paso. Las ramas `bloque-12/13/14` quedan como estaban hasta
-que Sebas decida borrarlas.
+Se trabaja en **`rediseno-visual`**, con un commit por paso. Las ramas
+`bloque-12/13/14` se borraron el 2026-12-09 a pedido de Sebas.
 
 **Cancha viva, ajuste (09-12-2026):** se sacó de Deportes y Contacto
 (competía con las fotos reales y con el formulario). Ahora vive sólo en una
@@ -687,7 +721,8 @@ escribir alguno, se respeta la sustancia listada acá, no la redacción vieja.
 - **Nosotros (descripción):** "…proyectos de parquización que perduran en el
   tiempo. Combinamos conocimiento y los mejores materiales…".
 - **Deportes (título):** eyebrow "Deporte por deporte" + H2 "Cada uno pide una
-  cancha distinta". **No volver a enumerar los cinco deportes en el H2**, se
+  cancha distinta". (La fase 2 revisa todas las cejas; si se mueve, se
+  conserva la sustancia y lo decide Sebas.) **No volver a enumerar los cinco deportes en el H2**, se
   hace eterno y los nombres ya están en otros cinco lugares de la página.
 - **Deportes (subtítulo):** "Seleccioná tu deporte de interés y conocé los
   detalles de cada uno", con negrita en "Seleccioná tu deporte" y "detalles de
@@ -737,9 +772,8 @@ y desktop.
 ## 9. Qué falta
 
 ### Inmediato
-- **Logo.** Sebas lo está buscando/haciendo. El header ya tiene el slot: hay un
-  `<a class="logo">` con el texto de marca. Cuando esté el logo, va un `<img>`
-  adentro. Los logos viejos están en `img/_originales/logos/` (`Logo.png`,
+- ~~**Logo.**~~ **Hecho:** el header y el footer usan
+  `img/logo/logo-cespad-96.webp` (no se recolorea). Los logos viejos están en `img/_originales/logos/` (`Logo.png`,
   `Logo.jpg`, `logo1.jpeg`, `logo2.jpeg`) — rescatados de backups que se
   borraron, **son las únicas copias fuera del historial de git**.
 - **README.** Quedó reescrito el 20-09-2026 en primera persona para GitHub.
@@ -808,8 +842,7 @@ Es lo que más consultas va a traer ahora, y casi nada es código.
   Idea abierta: un botón "Materiales para encargar" que lleve a una **página
   aparte** dedicada al catálogo, en vez de una sección.
 ### No bloqueante
-- CLS desktop 0.191. Si desktop pasa a ser tráfico crítico, el fix requiere
-  `size-adjust` en `@font-face` o self-hosting de fuentes.
+- ~~CLS desktop 0.191~~ → resuelto: fuentes propias con `size-adjust` (Bloque 15).
 - Verificar visualmente que el swatch de tenis terracota se ve bien contra el
   verde y el azul.
 
@@ -827,8 +860,9 @@ El detalle largo está en la conversación; acá queda lo accionable.
   todo el sitio.
 - **Botones:** una sola receta (mismo radio, padding, tamaño y familia) en las
   3 variantes.
-- **Fondos:** alternancia disciplinada de 3 superficies (`#0a0a0a`, `#141414`,
-  verde-pasto `#0d130c`).
+- **Fondos:** alternancia disciplinada de 3 superficies (hoy `#0e1410`,
+  `#141b16` y verde-pasto `#0d130c`; hasta el Bloque 16 eran `#0a0a0a` y
+  `#141414`).
 - **Accesibilidad:** `:focus-visible` global de 3px, skip link, ARIA de tabs,
   targets de 44px. **Contraste AA verificado midiendo el pixel real** detrás
   del texto atenuado sobre el vidrio nuevo: 6.5:1, el 4B.2 no lo rompió.
@@ -929,6 +963,11 @@ Qué aprender de eso:
 - El gusto de Sebas manda sobre cualquier regla de manual de diseño.
 - No aplicar recomendaciones de skills de diseño en masa. Se sintió como
   cambios "al pedo".
+
+**Lo que funcionó en el rediseño de diciembre (2026-12-09):** mostrar
+opciones con imágenes y que Sebas elija (tipografía, lima), cambios que se
+noten (el Bloque 12 fue "demasiado sutil"), capturas fijas y no videos, y medir
+cada bloque contra `main`. Detalle en `docs/DECISIONES.md` §3.
 
 ---
 

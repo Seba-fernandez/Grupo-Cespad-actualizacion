@@ -46,9 +46,10 @@ Lo que más movió la aguja, en orden:
 - `content-visibility` en las secciones de abajo.
 - `width` y `height` reales en cada `<img>` para no pagar CLS.
 
-El CLS de desktop quedó en 0.191 y lo dejé así a propósito: el fix pasa por
-`size-adjust` o self-hosting de fuentes, y el tráfico real de este negocio es
-mobile.
+Las fuentes van alojadas en el sitio y cada una tiene una fuente de respaldo
+con las medidas ajustadas (`size-adjust`, `ascent-override`) sacadas de los
+archivos con fontTools. Mientras carga la real, el respaldo ocupa exactamente
+lo mismo, así que el cambio no mueve nada: el CLS pasó de 0.19 a 0.
 
 ## Lo que me parece más interesante del código
 
@@ -80,6 +81,14 @@ el visitante decide algo y el chico para las que argumentan a favor de esa
 decisión. Antes de tokenizar había 29 tamaños sueltos, y once de ellos caían
 entre 11 y 15px, o sea diferencias que nadie distingue.
 
+**Fondo de césped en WebGL.** La franja de cierre tiene un fondo de fibras de
+césped dibujado con WebGL, sin librerías. Va en dos pasadas: primero calculo el
+viento una vez por fibra en una textura chica y después dibujo las fibras
+leyéndola; calcularlo por píxel costaba cien veces más (19 fps contra 60 en un
+celular simulado). Se descarga sólo cuando la sección se acerca, se mueve unos
+segundos y deja de dibujar, y tiene un guardián que baja la resolución o lo
+apaga si el equipo no llega.
+
 **Carrusel de parquización.** Flechas en desktop, swipe en mobile con
 resistencia en las puntas. Los dots los arma el JS según cuántas slides haya,
 así que sumar una foto es un `<li>` más.
@@ -94,9 +103,10 @@ sola con `:has()`, así que se puede publicar vacía.
 ## Seguridad
 
 CSP con `script-src 'self'`, sin `unsafe-inline`. Para llegar ahí saqué el
-único script inline que quedaba y lo mudé a `main.js`. Los dos `onload` que
-cargan el CSS diferido no se pueden mover sin perder el truco de performance,
-así que van por hash con `unsafe-hashes`. `style-src` sí necesita
+único script inline que quedaba y lo mudé a `main.js`. El `onload` que carga
+el CSS diferido no se puede mover sin perder el truco de performance, así que
+va por hash con `unsafe-hashes`. Desde que las fuentes son propias, `font-src`
+es sólo `'self'`. `style-src` sí necesita
 `unsafe-inline`, porque los swatches de color pasan su textura por atributo
 `style` y los hashes no aplican a eso.
 
@@ -130,7 +140,11 @@ detrás del texto, no el valor del token).
 index.html       markup + sprite SVG + CSS crítico inline
 styles.css       hoja principal, índice numerado arriba del archivo
 main.js          módulos IIFE independientes
+cancha-viva.js   fondo de césped en WebGL, carga diferida
+fonts/           las cuatro fuentes, con sus licencias OFL
+docs/            plan de identidad, decisiones y mediciones
 vercel.json      headers de seguridad
+.vercelignore    lo que no se publica: notas, docs y originales
 robots.txt       apunta al sitemap
 sitemap.xml      una sola URL: es una landing de una página
 .gitattributes   fija LF: sin esto los hashes del CSP se rompen en Windows

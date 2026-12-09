@@ -8,6 +8,10 @@ archivo que hay que leer para retomar el proyecto desde cero.
 - **Qué usar al agregar algo nuevo** → el sistema de diseño (link abajo)
 - **Qué pasó en esta sesión y por qué** → este archivo
 
+> **Nota del 2026-12-09:** el rediseño de diciembre (bloques 12 a 16b, rama
+> `rediseno-visual`) está registrado en `docs/DECISIONES.md` y en el punto 0
+> de `CONTEXTO_CLAUDE.md`. Este archivo no se actualiza más.
+
 > **Nota del 28-09-2026:** este archivo es histórico. Después de esta sesión se
 > conectó el dominio propio (`www.grupocespad.com`), quedó sólo la rama `main` y
 > se hizo la limpieza del punto 7. El estado actual está en `CONTEXTO_CLAUDE.md`.

@@ -1,0 +1,155 @@
+---
+creado: 2026-12-09
+actualizado: 2026-12-09
+estado: vivo
+tags: [decisiones, rediseño, métricas, grupo-cespad]
+---
+
+# Registro de decisiones del rediseño
+
+Qué se eligió, qué se descartó, con qué números y por qué. Se lee antes de
+proponer cualquier cambio visual: si una idea ya se probó y se descartó, está
+acá. El plan por fases está en `docs/PLAN-IDENTIDAD.md`; las reglas de
+movimiento y velocidad, en `docs/ANIMACION-Y-VELOCIDAD.md`.
+
+Las mediciones se hacen siempre igual: Playwright con CPU 4x más lenta,
+`main` y la rama intercaladas, en celu 390 px y compu 1440 px. LCP varía unos
+±50 ms entre tandas; eso es ruido.
+
+---
+
+## 1. Estado en una mirada (2026-12-09)
+
+| | `main` (publicado) | `rediseno-visual` |
+|---|---|---|
+| CLS compu | 0,061 | 0 – 0,002 |
+| CLS celu | 0 | 0 |
+| LCP celu / compu | ≈340–420 / 330–390 ms | ≈310–380 / 330–390 ms |
+| fps al scrollear | 60 | 60 |
+| Inspector taste-skill | 12 FAIL, 7 WARN | 8 FAIL, 7 WARN |
+| Lugares con lima | ~60 | 8 |
+
+Meta: 8/10 o más en la escala de la skill y cero FAIL. Con FAIL abiertos el
+techo es 6,0. Los FAIL que quedan son de la fase 2.
+
+---
+
+## 2. Decisiones tomadas
+
+### 2.1 Una sola rama de trabajo
+- **Elegido:** `rediseno-visual`, un commit por paso. Claude sube a esa rama;
+  el merge a `main` lo decide Sebas.
+- **Descartado:** una rama por bloque (`bloque-12/13/14`). Se juntaban ramas
+  encadenadas que nadie iba a mergear por separado. Borradas el 2026-12-09
+  porque su contenido entero está en `rediseno-visual`.
+- **Por qué:** Sebas pidió una sola rama; con cambios encadenados, varias
+  ramas sólo suman confusión.
+
+### 2.2 Secciones a pantalla completa (Bloque 13)
+- **Elegido:** `100vh` en compu y tablet, `100dvh` en celu; hero en `100svh`.
+- **Descartado antes (Bloque 12):** sólo el hero a pantalla completa. Sebas
+  lo había pedido explícito y el Bloque 12 quedó "demasiado sutil".
+- **Por qué `svh` en el hero:** `dvh` cambia de alto cuando aparece o se
+  esconde la barra del navegador y hace saltar el hero.
+
+### 2.3 Fondo vivo (cancha viva, Bloque 14)
+- **Elegido:** fibras de césped en WebGL sólo en la franja de cierre "Tu
+  cancha, lista para jugar". Se mueve 6 s al entrar y deja de dibujar.
+- **Descartado:** detrás de Deportes y de Contacto. Competía con las fotos
+  reales y con el formulario, y bajaba el scroll de 59,7 a 54,3 fps.
+- **Descartado:** viento calculado por píxel. 19 fps en celu. Con dos pasadas
+  (viento por fibra, después dibujo) llega a 60 fps.
+- **Seguro:** guardián que baja resolución o lo apaga; no arranca con 2
+  núcleos o 2 GB de memoria, ni con "reducir movimiento" o ahorro de datos.
+
+### 2.4 Tipografía (Bloque 15)
+- **Elegido: combinación B · Camiseta.** Sofia Sans Extra Condensed itálica
+  (títulos y menú), Sofia Sans (texto), Tourney (botones de deportes), Anybody
+  ancha (cifras cortas). Alojadas en `fonts/`, licencia OFL.
+- **Descartado:** Bebas Neue + DM Sans (la pareja más repetida en sitios
+  hechos con IA); Mona Sans, Archivo y la primera tanda (poco carácter
+  deportivo); Big Shoulders Stencil ("horrible", Sebas); Saira (116 KB por
+  estilo); Teko; combinaciones A (Anybody en títulos) y C (Tourney en títulos).
+- **Números:** título en dos líneas a 390 px: Sofia XC 46 px, Bebas 51,
+  Anybody ancha 20 (por eso Anybody sólo va en cifras cortas). Peso total
+  175 KB, con precarga sólo de las dos del primer pantallazo.
+- **Resultado:** CLS de compu de 0,061 a 0 gracias a las fuentes de respaldo
+  con medidas ajustadas.
+
+### 2.5 Color con roles (Bloque 16)
+- **Elegido:** el lima `#c8f135` queda como señal de acción: botones
+  principales, lo elegido (raya del tab, aro del color, columna recomendada),
+  links y asteriscos obligatorios. Adornos (cejas, íconos, números, puntos,
+  línea del Proceso) en tiza.
+- **Por qué:** con un solo color que pide acción, el botón se ve primero
+  (efecto de aislamiento). Con el lima en 60 lugares, nada se destacaba.
+- **Base:** verde noche `#0e1410`, superficies `#141b16` / `#1b231d`, texto
+  `#ebebe5`, texto suave `#b9bcae`.
+- **Descartado:** tinta `#efede4`. El inspector la marcó como crema y se leía
+  amarillenta.
+
+### 2.6 Botón lima con césped (Bloques 16 y 16b)
+Opciones mostradas a Sebas (`docs/img/opciones-lima.webp`):
+
+| Opción | Resultado |
+|---|---|
+| A · lima plano | Correcto pero genérico |
+| **B · lima con césped** | **Elegida por Sebas** |
+| C · fibra marcada (overlay) | Demasiado ruidosa |
+| D · lima con línea tiza abajo | Se leía como sombra |
+
+Refinado en el 16b (Sebas lo quiso "más pulido", `docs/img/lima-refinado.webp`):
+
+| Variante | Resultado |
+|---|---|
+| Soft-light directo en el fondo, 300 px | Verde más saturado que el lima de marca |
+| **Capa `::before`, soft-light 60 %, 240 px** | **Elegida:** conserva el lima, fibra visible y prolija |
+| Capa al 40 %, 200 px | Casi plano |
+| Multiply | Lima sucio, oliva |
+
+Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
+
+### 2.7 Deportes en celu y tablet (Bloques 16 y 16b)
+- **Problema medido:** el botón saltaba 170 px (564 → 395 px desde los tabs)
+  porque pádel y tenis tienen colores de césped y el resto no. Su ancho
+  variaba con el texto (285–301 px).
+- **Elegido:** colores de césped dentro de la foto, arriba a la derecha, en
+  una pastilla al 55 %; círculos visibles de 32 px con área táctil de 44 px.
+  La foto tiene alto fijo (`clamp(17.5rem, 72vw, 26rem)`). Botón a todo el
+  ancho en celu, alineado a la izquierda en tablet.
+- **A Sebas le gustó** (2026-12-09). No tocar. Captura: `docs/img/deportes-celu-bloque16.webp`.
+- **Compu:** los colores siguen en el cuerpo de la tarjeta.
+
+### 2.8 Comparativa (Bloque 16)
+- **Elegido:** sin vidrio. La columna de CESPAD se distingue por tono y una
+  raya lima arriba; la estándar queda en la superficie baja.
+- **Descartado:** cristal teñido de lima con canto degradé y resplandor.
+
+---
+
+## 3. Lecciones de proceso
+
+- **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
+  hayas cambiado nada". Mostrar antes/después con capturas.
+- **Comparar con imágenes, Sebas elige.** Tipografía y lima salieron así y
+  funcionó. Para cambios de copy o de identidad, comparar antes de aplicar.
+- **Videos sólo si los pide.** Capturas fijas alcanzan.
+- **Una variable por vez** (ya estaba en el punto 11 del contexto: el
+  rediseño 4C se rechazó por cambiar todo junto).
+- **Medir contra `main` cada bloque:** CLS, LCP, fps, formulario hasta
+  WhatsApp, tabs con teclado, "reducir movimiento", desborde en 375–1440.
+
+---
+
+## 4. Lo que sigue (fases del plan)
+
+| Fase | Qué | Estado |
+|---|---|---|
+| 1 | Tipografía | Hecha (Bloque 15) |
+| 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **Próxima.** Cejas: propuesta en `docs/fase-2/` |
+| 3 | Color y profundidad | Parcial: roles de color hechos (16). Faltan campos de color por capítulo y la línea de cancha como marco |
+| 4 | Secciones que cambian de forma (Por qué elegirnos sin tarjetas, Proceso con pasos que crecen) | Pendiente |
+| 5 | Fotos reales (brief en `PLAN-IDENTIDAD.md` §3.6) | Depende de Marcelo |
+
+> ⚠️ Pendiente: confirmar los colores de campo contra las muestras reales del
+> césped que vende CESPAD.

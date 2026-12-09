@@ -1,6 +1,6 @@
 # Plan de identidad visual — de "hecho con IA" a sitio con criterio propio
 
-Creado 2026-12-09 · rama `rediseno-visual` · estado: **propuesta, falta que Sebas elija**.
+Creado 2026-12-09 · actualizado 2026-12-09 · rama `rediseno-visual` · estado: **en curso** (fase 1 hecha, fase 3 parcial, fase 2 próxima). Decisiones y descartes: `docs/DECISIONES.md`.
 Herramientas: taste-skill (lint, inspector y dirección "un motivo"), art-direction, mirada-cliente.
 
 ## 1. Dónde estamos (medido)
