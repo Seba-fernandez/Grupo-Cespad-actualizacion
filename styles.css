@@ -31,15 +31,15 @@
    ============================================================ */
 :root {
   /* Color */
-  --color-bg: #0a0a0a;
-  --color-surface: #141414;
-  --color-surface-2: #1e1e1e;
+  --color-bg: #0e1410;            /* verde noche (Bloque 16) */
+  --color-surface: #141b16;
+  --color-surface-2: #1b231d;
   --color-border: #2a2a2a;
   --color-accent: #c8f135;
   --color-accent-dark: #a3c822;
-  --color-text: #f0f0f0;
-  --color-text-muted: #9a9a9a;      /* subido desde #868686 para pasar contraste AA sobre #141414 */
-  --color-white: #ffffff;
+  --color-text: #ebebe5;          /* tiza */
+  --color-text-muted: #b9bcae;    /* tiza suave, AA en todas las superficies */
+  --color-white: #f6f6f1;
   --color-error: #ff6b5e;           /* subido desde #e74c3c: 4.5:1 sobre fondos oscuros */
 
   /* Color derivado del acento — evita repetir rgba(200,241,53,...) por todos lados */
@@ -3569,12 +3569,6 @@ button {
    (cejas, íconos, números, puntos) va en tiza. Un solo color que pide
    acción hace que el botón se vea primero (efecto de aislamiento). */
 :root {
-  --color-bg: #0e1410;
-  --color-surface: #141b16;
-  --color-surface-2: #1b231d;
-  --color-text: #ebebe5;
-  --color-text-muted: #b9bcae;
-  --color-white: #f6f6f1;
   --color-ink: #0e1410;
   --hairline: rgba(239, 237, 228, 0.1);
 }
