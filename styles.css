@@ -3563,6 +3563,247 @@ button {
   }
 }
 
+/* --- Bloque 16: color con roles y jerarquía ---
+   El lima pasa a ser la señal de acción: botones principales, lo que está
+   elegido (raya del tab, aro del color) y el foco. Todo lo que es adorno
+   (cejas, íconos, números, puntos) va en tiza. Un solo color que pide
+   acción hace que el botón se vea primero (efecto de aislamiento). */
+:root {
+  --color-bg: #0e1410;
+  --color-surface: #141b16;
+  --color-surface-2: #1b231d;
+  --color-text: #ebebe5;
+  --color-text-muted: #b9bcae;
+  --color-white: #f6f6f1;
+  --color-ink: #0e1410;
+  --hairline: rgba(239, 237, 228, 0.1);
+}
+
+/* Botón principal: rectángulo de cancha, lima plano con la fibra del
+   césped de la web por debajo (misma imagen que el fondo de Deportes,
+   ya está en caché). Sin brillo ni degradé. */
+.btn {
+  border-radius: 4px;
+}
+
+.btn--primary {
+  color: var(--color-ink);
+  border: 0;
+  background-color: var(--color-accent);
+  background-image: url('img/textura-pasto-tile.webp');
+  background-size: 300px auto;
+  background-blend-mode: soft-light;
+  box-shadow: none;
+}
+
+.btn--primary:hover,
+.btn--primary:focus-visible {
+  background-color: var(--color-accent-dark);
+}
+
+/* Contacto del menú: mismo botón, sin el anillo que late. */
+@media (min-width: 992px) {
+  .nav-cta {
+    border-radius: 4px;
+    color: var(--color-ink);
+    background-color: var(--color-accent);
+    background-image: url('img/textura-pasto-tile.webp');
+    background-size: 300px auto;
+    background-blend-mode: soft-light;
+    animation: none;
+  }
+
+  .nav-cta::before {
+    content: none;
+  }
+}
+
+/* Adornos en tiza. */
+.section-eyebrow,
+.hero-kicker,
+.deporte-colores-label {
+  color: var(--color-text-muted);
+}
+
+.proceso-number,
+.por-que-icon,
+.ci-icon,
+.comparativa-heading {
+  color: var(--color-white);
+}
+
+.marquee-dot {
+  background-color: var(--color-text-muted);
+}
+
+/* Íconos del hero: tiza; lima sólo cuando se los señala. */
+.sport-panel-icon {
+  color: var(--color-white);
+}
+
+.sport-panel:hover .sport-panel-icon,
+.sport-panel:focus-within .sport-panel-icon {
+  color: var(--color-accent);
+}
+
+/* Tab activo: la raya lima marca lo elegido; el ícono en tiza. */
+.deportes-tab.is-active {
+  color: var(--color-white);
+}
+
+/* Tarjeta flotante de Nosotros: dato, no acción. Tiza sobre tinta. */
+.nosotros-float-card {
+  background-color: var(--color-white);
+  color: var(--color-ink);
+}
+
+/* Comparativa: la columna recomendada se distingue por tono y una raya
+   lima arriba, sin vidrio ni resplandor. */
+.comparativa-col--premium {
+  background: var(--color-surface-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 3px 0 var(--color-accent);
+}
+
+.comparativa-col--estandar {
+  background: var(--color-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.comparativa-col--estandar::before,
+.comparativa-col--premium::before {
+  content: none;
+}
+
+.comparativa-col--premium .comparativa-heading {
+  color: var(--color-white);
+}
+
+.comparativa-col--premium .comparativa-list li::before {
+  color: var(--color-ink);
+  background: var(--color-white);
+}
+
+@media (min-width: 992px) {
+  .deportes-tab.is-active .deportes-tab-icon,
+  .deportes-tab.is-active::after {
+    color: var(--color-white);
+  }
+}
+
+/* En tablet el botón a todo el ancho queda desproporcionado: va a la
+   izquierda, alineado con el título de la foto. */
+@media (min-width: 600px) and (max-width: 991px) {
+  .deporte-detail-body > .btn {
+    justify-self: start;
+    margin-inline: var(--space-32);
+  }
+}
+
+/* Proceso: la línea entre pasos es la raya de tiza, no un degradé lima. */
+.proceso-step:not(:last-child)::after {
+  background: rgba(239, 237, 228, 0.35);
+}
+
+.comparativa-badge {
+  border-radius: 4px;
+  box-shadow: none;
+  color: var(--color-ink);
+}
+
+/* Deportes en celu y tablet: el botón queda siempre en el mismo lugar.
+   Los colores de césped pasan arriba de la foto (la foto es la que cambia
+   de color), así el cuerpo de la tarjeta tiene sólo el botón y no salta
+   170 px entre pádel/tenis y el resto. */
+@media (max-width: 991px) {
+  .deporte-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deporte-detail-hero {
+    grid-area: 1 / 1;
+  }
+
+  .deporte-detail-img {
+    height: clamp(17.5rem, 72vw, 26rem);
+    min-height: 0;
+  }
+
+  .deporte-detail-body {
+    display: contents;
+  }
+
+  .deporte-colores {
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: end;
+    z-index: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-8);
+    margin: var(--space-12);
+    padding: var(--space-4);
+    background: rgba(14, 20, 16, 0.78);
+    border: 0;
+    border-radius: 999px;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    --swatch-size: var(--tap);
+  }
+
+  .deporte-colores-label {
+    padding-left: var(--space-12);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .deporte-colores-selected {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .deporte-colores-swatches {
+    gap: var(--space-4);
+  }
+
+  .deporte-colores .color-swatch {
+    flex: 0 0 var(--tap);
+    width: var(--tap);
+    height: var(--tap);
+    border-width: 2px;
+    border-color: rgba(239, 237, 228, 0.35);
+  }
+
+  .deporte-colores .color-swatch.is-active {
+    border-color: var(--color-accent);
+    border-width: 3px;
+  }
+
+  /* El título no se esconde abajo de los colores. */
+  .deporte-detail-hero-overlay {
+    padding-top: calc(var(--tap) + var(--space-32));
+  }
+
+  .deporte-detail-body > .btn {
+    grid-area: 2 / 1;
+    align-self: stretch;
+    justify-self: stretch;
+    margin: var(--space-16) var(--space-16) var(--space-20);
+  }
+}
+
 /* ============================================================
    21. MOVIMIENTO REDUCIDO
    ============================================================ */

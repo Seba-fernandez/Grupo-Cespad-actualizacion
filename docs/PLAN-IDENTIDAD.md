@@ -86,6 +86,8 @@ Se queda la base oscura y el verde lima de la marca. Cambia cómo se usan:
 
 > ⚠️ Pendiente: confirmar los cuatro colores contra las muestras reales del césped que vende CESPAD.
 
+**Aplicado en el Bloque 16 (2026-12-09):** suelo, tinta y lima por roles. La tinta quedó en `#ebebe5` (tiza neutra; el `#efede4` se leía crema). El botón lleva la fibra del césped. Los campos de color siguen pendientes.
+
 ### 3.3 Profundidad y textura
 
 La profundidad sale de material real y de capas planas. El vidrio y los brillos se van.

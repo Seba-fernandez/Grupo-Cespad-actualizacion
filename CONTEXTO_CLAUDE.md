@@ -570,6 +570,21 @@ Medido contra `main`: CLS 0 en celu y compu (main: 0,061 en compu), LCP igual
 (≈350 ms), 60 fps. Inspector de gusto: 10 FAIL (main 12); los que quedan son
 de la fase 2 (etiquetas sobre títulos, numeración, vidrio, sombras).
 
+**Bloque 16 — Color con roles y Deportes estable (09-12-2026), rama `rediseno-visual`**
+- El lima queda como señal de acción: botones principales, lo elegido (raya
+  del tab, aro del color, columna recomendada) y links. Cejas, íconos,
+  números, puntos y la línea del Proceso pasan a tiza. Medido: de ~60
+  lugares con lima a 8.
+- Botón principal: rectángulo de 4 px, lima con la fibra de
+  `textura-pasto-tile.webp` en soft-light (opción B que se mostró a Sebas),
+  sin brillo. Contacto del menú igual y sin el anillo que latía.
+- Base verde noche `#0e1410`, superficies verdosas, texto tiza `#ebebe5`.
+- Comparativa sin vidrio: la recomendada por tono y raya lima arriba.
+- Deportes en celu/tablet: los colores de césped van arriba de la foto y la
+  foto tiene alto fijo, así el botón queda en el mismo lugar en los cinco
+  deportes (antes saltaba 170 px entre pádel/tenis y el resto).
+Medido: CLS 0, LCP ≈310–350 ms, formulario y colores andando.
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
 - El **hero de 5 paneles** con selector de deporte. Es lo más distintivo del

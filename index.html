@@ -117,15 +117,15 @@
     }
 
     :root {
-      --color-bg: #0a0a0a;
-      --color-surface: #141414;
-      --color-surface-2: #1e1e1e;
+      --color-bg: #0e1410;
+      --color-surface: #141b16;
+      --color-surface-2: #1b231d;
       --color-border: #2a2a2a;
       --color-accent: #c8f135;
       --color-accent-dark: #a3c822;
-      --color-text: #f0f0f0;
-      --color-text-muted: #9a9a9a;
-      --color-white: #ffffff;
+      --color-text: #ebebe5;
+      --color-text-muted: #b9bcae;
+      --color-white: #f6f6f1;
       --color-error: #ff6b5e;
 
       --accent-rgb: 200, 241, 53;
@@ -398,14 +398,9 @@
 
       .nav-cta {
         margin-top: 0;
-        border-radius: var(--radius-sm);
-        animation: nav-pulse 1.5s ease-in-out 2s infinite;
+        border-radius: 4px;
       }
 
-      @keyframes nav-pulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(215, 252, 83, 0.78); }
-        50%      { box-shadow: 0 0 7px 8px rgba(0, 0, 0, 0.24); }
-      }
     }
 
     .hero {
@@ -629,7 +624,7 @@
       max-width: 100%;
       min-height: var(--tap);
       padding: var(--space-12) var(--space-32);
-      border-radius: var(--radius-md);
+      border-radius: 4px;
       font-family: var(--font-body);
       font-size: var(--text-base);
       font-weight: 600;
@@ -643,7 +638,7 @@
 
     .btn--primary {
       background-color: var(--color-accent);
-      color: #0a0a0a;
+      color: #0e1410;
       border-color: var(--color-accent);
     }
 
