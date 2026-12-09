@@ -59,10 +59,12 @@ Tres perfiles de cliente:
   https://grupo-cespad-actualizacion.vercel.app/ sigue andando como espejo,
   pero ya no es la canónica.
 - **Ramas (2026-12-09):** `main` (publicado) y `rediseno-visual` (trabajo
-  actual). El 2026-12-09, a pedido de Sebas, se borraron `bloque-12/13/14`
+  actual). Sebas pidió borrar las que no sirven (2026-12-09). Claude no puede
+  borrar ramas en GitHub desde su sesión (el proxy lo rechaza con 403), así que
+  **quedan para que Sebas las borre en GitHub → Branches:** `bloque-12/13/14`
   (todo su contenido está en `rediseno-visual`), `ccr-fd170781-pkkidn`
   (agregaba y revertía plugins: diferencia cero) y `vercelignore-notas` (su
-  `.vercelignore` se pasó a `rediseno-visual`).
+  `.vercelignore` ya se pasó a `rediseno-visual`).
 - **Sistema de diseño:** la carpeta `design-system/` del repo (ver punto 4b).
   **Se consulta antes de agregar cualquier cosa nueva.**
 - **Diseño de Insumos, hecho aparte con Claude Design:**
@@ -581,7 +583,7 @@ detrás, movimiento reducido (no descarga el archivo) y CLS (0,016 / 0).
 
 **Rama única desde el 09-12-2026:** Sebas pidió trabajar con una sola rama.
 Se trabaja en **`rediseno-visual`**, con un commit por paso. Las ramas
-`bloque-12/13/14` se borraron el 2026-12-09 a pedido de Sebas.
+`bloque-12/13/14` ya no sirven (ver punto 2: las borra Sebas en GitHub).
 
 **Cancha viva, ajuste (09-12-2026):** se sacó de Deportes y Contacto
 (competía con las fotos reales y con el formulario). Ahora vive sólo en una
