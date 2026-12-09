@@ -22,7 +22,7 @@ fases, `docs/PLAN-IDENTIDAD.md`. Si algo de acá choca con el repo, gana el repo
 ## Dónde vive
 - Repo `Seba-fernandez/Grupo-Cespad-actualizacion`. Publicado: `main` en
   https://www.grupocespad.com/ (Vercel, DNS en Cloudflare).
-- Trabajo actual: rama **`rediseno-visual`** (bloques 12 a 17). Claude sube a
+- Trabajo actual: rama **`rediseno-visual`** (bloques 12 a 18). Claude sube a
   esa rama; el merge a `main` lo decide Sebas.
 - Ramas viejas para que Sebas borre en GitHub: `bloque-12/13/14`,
   `ccr-fd170781-pkkidn`, `vercelignore-notas` (todo lo útil ya está en
@@ -64,9 +64,9 @@ colores que cambia la foto; formulario que arma el WhatsApp; copy de la
 Comparativa (referencia de tono).
 
 ## Lo que sigue
-1. **Fase 2, en curso:** cejas fuera y hero ordenado (Bloque 17, opción A
-   elegida por Sebas). Faltan numeración 01–04, vidrio, sombras, rebordes de
-   1 px, etiquetas chicas y el badge "Nuestro estándar".
+1. **Fase 2, casi hecha** (bloques 17 y 18): sin cejas, sin vidrio, sin
+   sombras de reposo, Proceso 1–4, etiquetas en letra de lectura. Quedan 2
+   FAIL del inspector: sombra de texto del hero y texto tapado al scrollear.
 2. Fase 3: campos de color por capítulo y la línea de cancha como marco.
 3. Fase 4: Por qué elegirnos sin tarjetas, Proceso con pasos que crecen.
 4. Fase 5: fotos reales de obra (brief en `PLAN-IDENTIDAD.md` §3.6).
@@ -94,4 +94,4 @@ Comparativa (referencia de tono).
 | CLS compu | 0,061 | 0 – 0,002 |
 | LCP celu / compu | ≈340–420 / 330–390 ms | ≈310–380 / 330–390 ms |
 | fps al scrollear | 60 | 60 |
-| Inspector taste-skill | 12 FAIL | 8 FAIL |
+| Inspector taste-skill | 12 FAIL | 2 FAIL |

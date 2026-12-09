@@ -26,7 +26,7 @@ Las mediciones se hacen siempre igual: Playwright con CPU 4x más lenta,
 | CLS celu | 0 | 0 |
 | LCP celu / compu | ≈340–420 / 330–390 ms | ≈310–380 / 330–390 ms |
 | fps al scrollear | 60 | 60 |
-| Inspector taste-skill | 12 FAIL, 7 WARN | 8 FAIL, 7 WARN (Bloque 17) |
+| Inspector taste-skill | 12 FAIL, 7 WARN | 2 FAIL, 3 WARN (Bloque 18) |
 | Lugares con lima | ~60 | 8 |
 
 Meta: 8/10 o más en la escala de la skill y cero FAIL. Con FAIL abiertos el
@@ -141,6 +141,19 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
 - **Proceso:** dos subagentes Sonnet encadenados por archivos del repo (copy →
   capturas en navegador), Sebas eligió con las capturas.
 
+### 2.10 Sin marcas de plantilla (Bloque 18, fase 2)
+- **Elegido:** superficies por tono, sin vidrio, sombras de reposo ni
+  rebordes de 1 px; sombra sólo en el botón de WhatsApp (flota de verdad).
+- **Proceso:** se quedan los números 1–4 porque el orden es información real
+  (cuatro pasos de obra); se va el cero de relleno, que era adorno. Los
+  botones de deportes pierden el 01–05 porque ahí no hay orden.
+- **Formulario:** línea abajo en vez de caja; la línea es la convención de
+  "acá se escribe" y la única línea que la skill acepta.
+- **Se dejó a propósito:** la sombra de texto del hero (sin ella la marca
+  pierde lectura sobre las fotos claras de tenis y fútbol). Queda como FAIL
+  conocido; la salida es un velo más oscuro detrás del texto, a probar.
+- **Resultado:** inspector de 8 a 2 FAIL; LCP 268–284 ms.
+
 ---
 
 ## 3. Lecciones de proceso
@@ -162,7 +175,7 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
 | Fase | Qué | Estado |
 |---|---|---|
 | 1 | Tipografía | Hecha (Bloque 15) |
-| 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **En curso.** Cejas hechas (17). Faltan numeración, vidrio, sombras, etiquetas chicas y el badge |
+| 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **Casi hecha** (17 y 18). Quedan 2 FAIL: sombra de texto del hero y texto tapado al scrollear |
 | 3 | Color y profundidad | Parcial: roles de color hechos (16). Faltan campos de color por capítulo y la línea de cancha como marco |
 | 4 | Secciones que cambian de forma (Por qué elegirnos sin tarjetas, Proceso con pasos que crecen) | Pendiente |
 | 5 | Fotos reales (brief en `PLAN-IDENTIDAD.md` §3.6) | Depende de Marcelo |

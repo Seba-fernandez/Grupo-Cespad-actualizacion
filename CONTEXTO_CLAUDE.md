@@ -11,8 +11,9 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
   publicado. El merge lo decide Sebas.
 - **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fase 1
   (tipografía) hecha; fase 3 parcial (color por roles); **fase 2 en curso**:
-  cejas hechas (Bloque 17); faltan numeración, vidrio, sombras, etiquetas
-  chicas y el badge "Nuestro estándar".
+  cejas, numeración, vidrio, sombras y etiquetas chicas hechos (bloques 17 y
+  18). Quedan 2 FAIL del inspector (sombra de texto del hero y texto tapado
+  al scrollear).
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.
@@ -653,6 +654,26 @@ Medido: ningún título pasa de 2 renglones (375/390/1440), nombres de deportes
 del hero dentro de la primera pantalla (575 de 667, 752 de 844), CLS 0,
 LCP 300–304 ms (main 316–352), formulario hasta WhatsApp, tabs y movimiento
 reducido sin errores. Inspector: 8 FAIL (la ceja que queda es el badge).
+
+**Bloque 18 — Fase 2, sin marcas de plantilla (09-12-2026)**
+Sebas pidió sacar el cartel "Nuestro estándar" y seguir con la fase 2.
+- Fuera el cartel "Nuestro estándar" (se confundía con "Cancha estándar").
+- Proceso: números 1–4 sin el cero de relleno (la `<ol>` ya da el orden; el
+  número es `aria-hidden`). Botones de deportes en compu sin contador 01–05.
+- Sin vidrio en ningún lado: íconos del hero, tabs, panel y tarjetas de
+  Deportes, Por qué elegirnos, flechas del carrusel y header al scrollear.
+  Se separan por tono. Sin sombras en reposo salvo el botón de WhatsApp.
+- Formulario: campos llenos en `surface-2` con línea de 2 px abajo (lima al
+  enfocar), sin caja alrededor.
+- Etiquetas chicas a letra de lectura: cinta de deportes en 16 px sin
+  mayúsculas espaciadas, "Color de césped" a 14 px.
+- Columna recomendada de la Comparativa: raya lima como borde superior.
+- Links de texto con subrayado continuo (antes punteado). Sin rayas finas en
+  la cinta ni en el pie: los separa el tono.
+Medido: inspector de 8 FAIL a **2** (quedan la sombra de texto del hero, que
+sostiene la lectura sobre las fotos, y los nombres del hero que tapa el
+header o el botón de WhatsApp al scrollear). CLS 0 / 0,0008, LCP 268–284 ms
+(main 328–340), formulario, tabs y movimiento reducido sin errores.
 
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:

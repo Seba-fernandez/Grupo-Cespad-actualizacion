@@ -41,11 +41,19 @@ respuesta no es sumar un color: es cambiar el peso o la superficie.
 
 Esta es la distinción central y la más fácil de romper.
 
+> **Desde el Bloque 18 (fase 2, 2026-12-09) ya no hay vidrio.** Las dos
+> superficies siguen existiendo, pero se marcan por tono: **elevada** =
+> `color-surface` (o tinta al 78 % sobre foto), sin desenfoque, sombra ni
+> reborde; **hundida** (campos del formulario) = `color-surface-2` con una
+> línea de 2 px abajo, que se pone lima al enfocar. La sombra queda sólo en
+> lo que flota de verdad: el botón de WhatsApp. La receta de vidrio de abajo
+> es historia; los tokens `glass-*` siguen en `:root` sin uso visible.
+
 - **Elevada** — lo que flota. Tarjetas, tabs, botones sobre foto, paneles.
-  Lleva vidrio: `backdrop-filter`, canto de luz, ruido de superficie y el
-  relieve `glass-bevel` (filo arriba, espesor abajo).
-- **Hundida** — lo que recibe algo. Inputs, el panel de swatches. Mismo tinte
-  y mismo borde, pero el relieve va para adentro: `glass-inset`.
+  (Hasta el Bloque 17 llevaba vidrio: `backdrop-filter`, canto de luz, ruido
+  de superficie y el relieve `glass-bevel`.)
+- **Hundida** — lo que recibe algo. Inputs, el panel de swatches. (Hasta el
+  Bloque 17, relieve para adentro: `glass-inset`.)
 
 **No hay una tercera.** Antes había cuatro recetas de tarjeta inventadas por
 separado y el sitio se sentía desarmado sin que se pudiera señalar por qué.
@@ -125,7 +133,7 @@ porque ahí el tamaño es fluido por viewport.
 
 ---
 
-## El vidrio, capa por capa
+## El vidrio, capa por capa (histórico: sacado en el Bloque 18)
 
 El blur solo no alcanza. Un desenfoque parejo con un borde plano de un color se
 lee como *"foto borrosa detrás de un rectángulo"*, nunca como un cuerpo de

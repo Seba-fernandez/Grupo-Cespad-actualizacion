@@ -3839,6 +3839,146 @@ button {
   }
 }
 
+/* --- Bloque 18: fase 2, sin marcas de plantilla ---
+   Las superficies se separan por tono, no por vidrio, sombra ni reborde
+   de 1 px. Las sombras quedan sólo en lo que flota de verdad (el botón
+   de WhatsApp). Las etiquetas chicas pasan a letra de lectura. */
+
+/* Vidrio fuera: el canto pintado (::before) y el desenfoque. */
+.sport-panel-icon::before,
+.deportes-panel::before,
+.deportes-tabs::before,
+.por-que-item::before,
+.parq-nav::before {
+  content: none;
+}
+
+.site-header.scrolled {
+  background: rgba(14, 20, 16, 0.96);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.sport-panel-icon,
+.parq-nav {
+  background: rgba(14, 20, 16, 0.78);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  border: 0;
+}
+
+.deportes-tabs,
+.deportes-panel,
+.deportes-card,
+.por-que-item {
+  background: var(--color-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  border: 0;
+}
+
+.deportes-tabs-indicator,
+.nosotros-float-card {
+  box-shadow: none;
+}
+
+.parq-viewport {
+  border: 0;
+}
+
+/* Columna recomendada: la raya lima es un borde, no una sombra. */
+.comparativa-col--premium {
+  box-shadow: none;
+  border-top: 3px solid var(--color-accent);
+}
+
+/* Colores de césped en compu: aro hacia adentro, como en el celu. */
+.deporte-colores {
+  box-shadow: none;
+  border: 0;
+}
+
+.color-swatch {
+  border: 0;
+  outline: 1.5px solid rgba(239, 237, 228, 0.45);
+  outline-offset: -1.5px;
+}
+
+.color-swatch.is-active {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.deporte-colores-label {
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Formulario: campo lleno un escalón arriba del fondo y una línea abajo
+   (la línea es lo que dice "acá se escribe"). Sin caja alrededor. */
+.form {
+  border: 0;
+  box-shadow: none;
+}
+
+.form-input {
+  background-color: var(--color-surface-2);
+  border: 0;
+  border-bottom: 2px solid rgba(239, 237, 228, 0.22);
+  border-radius: 4px 4px 0 0;
+  box-shadow: none;
+}
+
+.form-input:focus {
+  border-bottom-color: var(--color-accent);
+  box-shadow: none;
+}
+
+.form-input.is-invalid {
+  border-bottom-color: var(--color-error);
+}
+
+/* Links de texto: subrayado continuo, no punteado. */
+.comparativa-footer a,
+.contact-info a,
+.insumos-salida {
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: rgba(200, 241, 53, 0.5);
+}
+
+/* Cinta de deportes: letra de lectura y sin rayas arriba y abajo; la
+   separa el tono de fondo. */
+.marquee-specs {
+  border-block: 0;
+  background: var(--color-surface);
+}
+
+.marquee-item {
+  font-size: var(--text-md);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.site-footer {
+  border-top: 0;
+  background: var(--color-surface);
+}
+
+/* Proceso: la lista ordenada ya dice el orden; el número es 1-4 sin el
+   cero de relleno. En los botones de deportes de compu, sin contador. */
+@media (min-width: 992px) {
+  .deportes-tab::after {
+    content: none;
+  }
+}
+
 /* ============================================================
    21. MOVIMIENTO REDUCIDO
    ============================================================ */
