@@ -44,15 +44,22 @@ Prueba del competidor: cualquier instalador tiene líneas de cancha. Lo propio d
 | 5 | Teko | Tablero de resultados | 43 px | 15 KB |
 | 6 | Tourney, itálica | Carteles de campeonato | 33 px | 32 KB |
 
-**Recomendación: 3 + 2.**
+**Elección de Sebas (2026-12-09):** Big Shoulders Stencil y Tourney. Sofia Sans queda descartada (no le gustó). Para el texto corrido va Mona Sans, que acompaña a las dos sin competir.
 
-- **Sofia Sans Extra Condensed itálica** para títulos, botones de deportes y menú. Es la que más se parece a la letra de las marcas deportivas, mantiene el tamaño grande en el celular y pesa 41 KB.
-- **Big Shoulders Stencil** sólo para números grandes: medidas de cancha, pasos del Proceso y cifras. El esténcil es la plantilla con que se pintan números y marcas en canchas y obras, así que la letra cuenta algo del rubro.
-- **Sofia Sans** (la misma familia, ancho normal) para el texto corrido. Una superfamilia para todo lo que se lee y una letra de acento para los números.
+Tourney se usa en su ancho más angosto (75 %): así el título entra en dos líneas a 39-40 px en un celular de 390 px. El esténcil entra a 40 px.
 
-Descartadas para títulos: Anybody y Tourney quedan muy chicas en el celular (20 y 33 px), y Teko se parece demasiado a Bebas como para que el cambio se note.
+Dos formas de repartirlas (`docs/img/combinaciones-tourney-stencil.webp`, compu y celu):
 
-> ⚠️ Pendiente: Sebas elige. Si elige otra, el resto del plan no cambia.
+| | Títulos y menú | Botones de deportes | Números grandes (medidas, pasos) | Texto |
+|---|---|---|---|---|
+| **A · recomendada** | Tourney | Tourney | Big Shoulders Stencil | Mona Sans |
+| B | Big Shoulders Stencil | Tourney | Tourney | Mona Sans |
+
+Por qué A: los títulos son lo que más se lee, y Tourney se lee entera aun en itálica. El esténcil tiene letras cortadas a propósito, y en números grandes eso se ve como la plantilla con que se pintan las marcas en las canchas. En B los títulos en esténcil se leen más lento y los números de Tourney llevan el cero cruzado, que se acerca más a una estética de videojuego.
+
+Peso total de las tres fuentes: 32 KB (Tourney) + 60 KB (esténcil) + 98 KB (Mona Sans) = 190 KB, alojadas en el sitio, con precarga de la de títulos.
+
+> ⚠️ Pendiente: Sebas elige A o B.
 
 Reglas:
 
@@ -139,6 +146,6 @@ La escala de la skill copia la del jurado de Awwwards, y ahí los "sitio del dí
 
 ## 8. Lo que Sebas tiene que decidir
 
-1. Tipografía: la combinación 3 + 2 (recomendada) u otra de la hoja de letras deportivas.
+1. Tipografía: combinación A (recomendada) o B de Tourney + Big Shoulders Stencil.
 2. Si los colores de campo salen del catálogo real (hay que mirar las muestras).
 3. Si Marcelo puede sacar las fotos del punto 3.6 en la próxima obra.
