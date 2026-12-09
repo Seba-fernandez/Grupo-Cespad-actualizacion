@@ -774,7 +774,11 @@ button {
 .hero-veil {
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(to bottom,
+  /* Fase 2: la lectura la sostiene una mancha oscura muy suave detrás
+     del texto (no se nota como forma) y la sombra de texto queda mínima. */
+  background:
+    radial-gradient(ellipse 46% 30% at 50% 46%, rgba(14, 20, 16, 0.42), transparent 100%),
+    linear-gradient(to bottom,
       rgba(10, 10, 10, 0.30) 0%,
       rgba(10, 10, 10, 0.25) 25%,
       rgba(10, 10, 10, 0.15) 50%,
@@ -814,7 +818,7 @@ button {
   color: var(--color-white);
   margin-top: var(--space-12);
   text-wrap: balance;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .hero-brand {
@@ -828,7 +832,7 @@ button {
   line-height: 0.9;
   letter-spacing: 0.02em;
   color: var(--color-white);
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 24px rgba(0, 0, 0, 0.22);
 }
 
 .hero-subtitle {
@@ -837,7 +841,7 @@ button {
   max-width: 40rem;
   margin-bottom: var(--space-32);
   line-height: 1.5;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   text-wrap: balance;
 }
 
@@ -3969,6 +3973,44 @@ button {
 .site-footer {
   border-top: 0;
   background: var(--color-surface);
+}
+
+/* Botón de WhatsApp: aparece al salir del hero y se va en Contacto
+   (main.js, módulo 13). Sombra más corta y sin el halo verde. */
+.whatsapp-fab {
+  animation: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition:
+    transform var(--transition-fast),
+    opacity 0.25s var(--ease-out),
+    visibility 0s linear 0s;
+}
+
+.whatsapp-fab.is-oculto {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(0.75rem) scale(0.9);
+  transition:
+    transform 0.25s var(--ease-out),
+    opacity 0.25s var(--ease-out),
+    visibility 0s linear 0.25s;
+}
+
+@media (max-width: 767px) {
+  .whatsapp-fab {
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-fab,
+  .whatsapp-fab.is-oculto {
+    transform: none;
+  }
 }
 
 /* Proceso: la lista ordenada ya dice el orden; el número es 1-4 sin el

@@ -22,7 +22,7 @@ fases, `docs/PLAN-IDENTIDAD.md`. Si algo de acá choca con el repo, gana el repo
 ## Dónde vive
 - Repo `Seba-fernandez/Grupo-Cespad-actualizacion`. Publicado: `main` en
   https://www.grupocespad.com/ (Vercel, DNS en Cloudflare).
-- Trabajo actual: rama **`rediseno-visual`** (bloques 12 a 18). Claude sube a
+- Trabajo actual: rama **`rediseno-visual`** (bloques 12 a 18b). Claude sube a
   esa rama; el merge a `main` lo decide Sebas.
 - Ramas viejas para que Sebas borre en GitHub: `bloque-12/13/14`,
   `ccr-fd170781-pkkidn`, `vercelignore-notas` (todo lo útil ya está en
@@ -64,9 +64,10 @@ colores que cambia la foto; formulario que arma el WhatsApp; copy de la
 Comparativa (referencia de tono).
 
 ## Lo que sigue
-1. **Fase 2, casi hecha** (bloques 17 y 18): sin cejas, sin vidrio, sin
-   sombras de reposo, Proceso 1–4, etiquetas en letra de lectura. Quedan 2
-   FAIL del inspector: sombra de texto del hero y texto tapado al scrollear.
+1. **Fase 2, hecha** (bloques 17, 18 y 18b): sin cejas, sin vidrio, sin
+   sombras de reposo, Proceso 1–4, etiquetas en letra de lectura, WhatsApp que
+   se corre para no tapar, sombra del hero mínima. Los 2 FAIL que quedan están
+   explicados en `DECISIONES.md` §2.11.
 2. Fase 3: campos de color por capítulo y la línea de cancha como marco.
 3. Fase 4: Por qué elegirnos sin tarjetas, Proceso con pasos que crecen.
 4. Fase 5: fotos reales de obra (brief en `PLAN-IDENTIDAD.md` §3.6).

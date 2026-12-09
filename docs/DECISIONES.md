@@ -154,6 +154,19 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   conocido; la salida es un velo más oscuro detrás del texto, a probar.
 - **Resultado:** inspector de 8 a 2 FAIL; LCP 268–284 ms.
 
+### 2.11 Botón de WhatsApp y sombra del hero (Bloque 18b)
+- **WhatsApp:** se esconde sobre el hero (ya tiene su botón y el círculo
+  tapaba "Hockey"), sobre Contacto (el formulario ya manda a WhatsApp) y
+  cuando un botón principal pasa por la franja de abajo. Así nunca tapa una
+  acción. **Descartado:** achicarlo o moverlo a la izquierda; seguía tapando
+  los botones a todo el ancho del celu.
+- **Sombra del hero:** mínima y una mancha oscura suave detrás del texto.
+  **Descartado:** sacarla del todo (la marca pierde lectura sobre tenis y
+  fútbol) y la sombra anterior de 16 px al 55 % (se veía como halo).
+- **FAIL que quedan y por qué:** sombra de texto (decisión de Sebas: sutil, no
+  cero) y el menú fijo que pasa sobre los nombres del hero al scrollear
+  (propio de un menú fijo).
+
 ---
 
 ## 3. Lecciones de proceso
@@ -175,7 +188,7 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
 | Fase | Qué | Estado |
 |---|---|---|
 | 1 | Tipografía | Hecha (Bloque 15) |
-| 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **Casi hecha** (17 y 18). Quedan 2 FAIL: sombra de texto del hero y texto tapado al scrollear |
+| 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **Hecha** (17, 18 y 18b). Los 2 FAIL que quedan están explicados en §2.11 |
 | 3 | Color y profundidad | Parcial: roles de color hechos (16). Faltan campos de color por capítulo y la línea de cancha como marco |
 | 4 | Secciones que cambian de forma (Por qué elegirnos sin tarjetas, Proceso con pasos que crecen) | Pendiente |
 | 5 | Fotos reales (brief en `PLAN-IDENTIDAD.md` §3.6) | Depende de Marcelo |

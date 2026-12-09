@@ -784,3 +784,51 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
     io.observe(el);
   });
 })();
+
+/* ------------------------------------------------------------
+   13. BOTÓN DE WHATSAPP QUE NO TAPA
+   Se esconde mientras el hero o Contacto ocupan el medio de la
+   pantalla. Se esconde mientras se ve el hero (tiene su propio botón y los
+   nombres de los deportes abajo, que el círculo tapaba) y mientras se
+   ve Contacto (el formulario ya manda a WhatsApp). Sin JS queda visible.
+   ------------------------------------------------------------ */
+(function initFab() {
+  const fab = $('.whatsapp-fab');
+  const zonas = [$('#hero'), $('#contacto')].filter(Boolean);
+  if (!fab || !zonas.length || !('IntersectionObserver' in window)) return;
+
+  fab.classList.add('fab-js');
+  const visibles = new Set();
+  // Estado inicial sin esperar al observador: si se carga arriba de todo,
+  // arranca escondido y no parpadea.
+  const hero = $('#hero');
+  if (hero && hero.getBoundingClientRect().bottom > innerHeight / 2) visibles.add(hero);
+  const actualizar = () => {
+    const oculto = visibles.size > 0;
+    fab.classList.toggle('is-oculto', oculto);
+    if (oculto) fab.setAttribute('tabindex', '-1');
+    else fab.removeAttribute('tabindex');
+  };
+
+  const io = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => {
+      if (e.isIntersecting) visibles.add(e.target);
+      else visibles.delete(e.target);
+    });
+    actualizar();
+  }, { rootMargin: '-40% 0px -40% 0px' }); // la franja del medio de la pantalla
+
+  // Tampoco tapa un botón principal: si alguno pasa por la franja de abajo
+  // de la pantalla (donde vive el círculo), se corre hasta que se vaya.
+  const ioBotones = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => {
+      if (e.isIntersecting) visibles.add(e.target);
+      else visibles.delete(e.target);
+    });
+    actualizar();
+  }, { rootMargin: '-85% 0px 0px 0px' });
+
+  actualizar();
+  zonas.forEach((z) => io.observe(z));
+  $$('.btn--primary').forEach((b) => ioBotones.observe(b));
+})();

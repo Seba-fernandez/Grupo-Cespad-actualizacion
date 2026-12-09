@@ -675,6 +675,25 @@ sostiene la lectura sobre las fotos, y los nombres del hero que tapa el
 header o el botón de WhatsApp al scrollear). CLS 0 / 0,0008, LCP 268–284 ms
 (main 328–340), formulario, tabs y movimiento reducido sin errores.
 
+**Bloque 18b — WhatsApp que no tapa y sombra del hero (09-12-2026)**
+Pedido de Sebas: "no debería tapar el WhatsApp" y "la sombra muy sutil y
+profesional".
+- `main.js` módulo 13 (`initFab`): el botón de WhatsApp se esconde mientras
+  el hero o Contacto ocupan la franja del medio de la pantalla, y mientras un
+  botón principal pasa por la franja de abajo (15 % inferior), donde vive el
+  círculo. Sin JS aparece como antes. Escondido = `visibility: hidden` (sale
+  del orden de tabulación). Sombra más corta y sin halo verde; en celu 52 px a
+  16 px del borde, respetando la zona segura del iPhone.
+- Hero: sombra de texto mínima (`0 1px 2px` al 30–35 %, más un difuso al 22 %
+  en la marca) y una mancha oscura muy suave detrás del bloque de texto dentro
+  del velo (`radial-gradient` al 42 %), que sostiene la lectura sin que se vea
+  como forma. Inline y `styles.css` iguales.
+Medido: CLS 0 / 0,0016, LCP 184–288 ms (main 312–356), formulario, tabs y
+movimiento reducido sin errores. Inspector sigue en 2 FAIL: la sombra de
+texto (ahora mínima, a pedido) y "texto tapado", que es el menú fijo pasando
+por arriba de "Pádel" y "Hockey" al scrollear (logo a la izquierda, Contacto
+a la derecha): comportamiento normal de un menú fijo.
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
 - Los **colores de césped sobre la foto** de Deportes en celu y tablet, y el
