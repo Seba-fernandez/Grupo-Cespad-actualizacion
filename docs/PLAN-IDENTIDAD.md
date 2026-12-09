@@ -44,22 +44,26 @@ Prueba del competidor: cualquier instalador tiene líneas de cancha. Lo propio d
 | 5 | Teko | Tablero de resultados | 43 px | 15 KB |
 | 6 | Tourney, itálica | Carteles de campeonato | 33 px | 32 KB |
 
-**Elección de Sebas (2026-12-09):** Big Shoulders Stencil y Tourney. Sofia Sans queda descartada (no le gustó). Para el texto corrido va Mona Sans, que acompaña a las dos sin competir.
+**Elección de Sebas (2026-12-09, corregida):** Anybody, Tourney y Sofia Sans. Big Shoulders Stencil queda descartada.
 
-Tourney se usa en su ancho más angosto (75 %): así el título entra en dos líneas a 39-40 px en un celular de 390 px. El esténcil entra a 40 px.
+Anybody tiene ancho variable (de 50 % a 150 %), así que se usa en dos anchos:
 
-Dos formas de repartirlas (`docs/img/combinaciones-tourney-stencil.webp`, compu y celu):
+- **Comprimida (60 %)** para títulos: entra en dos líneas a 86 px en compu y 44 px en un celular de 390 px.
+- **Ancha (135 %)** sólo para números y palabras sueltas: en títulos largos queda en 20 px en el celular.
 
-| | Títulos y menú | Botones de deportes | Números grandes (medidas, pasos) | Texto |
+Tres combinaciones (`docs/img/combinaciones-anybody-tourney-sofia.webp`, compu y celu). Las tres usan Anybody ancha para los números grandes y Sofia Sans para el texto corrido.
+
+| | Títulos y menú | Botones de deportes | Números grandes | Texto |
 |---|---|---|---|---|
-| **A · recomendada** | Tourney | Tourney | Big Shoulders Stencil | Mona Sans |
-| B | Big Shoulders Stencil | Tourney | Tourney | Mona Sans |
+| **A · Velocidad (recomendada)** | Anybody comprimida | Tourney | Anybody ancha | Sofia Sans |
+| B · Camiseta | Sofia Sans Extra Condensed | Tourney | Anybody ancha | Sofia Sans |
+| C · Campeonato | Tourney | Sofia Sans Extra Condensed | Anybody ancha | Sofia Sans |
 
-Por qué A: los títulos son lo que más se lee, y Tourney se lee entera aun en itálica. El esténcil tiene letras cortadas a propósito, y en números grandes eso se ve como la plantilla con que se pintan las marcas en las canchas. En B los títulos en esténcil se leen más lento y los números de Tourney llevan el cero cruzado, que se acerca más a una estética de videojuego.
+Por qué A: títulos y números son la misma familia en dos anchos, y ese juego (comprimida para leer, ancha para golpear) es la firma de la página. Tourney aparece sólo en los botones de deportes, donde su aire de campeonato suma sin cansar. Sofia Sans queda para leer.
 
-Peso total de las tres fuentes: 32 KB (Tourney) + 60 KB (esténcil) + 98 KB (Mona Sans) = 190 KB, alojadas en el sitio, con precarga de la de títulos.
+Peso: Anybody 62 KB + Tourney 32 KB + Sofia Sans 40 KB = 134 KB (con Sofia Sans Extra Condensed, 41 KB más en B y C). Alojadas en el sitio, con precarga de la de títulos.
 
-> ⚠️ Pendiente: Sebas elige A o B.
+> ⚠️ Pendiente: Sebas elige A, B o C.
 
 Reglas:
 
@@ -146,6 +150,6 @@ La escala de la skill copia la del jurado de Awwwards, y ahí los "sitio del dí
 
 ## 8. Lo que Sebas tiene que decidir
 
-1. Tipografía: combinación A (recomendada) o B de Tourney + Big Shoulders Stencil.
+1. Tipografía: combinación A (recomendada), B o C de Anybody + Tourney + Sofia Sans.
 2. Si los colores de campo salen del catálogo real (hay que mirar las muestras).
 3. Si Marcelo puede sacar las fotos del punto 3.6 en la próxima obra.
