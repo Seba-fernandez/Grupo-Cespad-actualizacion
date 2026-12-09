@@ -64,9 +64,9 @@ colores que cambia la foto; formulario que arma el WhatsApp; copy de la
 Comparativa (referencia de tono).
 
 ## Lo que sigue
-1. **Fase 2:** sacar marcas de IA. Cejas sobre los títulos (propuesta en
-   `docs/fase-2/`, Sebas elige), numeración 01–04, vidrio, sombras, rebordes
-   de 1 px.
+1. **Fase 2, en curso:** cejas fuera y hero ordenado (Bloque 17, opción A
+   elegida por Sebas). Faltan numeración 01–04, vidrio, sombras, rebordes de
+   1 px, etiquetas chicas y el badge "Nuestro estándar".
 2. Fase 3: campos de color por capítulo y la línea de cancha como marco.
 3. Fase 4: Por qué elegirnos sin tarjetas, Proceso con pasos que crecen.
 4. Fase 5: fotos reales de obra (brief en `PLAN-IDENTIDAD.md` §3.6).
