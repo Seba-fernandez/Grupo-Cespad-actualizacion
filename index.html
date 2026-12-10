@@ -25,6 +25,11 @@
   <meta property="og:url" content="https://www.grupocespad.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
+  <meta property="og:site_name" content="Grupo CESPAD" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Cinco canchas vistas desde arriba, una al lado de la otra: pádel, tenis, fútbol, rugby y hockey, con el texto Grupo CESPAD" />
+  <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Fuentes propias, alojadas en el sitio (Bloque 15). Se precargan las
        dos del primer pantallazo: títulos (Sofia Sans Extra Condensed
@@ -99,7 +104,7 @@
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { font-size: 100%; scroll-behavior: smooth; overflow-x: hidden; }
+    html { font-size: 100%; scroll-behavior: smooth; overflow-x: hidden; color-scheme: dark; }
 
     /* Sin estos dos, el CTA/logo se ven subrayados y el botón de
        hamburguesa se ve como un bloque sólido hasta que carga styles.css. */
@@ -727,17 +732,26 @@
        resultado local. NO se ve en la página: no rompe nada del diseño.
        Al no haber depósito, va como "service-area business": declaramos
        la ciudad base y las zonas donde trabajamos, sin calle ni número.
+       Tipo: GeneralContractor (subtipo de HomeAndConstructionBusiness)
+       describe mejor una obra llave en mano que ProfessionalService,
+       que es genérico. Uno solo, sin mezclar.
        ============================================================ -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
+    "@type": "GeneralContractor",
     "@id": "https://www.grupocespad.com/#organizacion",
     "name": "Grupo CESPAD",
     "description": "Venta e instalación de canchas deportivas de césped sintético y parquización. Fútbol, pádel, tenis, rugby y hockey.",
     "url": "https://www.grupocespad.com/",
     "image": "https://www.grupocespad.com/img/og-image.jpg",
     "telephone": "+5491131496374",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+5491131496374",
+      "contactType": "customer service",
+      "availableLanguage": "es"
+    },
     "priceRange": "$$$",
     "address": {
       "@type": "PostalAddress",
@@ -750,12 +764,35 @@
       { "@type": "State", "name": "Buenos Aires" },
       { "@type": "Country", "name": "Argentina" }
     ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Servicios de Grupo CESPAD",
+      "itemListElement": [
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de pádel de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de tenis de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de fútbol de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de rugby de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de hockey de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Parquización" } }
+      ]
+    },
     "knowsAbout": [
       "Canchas de pádel", "Canchas de tenis", "Canchas de fútbol",
       "Canchas de rugby", "Canchas de hockey", "Césped sintético", "Parquización"
     ],
     "logo": "https://www.grupocespad.com/img/logo/logo-cespad-512.png",
     "sameAs": ["https://www.instagram.com/grupocespad"]
+  }
+  </script>
+  <!-- Nombre del sitio para los resultados de búsqueda. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://www.grupocespad.com/#sitio",
+    "name": "Grupo CESPAD",
+    "alternateName": ["CESPAD", "grupocespad.com"],
+    "url": "https://www.grupocespad.com/"
   }
   </script>
 </head>
@@ -895,7 +932,7 @@
         <img class="logo-mark" src="img/logo/logo-cespad-96.webp"
           srcset="img/logo/logo-cespad-96.webp 96w, img/logo/logo-cespad-192.webp 192w" sizes="3.2em"
           width="96" height="96" alt="" decoding="async" />
-        <span>Grupo CESPAD</span>
+        <span translate="no">Grupo CESPAD</span>
       </a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"
@@ -925,7 +962,7 @@
          ============================================================ -->
     <section class="hero" id="hero" aria-label="Sección principal">
 
-      <div class="sport-selector" aria-label="Deportes que trabajamos">
+      <div class="sport-selector" role="group" aria-label="Deportes que trabajamos">
 
         <div class="sport-panel">
           <img class="sport-panel-img" src="img/aereo-padel.webp" alt="" width="640" height="1100"
@@ -1000,7 +1037,7 @@
         <!-- El H1 ahora contiene la keyword + la geo Y la marca.
              Visualmente es idéntico: el kicker ocupa el lugar del eyebrow anterior. -->
         <h1 class="hero-title">
-          <span class="hero-brand">Grupo CESPAD</span>
+          <span class="hero-brand" translate="no">Grupo CESPAD</span>
           <span class="hero-kicker">Canchas de césped sintético en toda Argentina</span>
         </h1>
         <p class="hero-subtitle">
@@ -1009,7 +1046,7 @@
         <a href="#contacto" class="btn btn--primary">Pedí tu presupuesto</a>
       </div>
 
-      <a href="#nosotros" class="scroll-arrow" aria-label="Ver más">
+      <a href="#nosotros" class="scroll-arrow" aria-label="Ir a Nosotros">
         <svg class="icon" width="24" height="24"><use href="#i-flecha-abajo" /></svg>
       </a>
     </section>
@@ -1080,7 +1117,7 @@
         </div>
         
         <figure class="nosotros-img-wrap" data-reveal>
-          <img class="nosotros-img" src="img/nosotrosfoto.webp" alt="Equipo de Grupo CESPAD trabajando en obra"
+          <img class="nosotros-img" src="img/nosotrosfoto.webp" alt="Palas y pelotas de pádel sobre césped sintético con líneas blancas"
             width="1200" height="1400" loading="lazy" decoding="async" />
           <figcaption class="nosotros-float-card">
             <span class="float-icon" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
@@ -1151,7 +1188,7 @@
             <div class="deporte-detail" data-detail="padel" role="tabpanel" id="panel-padel"
               aria-labelledby="tab-padel">
               <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/canchas/padel-verde.webp" alt="Cancha de pádel"
+                <img class="deporte-detail-img" src="img/canchas/padel-verde.webp" alt="Cancha de pádel panorámica con césped verde, vidrios y luminarias"
                   width="1200" height="900" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Pádel</h3>
@@ -1189,7 +1226,7 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de pádel"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de pádel</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20p%C3%A1del." target="_blank" rel="noopener">Consultar por cancha de pádel</a>
               </div>
             </div>
 
@@ -1197,7 +1234,7 @@
             <div class="deporte-detail" data-detail="tenis" role="tabpanel" id="panel-tenis"
               aria-labelledby="tab-tenis" hidden>
               <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/canchas/tenis-verde.webp" alt="Cancha de tenis"
+                <img class="deporte-detail-img" src="img/canchas/tenis-verde.webp" alt="Cancha de tenis con césped verde, vista aérea"
                   width="1200" height="617" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Tenis</h3>
@@ -1230,7 +1267,7 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de tenis"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de tenis</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20tenis." target="_blank" rel="noopener">Consultar por cancha de tenis</a>
               </div>
             </div>
 
@@ -1238,7 +1275,7 @@
             <div class="deporte-detail" data-detail="futbol" role="tabpanel" id="panel-futbol"
               aria-labelledby="tab-futbol" hidden>
               <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/aereo-futbol-horizontal.webp" alt="Cancha de fútbol"
+                <img class="deporte-detail-img" src="img/aereo-futbol-horizontal.webp" alt="Cancha de fútbol con césped verde, vista aérea"
                   width="1200" height="858" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Fútbol</h3>
@@ -1255,7 +1292,7 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de fútbol"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de fútbol</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20f%C3%BAtbol." target="_blank" rel="noopener">Consultar por cancha de fútbol</a>
               </div>
             </div>
 
@@ -1263,7 +1300,7 @@
             <div class="deporte-detail" data-detail="rugby" role="tabpanel" id="panel-rugby"
               aria-labelledby="tab-rugby" hidden>
               <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/aereo-rugby-horizontal.webp" alt="Cancha de rugby"
+                <img class="deporte-detail-img" src="img/aereo-rugby-horizontal.webp" alt="Cancha de rugby con césped verde, vista aérea"
                   width="1416" height="758" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Rugby</h3>
@@ -1280,7 +1317,7 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de rugby"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de rugby</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20rugby." target="_blank" rel="noopener">Consultar por cancha de rugby</a>
               </div>
             </div>
 
@@ -1288,7 +1325,7 @@
             <div class="deporte-detail" data-detail="hockey" role="tabpanel" id="panel-hockey"
               aria-labelledby="tab-hockey" hidden>
               <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/aereo-hockey-horizontal.webp" alt="Cancha de hockey"
+                <img class="deporte-detail-img" src="img/aereo-hockey-horizontal.webp" alt="Cancha de hockey con césped azul, vista aérea"
                   width="1200" height="758" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Hockey</h3>
@@ -1305,7 +1342,7 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de hockey"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de hockey</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20hockey." target="_blank" rel="noopener">Consultar por cancha de hockey</a>
               </div>
             </div>
 
@@ -1421,11 +1458,11 @@
     <!-- ============================================================
          COMPARATIVA
          ============================================================ -->
-    <section class="comparativa cv-auto" aria-label="Comparación estándar vs premium">
+    <section class="comparativa cv-auto" aria-labelledby="comparativa-titulo">
       <div class="container">
 
         <div class="section-header">
-          <h2 class="section-title section-title--sm" data-reveal>Cancha estándar vs cancha CESPAD</h2>
+          <h2 class="section-title section-title--sm" id="comparativa-titulo" data-reveal>Cancha estándar vs cancha CESPAD</h2>
           <p class="section-desc" data-reveal data-reveal-delay="1">
             El precio inicial no siempre refleja el costo real. Comparalo con lo que recibís
             cuando trabajás con nosotros.
@@ -1658,7 +1695,7 @@
           <ul class="contact-info">
             <li>
               <span class="ci-icon" aria-hidden="true"><svg class="icon"><use href="#i-telefono" /></svg></span>
-              <a data-wa-link href="#" target="_blank" rel="noopener"><span data-wa-display></span></a>
+              <a data-wa-link href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha." target="_blank" rel="noopener"><span data-wa-display>+54 9 11 3149-6374</span></a>
             </li>
             <!-- Segundo asesor: el JS lo muestra sólo si CONFIG.whatsappSecundario tiene número -->
             <li data-wa-secundario hidden>
@@ -1675,7 +1712,7 @@
             </li>
             <li>
               <span class="ci-icon" aria-hidden="true"><svg class="icon"><use href="#i-reloj" /></svg></span>
-              <span>Respuestas en menos de 24hs por nuestros asesores</span>
+              <span>Respuestas en menos de 24&nbsp;h por nuestros asesores</span>
             </li>
           </ul>
         </div>
@@ -1776,7 +1813,7 @@
         <img class="logo-mark" src="img/logo/logo-cespad-96.webp"
           srcset="img/logo/logo-cespad-96.webp 96w, img/logo/logo-cespad-192.webp 192w" sizes="3.2em"
           width="96" height="96" alt="" loading="lazy" decoding="async" />
-        <span>Grupo CESPAD</span>
+        <span translate="no">Grupo CESPAD</span>
       </a>
       <p class="footer-copy">© <span id="year">2026</span> Grupo CESPAD. Todos los derechos reservados.</p>
       <div class="footer-social">
@@ -1789,7 +1826,7 @@
   </footer>
 
   <!-- WhatsApp FAB — el href lo escribe main.js desde CONFIG.whatsapp -->
-  <a class="whatsapp-fab" data-wa-link href="#" target="_blank" rel="noopener"
+  <a class="whatsapp-fab" data-wa-link href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha." target="_blank" rel="noopener"
     aria-label="Escribinos por WhatsApp">
     <svg class="icon icon--fill" width="28" height="28"><use href="#i-whatsapp" /></svg>
   </a>

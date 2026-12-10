@@ -193,6 +193,7 @@ html {
   font-size: 100%;
   scroll-behavior: smooth;
   overflow-x: hidden;
+  color-scheme: dark;
 }
 
 body {

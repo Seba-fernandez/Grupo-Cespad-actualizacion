@@ -75,6 +75,16 @@ const CONFIG = {
 const waUrl = (numero, texto) =>
   `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(texto)}`;
 
+/* Medición de clics a WhatsApp (única conversión del sitio).
+   Vercel Analytics: los eventos propios requieren plan Pro; con Hobby la
+   llamada no hace nada. Clarity los muestra igual (filtro por evento
+   "whatsapp_<origen>"). Nunca rompe ni demora la apertura de WhatsApp:
+   try/catch y sin await. */
+const medirWhatsapp = (origen) => {
+  try { window.va('event', { name: 'whatsapp', data: { origen } }); } catch (_) { /* sin medición */ }
+  try { window.clarity('event', 'whatsapp_' + origen); } catch (_) { /* sin medición */ }
+};
+
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -312,7 +322,12 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
     });
 
     const img = $('.deporte-detail-img', detail);
-    if (img && swatch.dataset.image) img.src = swatch.dataset.image;
+    if (img && swatch.dataset.image) {
+      img.src = swatch.dataset.image;
+      // El alt sigue al color elegido: antes quedaba "Cancha de pádel" con césped azul.
+      const deporte = $('.deporte-detail-title', detail)?.textContent.trim().toLowerCase();
+      if (deporte && swatch.dataset.color) img.alt = `Cancha de ${deporte} con césped ${swatch.dataset.color.toLowerCase()}`;
+    }
 
     const salida = $('[data-color-out]', grupo);
     if (salida && swatch.dataset.color) salida.textContent = swatch.dataset.color;
@@ -410,6 +425,7 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
     const url = waUrl(destino, lineas.join('\n'));
     // Sin 'noopener' en los features: con él window.open devuelve null
     // siempre, el fallback corría igual y WhatsApp se abría dos veces.
+    medirWhatsapp('formulario');
     const ventana = window.open(url, '_blank');
     if (ventana) ventana.opener = null;
     else window.location.href = url; // fallback si el navegador bloquea el popup
@@ -437,6 +453,28 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
     $$('[data-wa-display-2]').forEach((el) => { el.textContent = CONFIG.whatsappSecundarioDisplay; });
     $$('[data-wa-secundario]').forEach((el) => { el.hidden = false; });
   }
+
+  // Un solo oyente delegado para todo enlace a WhatsApp. El origen sale de
+  // data-origen, del botón flotante, del panel de deporte o de la sección.
+  document.addEventListener('click', (e) => {
+    // Paso previo del embudo: botones que llevan al formulario (no abren WhatsApp).
+    const alForm = e.target.closest('a[href="#contacto"]');
+    if (alForm) {
+      const sec = alForm.closest('section');
+      const desde = sec?.id || sec?.classList[0] || (alForm.closest('header') ? 'menu' : 'otro');
+      try { window.va('event', { name: 'ir_a_formulario', data: { origen: desde } }); } catch (_) { /* sin medición */ }
+      try { window.clarity('event', 'formulario_' + desde); } catch (_) { /* sin medición */ }
+      return;
+    }
+    const a = e.target.closest('a[href*="api.whatsapp.com"], a[href*="wa.me"]');
+    if (!a) return;
+    const deporte = a.closest('[data-detail]');
+    const origen = a.closest('[data-origen]')?.dataset.origen
+      || (a.classList.contains('whatsapp-fab') ? 'flotante'
+        : deporte ? 'deporte-' + deporte.dataset.detail
+        : a.closest('section[id]')?.id || 'otro');
+    medirWhatsapp(origen);
+  });
 
   const anio = $('#year');
   if (anio) anio.textContent = String(new Date().getFullYear());

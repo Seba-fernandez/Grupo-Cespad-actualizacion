@@ -1,10 +1,19 @@
 ---
 creado: 2026-12-10
-estado: v2, corregido con CRITICA.md; espera aprobación de Sebas
+estado: v3, con las respuestas de Sebas (DECISIONES §2.16)
 tags: [fase-4, plan, grupo-cespad]
 ---
 
 # Plan de la fase 4: firma, verdad, recorrido y sistema
+
+> **v3 (respuestas de Sebas, DECISIONES §2.16) manda sobre lo de abajo:**
+> no se borra contenido oculto (A3 sale); la Comparativa es un versus
+> disruptivo con su copy actual y la repetición queda (D2–D4 cambian); el
+> marquee se queda y se rediseña como cinta premium (D6 cambia); el
+> formulario no se toca; S1 es la cancha que se dibuja en el fondo al elegir
+> el deporte; base Córdoba con obras en todo el país, sin local; fotos
+> ilustrativas, sin sincericidio (las preguntas de fotos y de respaldo de
+> afirmaciones salen). A futuro: embudo con panel de admin para Marcelo.
 
 Sale de `BRIEF.md`, las cuatro auditorías (`auditoria/`, citadas [A1]…[A4]) y
 la crítica independiente (`CRITICA.md`, [K]). La v1 era casi toda corrección

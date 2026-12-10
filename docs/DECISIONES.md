@@ -247,6 +247,27 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   palabras prohibidas y cifras de ejemplo, contacto que depende de JS,
   ubicación contradictoria (teléfono BA, datos Córdoba).
 
+### 2.16 Respuestas de Sebas al plan v2 (2026-12-10)
+- **Contenido oculto:** no se borra. Está guardado a propósito.
+- **Medir clics a WhatsApp:** sí.
+- **Cancha dibujada:** al elegir un deporte, sus líneas reglamentarias se
+  dibujan en el fondo, sutiles y rápidas, una por deporte.
+- **Comparativa:** versus, disruptivo, marketing que entra por los ojos.
+  **Descartado:** la "planilla de obra" (demasiado moderada; mandaba a
+  consultar a otro). La repetición de conceptos es a propósito: la
+  Comparativa resume lo importante por si se lo saltearon. El copy actual de
+  la Comparativa se mantiene (ya era referencia de tono).
+- **Marquee:** se queda. Se busca una cinta más estratégica que sume
+  percepción premium (detalle, animación, psicología de la web).
+- **Formulario:** no se toca. A futuro, embudo con panel de admin para
+  Marcelo.
+- **Datos:** Marcelo está en Córdoba y viaja a donde sea; el teléfono es de
+  Buenos Aires. No hay local (quizá un depósito a futuro): comunicarlo con
+  ingenio, sin prometer ni inventar. Los deportes publicados se adaptan a la
+  demanda. Las fotos son ilustrativas. **Regla: no hacer sincericidio**; lo
+  armado fue pensado, se refina detalle y estructura. Trayectoria: pendiente.
+- **Alto natural de secciones:** Sebas pide ver un ejemplo antes de opinar.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
