@@ -1,0 +1,47 @@
+/* Fase 3 · Línea de cancha · B · Marco corrido
+   Un rectángulo de línea completo detrás de cada foto, corrido hacia abajo y a
+   la derecha: la foto queda apoyada sobre la línea y sólo asoman dos lados.
+   Trazo de 6 px con borde irregular y grano de fibra (linea-h.webp, linea-v.webp).
+   Se suma DESPUÉS de styles.css. Sólo pseudo-elementos absolutos.
+   Deportes en escritorio: la línea asoma afuera de la foto. En celu y tablet la
+   foto llega al borde de la tarjeta (no hay lugar afuera): ahí Deportes queda sin marco. */
+.nosotros-img-wrap, .parq-carrusel, .deporte-detail-hero {
+  --h: url('/docs/fase-3/linea/linea-h.webp');
+  --v: url('/docs/fase-3/linea/linea-v.webp');
+  --s: 10px;   /* cuánto se corre la línea */
+}
+@media (min-width: 992px) {
+  .nosotros-img-wrap, .parq-carrusel, .deporte-detail-hero { --s: 14px; }
+}
+
+:is(.nosotros-img-wrap, .parq-carrusel, .deporte-detail-hero)::before {
+  content: '';
+  position: absolute;
+  /* 1 px de más por lado: ahí vive el borde irregular de la tira */
+  top: calc(var(--s) - 1px); left: calc(var(--s) - 1px);
+  right: calc(-1px - var(--s)); bottom: calc(-1px - var(--s));
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--h) left top / 256px 8px repeat-x,
+    var(--h) left bottom / 256px 8px repeat-x,
+    var(--v) left top / 8px 256px repeat-y,
+    var(--v) right top / 8px 256px repeat-y;
+}
+.nosotros-img-wrap, .parq-carrusel { isolation: isolate; }
+
+/* Deportes: la tarjeta y el hero recortan lo que sobra (overflow:hidden). En
+   escritorio se dejan asomar (la foto se recorta sola con el radio de su esquina;
+   la tarjeta ya tiene 32 px de panel alrededor). */
+@media (min-width: 992px) {
+  .deportes-card { overflow: visible; }
+  .deporte-detail-hero { isolation: isolate; overflow: visible; }
+  .deporte-detail-img { border-radius: inherit; }
+}
+
+/* Celu y tablet: la foto llega al borde de la tarjeta, afuera no hay lugar, y
+   un rectángulo adentro se pelea con el selector de colores y el título.
+   Ahí Deportes queda sin marco. */
+@media (max-width: 991px) {
+  .deporte-detail-hero::before { display: none; }
+}
