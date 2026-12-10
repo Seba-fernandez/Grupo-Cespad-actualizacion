@@ -3465,6 +3465,40 @@ button {
   opacity: 0.15;
 }
 
+/* Línea de cancha arriba del cierre: línea de fondo, área grande y chica,
+   punto de penal y la D, con medidas reales de cancha de fútbol (metros x
+   --s px). Trazo de pintura en tiras webp; sólo un pseudo, sin layout. */
+.cierre {
+  --h: url('img/linea/linea-h.webp');
+  --v: url('img/linea/linea-v.webp');
+  --d: url('img/linea/linea-d-chica.webp');
+  --s: 6px; --dw: 98px; --dh: 30px;
+}
+/* 9 px por metro sólo si el título queda por debajo (compu, 800 px de alto o más). */
+@media (min-width: 768px) and (min-height: 800px) {
+  .cierre { --d: url('img/linea/linea-d-grande.webp'); --s: 9px; --dw: 142px; --dh: 41px; }
+}
+.cierre::before {
+  --aw: calc(var(--s) * 40.32); --ah: calc(var(--s) * 16.5);
+  --cw: calc(var(--s) * 18.32); --ch: calc(var(--s) * 5.5);
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: calc(var(--ah) + var(--dh));
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ebebe5 3.5px, transparent 4px) calc(50% + 0px) calc(var(--s) * 11) / 8px 8px no-repeat,
+    var(--d) 50% var(--ah) / var(--dw) var(--dh) no-repeat,
+    var(--h) 50% var(--ch) / calc(var(--cw) + 8px) 8px no-repeat,
+    var(--v) calc(50% - var(--cw) / 2) 0 / 8px calc(var(--ch) + 8px) no-repeat,
+    var(--v) calc(50% + var(--cw) / 2) 0 / 8px calc(var(--ch) + 8px) no-repeat,
+    var(--h) 50% var(--ah) / calc(var(--aw) + 8px) 8px no-repeat,
+    var(--v) calc(50% - var(--aw) / 2) 0 / 8px calc(var(--ah) + 8px) no-repeat,
+    var(--v) calc(50% + var(--aw) / 2) 0 / 8px calc(var(--ah) + 8px) no-repeat,
+    var(--h) left top / 200px 8px repeat-x;
+}
+
 @media (max-width: 767px) {
   .cierre {
     min-height: 100vh;

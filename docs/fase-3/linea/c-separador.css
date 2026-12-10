@@ -2,45 +2,55 @@
    Las fotos quedan como están. La línea pintada marca el corte entre capítulos:
    - Deportes → Parquización: línea de mitad de cancha con el círculo central
      (el medio círculo que cuelga hacia Parquización).
-   - Proceso → Cierre: línea de fondo con el área grande y su arco.
-   Trazo de 6 px con borde irregular y grano de fibra (linea-h.webp, linea-v.webp,
-   linea-semicirculo.webp). Se suma DESPUÉS de styles.css. Sólo pseudo-elementos
-   absolutos, sin layout. Usa .parquizacion::after y .cierre::before, que
-   styles.css no ocupa. */
-.parquizacion, .cierre {
-  --h: url('/docs/fase-3/linea/linea-h.webp');
-  --v: url('/docs/fase-3/linea/linea-v.webp');
-  --arco: url('/docs/fase-3/linea/linea-semicirculo.webp');
-}
+   - Proceso → Cierre: línea de fondo con el área (grande y chica), la D y el punto de penal.
+   Trazo de pintura blanca casi lisa (linea-h, linea-v, linea-semicirculo, linea-d-*.webp).
+   Se suma DESPUÉS de styles.css. Sólo pseudo-elementos absolutos, sin layout. Usa
+   .parquizacion::after y .cierre::before, que styles.css no ocupa. */
 
-.parquizacion::after,
-.cierre::before {
+/* Línea de mitad de cancha + medio círculo central (120 x 64 px, centro sobre la línea). */
+.parquizacion::after {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
+  height: 64px;
   z-index: 1;
   pointer-events: none;
-}
-
-/* Línea de mitad de cancha + medio círculo central (120 × 66 px, centro sobre la línea). */
-.parquizacion::after {
-  height: 66px;
   background:
-    var(--arco) center top / 120px 66px no-repeat,
-    var(--h) left top / 256px 8px repeat-x;
+    url('/docs/fase-3/linea/linea-semicirculo.webp') center top / 120px 64px no-repeat,
+    url('/docs/fase-3/linea/linea-h.webp') left top / 200px 8px repeat-x;
 }
 
-/* Línea de fondo + área grande (3 lados) + arco del área (84 × 46 px). */
+/* Cierre: línea de fondo + área grande con su D + área chica + punto de penal.
+   Proporciones de una cancha de fútbol (metros): área grande 40,32 x 16,5; área chica
+   18,32 x 5,5; punto a 11 m; D = arco de 9,15 m desde el punto. --s son los px por metro.
+   Las líneas quedan centradas: calc(50% + dx) pone el CENTRO de la imagen en 50% + dx. */
+.cierre {
+  --h: url('/docs/fase-3/linea/linea-h.webp');
+  --v: url('/docs/fase-3/linea/linea-v.webp');
+  --d: url('/docs/fase-3/linea/linea-d-chica.webp');
+  --s: 6px; --dw: 98px; --dh: 30px;
+}
+/* 9 px por metro sólo si el título queda por debajo (compu, 800 px de alto o más). */
+@media (min-width: 768px) and (min-height: 800px) {
+  .cierre { --d: url('/docs/fase-3/linea/linea-d-grande.webp'); --s: 9px; --dw: 142px; --dh: 41px; }
+}
 .cierre::before {
-  --aw: 340px; --ah: 104px;
-  height: calc(var(--ah) + 52px);
+  --aw: calc(var(--s) * 40.32); --ah: calc(var(--s) * 16.5);
+  --cw: calc(var(--s) * 18.32); --ch: calc(var(--s) * 5.5);
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: calc(var(--ah) + var(--dh));
+  z-index: 1;
+  pointer-events: none;
   background:
-    var(--arco) 50% var(--ah) / 84px 46px no-repeat,
-    var(--h) 50% var(--ah) / var(--aw) 8px no-repeat,
-    var(--v) calc(50% - var(--aw) / 2 + 4px) 0 / 8px calc(var(--ah) + 8px) no-repeat,
-    var(--v) calc(50% + var(--aw) / 2 - 4px) 0 / 8px calc(var(--ah) + 8px) no-repeat,
-    var(--h) left top / 256px 8px repeat-x;
-}
-@media (max-width: 767px) {
-  .cierre::before { --aw: 220px; --ah: 76px; }
+    radial-gradient(circle, #ebebe5 3.5px, transparent 4px) calc(50% + 0px) calc(var(--s) * 11) / 8px 8px no-repeat,
+    var(--d) 50% var(--ah) / var(--dw) var(--dh) no-repeat,
+    var(--h) 50% var(--ch) / calc(var(--cw) + 8px) 8px no-repeat,
+    var(--v) calc(50% - var(--cw) / 2) 0 / 8px calc(var(--ch) + 8px) no-repeat,
+    var(--v) calc(50% + var(--cw) / 2) 0 / 8px calc(var(--ch) + 8px) no-repeat,
+    var(--h) 50% var(--ah) / calc(var(--aw) + 8px) 8px no-repeat,
+    var(--v) calc(50% - var(--aw) / 2) 0 / 8px calc(var(--ah) + 8px) no-repeat,
+    var(--v) calc(50% + var(--aw) / 2) 0 / 8px calc(var(--ah) + 8px) no-repeat,
+    var(--h) left top / 200px 8px repeat-x;
 }

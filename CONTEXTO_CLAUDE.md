@@ -5,17 +5,17 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 
 ---
 
-## 0. Estado actual (leer primero) — actualizado 2026-12-09
+## 0. Estado actual (leer primero) — actualizado 2026-12-10
 
-- **Rama de trabajo:** `rediseno-visual` (bloques 12 a 16b). `main` es lo
+- **Rama de trabajo:** `rediseno-visual` (bloques 12 a 18b y fase 3). `main` es lo
   publicado. El merge lo decide Sebas.
-- **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fase 1
-  (tipografía) hecha; fase 3 parcial (color por roles); **fase 2 en curso**:
-  cejas, numeración, vidrio, sombras y etiquetas chicas hechos (bloques 17 y
-  18). Quedan 2 FAIL del inspector (sombra de texto del hero y texto tapado
-  al scrollear).
-- **Fase 3 (2026-12-10):** cierre en azul pleno y Deportes que toma el color
-  de césped elegido (verde de siempre en reposo). Ver `DECISIONES.md` §2.13.
+- **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fases 1
+  (tipografía), 2 (sin marcas de IA, bloques 17 a 18b) y 3 (color) hechas.
+  Quedan 2 FAIL del inspector, explicados en `DECISIONES.md` §2.11.
+- **Fase 3, hecha (2026-12-10):** cierre en azul pleno con el área de una
+  cancha pintada arriba, y Deportes que toma el color de césped elegido
+  (verde de siempre en reposo). Ver `DECISIONES.md` §2.13 y §2.14. Sigue la
+  fase 4.
   Skills del proyecto en `.claude/skills/` (ponytail, web-design-guidelines).
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**

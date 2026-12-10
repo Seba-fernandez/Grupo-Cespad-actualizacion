@@ -209,6 +209,27 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   cubierto (taste-skill, web-design-guidelines, `herramientas/medir/`) y
   necesita compilar un ejecutable; se reconsidera en la fase 4.
 
+### 2.14 Línea de cancha (fase 3, 2026-12-10)
+- **Opciones mostradas** (`docs/fase-3/linea/img/comparacion-*.webp`): A ·
+  esquinas en L alrededor de las fotos; B · marco corrido detrás de la foto;
+  C · la línea como corte entre secciones (mitad de cancha, área sobre el
+  cierre).
+- **Descartadas A y B** (Sebas: "las líneas están raras"). Además B no
+  entraba en Deportes de celu y encerraba los puntos del carrusel, y la foto
+  de Nosotros ya trae líneas reales.
+- **C le interesó.** El primer trazo se veía granulado (tiza/estática); se
+  rehizo como pintura lisa (alfa 92–100 %, borde ±0,5 px, 5 KB en
+  `img/linea/`). Comparación: `docs/fase-3/linea/img/separador-v2.webp`.
+- **Aplicado: C2, sólo arriba del cierre.** Línea de fondo, área grande y
+  chica, punto de penal y la D, con medidas reales (40,32 × 16,5 m; 18,32 ×
+  5,5 m), justo antes de "Tu cancha, lista para jugar": ahí la cancha tiene
+  sentido. **Descartado:** el corte Deportes → Parquización (un semicírculo
+  suelto que no suma). Sebas pidió que todo lo que haya tenga sentido de
+  estar.
+- **Números** (6 tandas, CPU 4x): CLS 0; LCP 294 / 264 ms (main 296 / 312);
+  60 fps; pruebas, layout y `verificar.py` OK. Captura:
+  `docs/fase-3/linea/img/aplicado-cierre.webp`.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
@@ -229,7 +250,7 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
 |---|---|---|
 | 1 | Tipografía | Hecha (Bloque 15) |
 | 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **Hecha** (17, 18 y 18b). Los 2 FAIL que quedan están explicados en §2.11 |
-| 3 | Color y profundidad | Roles de color (16) y campos de color (§2.13) hechos. Falta la línea de cancha como marco |
+| 3 | Color y profundidad | **Hecha**: roles de color (16), campos de color (§2.13), línea de cancha sólo en el cierre (§2.14) |
 | 4 | Secciones que cambian de forma (Por qué elegirnos sin tarjetas, Proceso con pasos que crecen) | Pendiente |
 | 5 | Fotos reales (brief en `PLAN-IDENTIDAD.md` §3.6) | Depende de Marcelo |
 

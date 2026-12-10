@@ -55,7 +55,8 @@ fases, `docs/PLAN-IDENTIDAD.md`. Si algo de acá choca con el repo, gana el repo
   55 %, círculos de 32 px con área táctil de 44 px; foto de alto fijo, botón
   siempre en el mismo lugar.
 - Cancha viva (WebGL) sólo en "Tu cancha, lista para jugar"; se mueve 6 s y se
-  queda quieta. Esa franja va en azul pádel pleno.
+  queda quieta. Esa franja va en azul pádel pleno, con el área de una cancha
+  de fútbol pintada arriba (medidas reales).
 - Deportes: verde de siempre; al elegir Azul, Rojo, Terracota o Negro el
   fondo toma ese color con textura de césped real.
 - Medición: `python herramientas/medir/todo.py`.
@@ -71,8 +72,9 @@ Comparativa (referencia de tono).
    sombras de reposo, Proceso 1–4, etiquetas en letra de lectura, WhatsApp que
    se corre para no tapar, sombra del hero mínima. Los 2 FAIL que quedan están
    explicados en `DECISIONES.md` §2.11.
-2. Fase 3: campos de color **hechos** (cierre azul, Deportes sigue al césped
-   elegido; `DECISIONES.md` §2.13). Falta la línea de cancha como marco.
+2. **Fase 3, hecha:** cierre azul con el área de una cancha dibujada arriba,
+   Deportes que sigue al césped elegido (`DECISIONES.md` §2.13 y §2.14). La
+   línea como marco de fotos se probó y se descartó.
 3. Fase 4: Por qué elegirnos sin tarjetas, Proceso con pasos que crecen.
 4. Fase 5: fotos reales de obra (brief en `PLAN-IDENTIDAD.md` §3.6).
 
