@@ -23,7 +23,9 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 - **Reglas de movimiento y velocidad:** `docs/ANIMACION-Y-VELOCIDAD.md`.
 - **Cómo verificar cada bloque:** CLS, LCP y fps contra `main`; formulario
   hasta WhatsApp; tabs con teclado; "reducir movimiento"; sin desborde en
-  375, 390, 820, 1280 y 1440; `python design-system/verificar.py`.
+  375, 390, 820, 1280 y 1440; `python design-system/verificar.py`. Todo eso
+  lo corre `python herramientas/medir/todo.py` (README en esa carpeta, con
+  la última corrida contra `main`).
 
 ---
 

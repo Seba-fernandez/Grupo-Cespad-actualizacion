@@ -14,7 +14,9 @@ movimiento y velocidad, en `docs/ANIMACION-Y-VELOCIDAD.md`.
 
 Las mediciones se hacen siempre igual: Playwright con CPU 4x más lenta,
 `main` y la rama intercaladas, en celu 390 px y compu 1440 px. LCP varía unos
-±50 ms entre tandas; eso es ruido.
+±50 ms entre tandas; eso es ruido. Desde el 2026-12-10 los scripts viven en
+`herramientas/medir/` (`python herramientas/medir/todo.py`); la última
+corrida contra `main` está en su README.
 
 ---
 
@@ -168,6 +170,19 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   (propio de un menú fijo).
 
 ---
+
+### 2.12 Scripts de medición en el repo (2026-12-10)
+- **Elegido:** `herramientas/medir/` con Playwright para Python: métricas
+  (CLS, LCP, fps), pruebas (formulario → WhatsApp, tabs con teclado, "reducir
+  movimiento"), layout (títulos de más de 2 renglones, desborde) y capturas
+  por sección en 375, 390, 820, 1280 y 1440. Fuera de Vercel por
+  `.vercelignore`; las salidas, fuera de git.
+- **Por qué:** cada bloque se medía con scripts armados de cero en cada
+  sesión. Con los mismos scripts, los números de un bloque y otro se comparan.
+- **Primera corrida (rama sin cambios de diseño):** CLS compu main 0,061 /
+  rama 0; LCP 250–320 ms en los dos (servidor local, más bajo que en
+  producción); 60 fps; pruebas OK en los dos; main tiene 1 título en 3
+  renglones (Parquización), la rama 0; sin desborde en ninguno.
 
 ## 3. Lecciones de proceso
 

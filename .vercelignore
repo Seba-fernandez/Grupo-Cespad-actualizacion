@@ -9,5 +9,8 @@ design-system/
 # Fuentes de recompresión de imágenes
 img/_originales/
 
+# Herramientas de medición y sus salidas
+herramientas/
+
 # Salidas de herramientas
 .taste-skill/
