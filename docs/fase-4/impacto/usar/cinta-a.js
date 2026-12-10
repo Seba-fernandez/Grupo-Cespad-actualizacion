@@ -1,0 +1,1 @@
+__cinta('a'); null;
