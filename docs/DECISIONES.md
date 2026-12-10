@@ -230,6 +230,23 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   60 fps; pruebas, layout y `verificar.py` OK. Captura:
   `docs/fase-3/linea/img/aplicado-cierre.webp`.
 
+### 2.15 Fase 4: se planifica y se audita antes de tocar (2026-12-10)
+- **Pedido de Sebas:** estándar profesional con fuentes, plan primero y un
+  agente paralelo que lo critique contra la visión (ganarle a la competencia,
+  cero slop, escalar, sistema que evoluciona).
+- **Por qué elegirnos se queda** como está: es "la insignia de calidad".
+  **Descartado:** fusionarla con la Comparativa (maquetas O2/O3 de
+  `docs/fase-4/orden-y-comparativa.md`).
+- **Proceso:** brief (`docs/fase-4/BRIEF.md`), cuatro auditorías en paralelo
+  (`docs/fase-4/auditoria/`), plan v1, crítica independiente
+  (`docs/fase-4/CRITICA.md`), plan v2 (`docs/fase-4/PLAN.md`). La crítica
+  cambió el plan: suma un bloque de firma (cancha dibujada por deporte),
+  reemplaza el versus por una "planilla de obra" y reordena para no hacer
+  trabajo dos veces.
+- **Hallazgos que no podían esperar:** alt falso en Nosotros, HTML oculto con
+  palabras prohibidas y cifras de ejemplo, contacto que depende de JS,
+  ubicación contradictoria (teléfono BA, datos Córdoba).
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
