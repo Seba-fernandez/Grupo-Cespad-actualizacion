@@ -1,12 +1,18 @@
 """Capturas por sección en 375, 390, 820, 1280 y 1440 px.
 
 Uso:  python herramientas/medir/capturas.py [--sitio rama|main|ambos] [--escala 2]
+                                            [--css hoja.css] [--salida carpeta] [--anchos 390,1440]
+                                            [--estado padel:Azul,tenis:Terracota]
+
+--css inyecta una hoja encima de styles.css; --estado hace clic en el tab y en el
+swatch (deporte:Color) antes de capturar.
 
 Salen en herramientas/medir/salida/capturas/<sitio>/<ancho>/NN-seccion.png.
 Escala 1 para revisar; 2 para mostrarle a Sebas.
 """
 import argparse
 import re
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
@@ -25,19 +31,30 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sitio", default="ambos", choices=["rama", "main", "ambos"])
     ap.add_argument("--escala", type=int, default=1)
+    ap.add_argument("--css")
+    ap.add_argument("--salida", default=str(comun.SALIDA / "capturas"))
+    ap.add_argument("--anchos", default=",".join(map(str, comun.ANCHOS)))
+    ap.add_argument("--estado")
     args = ap.parse_args()
+    anchos = [int(a) for a in args.anchos.split(",")]
 
     with comun.sitios() as urls, sync_playwright() as pw:
         browser = comun.navegador(pw)
         for sitio in comun.elegir(args.sitio):
-            for ancho in comun.ANCHOS:
-                carpeta = comun.SALIDA / "capturas" / sitio / str(ancho)
+            for ancho in anchos:
+                carpeta = Path(args.salida) / sitio / str(ancho)
                 carpeta.mkdir(parents=True, exist_ok=True)
                 for viejo in carpeta.glob("*.png"):
                     viejo.unlink()
                 ctx = comun.contexto(browser, ancho, args.escala)
                 page = ctx.new_page()
                 page.goto(urls[sitio], wait_until="load")
+                if args.css:
+                    page.add_style_tag(content=Path(args.css).read_text())
+                if args.estado:
+                    deporte, color = args.estado.split(":")
+                    page.click(f'.deportes-tab[data-sport="{deporte}"]')
+                    page.click(f'.deporte-detail[data-detail="{deporte}"] .color-swatch[data-color="{color}"]')
                 comun.recorrer(page)
                 secciones = page.evaluate(SECCIONES)
                 todas = page.locator("header, main > section, body > section, footer")
@@ -51,7 +68,7 @@ def main():
                     el.screenshot(path=str(carpeta / f"{n:02d}-{nombre}.png"), animations="disabled",
                                   style="" if es_header else TAPAN)
                 ctx.close()
-                print(f"{sitio:4} · {ancho:4} px · {len(visibles)} secciones → {carpeta.relative_to(comun.RAIZ)}")
+                print(f"{sitio:4} · {ancho:4} px · {len(visibles)} secciones → {carpeta}")
         browser.close()
 
 

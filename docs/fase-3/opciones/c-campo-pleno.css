@@ -1,0 +1,16 @@
+/* Fase 3 · Opción C · Un solo campo pleno: la franja de cierre en azul pádel.
+   Se suma DESPUÉS de styles.css. El resto de la página queda como está.
+   La cancha viva (canvas WebGL) sigue encendida: va por encima de la textura. */
+.cierre {
+  --campo: color-mix(in srgb, #112e9c 90%, #0e1410);  /* azul #102d92 */
+  background-color: var(--campo);
+}
+.cierre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/img/textura-pasto-tile.webp') center / 600px 360px repeat;
+  opacity: 0.15;
+}

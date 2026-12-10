@@ -1,0 +1,42 @@
+/* Fase 3 · Opción B · El fondo de Deportes sigue el color de césped elegido.
+   Se suma DESPUÉS de styles.css. Sólo CSS: :has() sobre el panel visible
+   (.deporte-detail sin [hidden]) y su .color-swatch.is-active (data-color).
+   Parquización en verde; el resto queda como está. */
+.deportes, .parquizacion {
+  --verde: color-mix(in srgb, #59612d 55%, #0e1410);       /* #373e20 */
+  --azul: color-mix(in srgb, #112e9c 80%, #0e1410);        /* #102980 */
+  --rojo: color-mix(in srgb, #c41815 50%, #0e1410);        /* #691612 */
+  --terracota: color-mix(in srgb, #7f4628 55%, #0e1410);   /* #4e301d */
+  --campo: var(--verde);
+  position: relative;
+  isolation: isolate;
+  background-color: var(--campo);
+  background-image: none;
+}
+.deportes { transition: background-color 0.35s ease; }
+
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Azul"])      { --campo: var(--azul); }
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Rojo"])      { --campo: var(--rojo); }
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Terracota"]) { --campo: var(--terracota); }
+/* Negro (pádel): grafito, el negro del catálogo mezclado con el verde noche. */
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Negro"])     { --campo: color-mix(in srgb, #4e544d 50%, #0e1410); }
+
+.deportes::after, .parquizacion::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/img/textura-pasto-tile.webp') center / 600px 360px repeat;
+  opacity: 0.15;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deportes { transition: none; }
+}
+
+/* El panel de cristal de Parquización es oscuro y tapaba el campo: se aclara
+   para que el color se vea detrás (el texto sigue sobre fondo oscuro). */
+.parquizacion > .container.parquizacion-inner {
+  background: rgba(14, 20, 16, 0.42);
+}
