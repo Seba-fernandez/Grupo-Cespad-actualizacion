@@ -1,4 +1,5 @@
-.claude/
+.claude/*
+!.claude/skills/
 .vscode/
 .taste-skill/
 herramientas/medir/salida/
