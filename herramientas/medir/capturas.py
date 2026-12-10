@@ -2,10 +2,11 @@
 
 Uso:  python herramientas/medir/capturas.py [--sitio rama|main|ambos] [--escala 2]
                                             [--css hoja.css] [--salida carpeta] [--anchos 390,1440]
-                                            [--estado padel:Azul,tenis:Terracota]
+                                            [--estado padel:Azul,tenis:Terracota] [--js a.js,b.js]
 
 --css inyecta una hoja encima de styles.css; --estado hace clic en el tab y en el
-swatch (deporte:Color) antes de capturar.
+swatch (deporte:Color) antes de capturar. --js ejecuta un archivo con page.evaluate
+después de cargar y antes del CSS y del estado (maquetas que reordenan el DOM).
 
 Salen en herramientas/medir/salida/capturas/<sitio>/<ancho>/NN-seccion.png.
 Escala 1 para revisar; 2 para mostrarle a Sebas.
@@ -35,6 +36,7 @@ def main():
     ap.add_argument("--salida", default=str(comun.SALIDA / "capturas"))
     ap.add_argument("--anchos", default=",".join(map(str, comun.ANCHOS)))
     ap.add_argument("--estado")
+    ap.add_argument("--js")
     args = ap.parse_args()
     anchos = [int(a) for a in args.anchos.split(",")]
 
@@ -49,8 +51,12 @@ def main():
                 ctx = comun.contexto(browser, ancho, args.escala)
                 page = ctx.new_page()
                 page.goto(urls[sitio], wait_until="load")
+                if args.js:
+                    for js in args.js.split(","):
+                        page.evaluate(Path(js).read_text())
                 if args.css:
-                    page.add_style_tag(content=Path(args.css).read_text())
+                    for css in args.css.split(","):
+                        page.add_style_tag(content=Path(css).read_text())
                 if args.estado:
                     deporte, color = args.estado.split(":")
                     page.click(f'.deportes-tab[data-sport="{deporte}"]')
