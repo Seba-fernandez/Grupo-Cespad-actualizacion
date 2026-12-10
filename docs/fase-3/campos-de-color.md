@@ -64,7 +64,7 @@ Sebas pasó una foto de Pexels (licencia libre, uso comercial sin atribución):
 <https://www.pexels.com/es-es/foto/campo-hierba-cesped-deporte-21327105/>.
 Es césped sintético con líneas pintadas, el producto que vende CESPAD.
 
-- **Textura:** `docs/fase-3/opciones/textura-cesped.webp` (460 × 377, 69 KB).
+- **Textura:** `img/textura-cesped.webp` (460 × 377, 69 KB).
   Recorte de la zona cercana de la foto, sin líneas, pasado a gris y
   centrado en gris medio. Va en `soft-light` al 40 %, así toma el color de
   cada campo (verde, azul, rojo o terracota). La zona lejana de la foto
@@ -85,3 +85,11 @@ Es césped sintético con líneas pintadas, el producto que vende CESPAD.
 - Hojas: `docs/fase-3/img/b2-estados.webp` (compu) y `b2-estados-390.webp`.
 - La parte de la foto con líneas queda reservada para el paso de la línea
   de cancha como marco.
+
+## Aplicado (2026-12-10)
+
+Sebas eligió el cierre de C y Deportes que sigue al color (B2) con el verde
+común en reposo; Parquización queda como estaba. Está en `styles.css`.
+Capturas: `docs/fase-3/img/aplicado-deportes-1440.webp`,
+`aplicado-390.webp`, `aplicado-cierre-1440.webp`. Números en
+`docs/DECISIONES.md` §2.13.

@@ -1,6 +1,6 @@
 ---
 creado: 2026-12-09
-actualizado: 2026-12-09
+actualizado: 2026-12-10
 estado: vivo
 tags: [decisiones, rediseño, métricas, grupo-cespad]
 ---
@@ -184,6 +184,31 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   producción); 60 fps; pruebas OK en los dos; main tiene 1 título en 3
   renglones (Parquización), la rama 0; sin desborde en ninguno.
 
+### 2.13 Campos de color: cierre azul y Deportes que sigue al césped (fase 3, 2026-12-10)
+- **Opciones mostradas** (`docs/fase-3/img/comparacion-1440.webp`,
+  `pagina-entera.webp`, `b2-estados*.webp`): A · un color por capítulo; B ·
+  el fondo de Deportes sigue el césped elegido; B2 · B con textura real; C ·
+  sólo el cierre a color pleno.
+- **Elegido por Sebas:** el cierre de C (azul pádel `#112e9c` al 90 % sobre
+  verde noche, con la cancha viva encendida) y Deportes que se adapta al
+  color elegido (B2), con el verde común de hoy en reposo.
+- **Descartado:** A (tres colores sin relación; el azul peleaba con las fotos
+  verdes); el verde oliva de B como reposo; tocar Parquización.
+- **Textura:** foto de Pexels que pasó Sebas (césped sintético real, licencia
+  libre), recorte cercano sin líneas, en gris, soft-light al 40 %:
+  `img/textura-cesped.webp` (69 KB). Se pide sólo al tocar un color: 0
+  descargas al cargar la página. La parte con líneas queda para la línea de
+  cancha como marco.
+- **Campos (contraste AA, tabla en `docs/fase-3/campos-de-color.md`):** azul
+  80 %, rojo 50 %, terracota 55 %, negro 50 %, todos sobre `#0e1410`.
+- **Números** (6 tandas, CPU 4x): CLS 0 en los dos anchos (main 0,061 en
+  compu); LCP 312 / 276 ms (main 304 / 340); 60 fps al scrollear. Al cambiar
+  de color 4 veces seguidas: 59,5 fps, peor cuadro 33 ms, sin tareas largas
+  (main en compu cae a 17,5 fps por el vidrio).
+- **Descartado como herramienta:** Impeccable. Todo lo que hace ya está
+  cubierto (taste-skill, web-design-guidelines, `herramientas/medir/`) y
+  necesita compilar un ejecutable; se reconsidera en la fase 4.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
@@ -204,7 +229,7 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
 |---|---|---|
 | 1 | Tipografía | Hecha (Bloque 15) |
 | 2 | Sacar marcas de IA: cejas, numeración, vidrio, sombras, rebordes de 1 px | **Hecha** (17, 18 y 18b). Los 2 FAIL que quedan están explicados en §2.11 |
-| 3 | Color y profundidad | Parcial: roles de color hechos (16). Faltan campos de color por capítulo y la línea de cancha como marco |
+| 3 | Color y profundidad | Roles de color (16) y campos de color (§2.13) hechos. Falta la línea de cancha como marco |
 | 4 | Secciones que cambian de forma (Por qué elegirnos sin tarjetas, Proceso con pasos que crecen) | Pendiente |
 | 5 | Fotos reales (brief en `PLAN-IDENTIDAD.md` §3.6) | Depende de Marcelo |
 

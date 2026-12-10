@@ -3389,6 +3389,33 @@ button {
   }
 }
 
+/* --- Deportes: el campo toma el color de césped elegido ---
+   Sólo con Azul, Rojo, Terracota o Negro en el panel visible (Verde queda
+   como .bg-pasto). La textura real va en estas reglas y no en una siempre
+   activa, para que no se descargue hasta que alguien toca un color. Usa
+   ::before (el ::after es de las franjas) en soft-light: toma el color. */
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active:is([data-color="Azul"], [data-color="Rojo"], [data-color="Terracota"], [data-color="Negro"])) {
+  isolation: isolate;
+  background-color: var(--campo);
+  background-image: none;
+  transition: background-color 0.35s ease;
+}
+
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Azul"])      { --campo: color-mix(in srgb, #112e9c 80%, #0e1410); }
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Rojo"])      { --campo: color-mix(in srgb, #c41815 50%, #0e1410); }
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Terracota"]) { --campo: color-mix(in srgb, #7f4628 55%, #0e1410); }
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Negro"])     { --campo: color-mix(in srgb, #4e544d 50%, #0e1410); }
+
+.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active:is([data-color="Azul"], [data-color="Rojo"], [data-color="Terracota"], [data-color="Negro"]))::before {
+  background: url('img/textura-cesped.webp') center / 460px 377px repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deportes { transition: none !important; }
+}
+
 /* --- Cancha viva (Bloque 14) ---
    Canvas de WebGL que arma cancha-viva.js: fibras de césped con olas
    de viento. Va sólo en la franja de cierre, detrás del texto, se
@@ -3422,8 +3449,20 @@ button {
   align-content: center;
   min-height: 100vh;
   padding-block: var(--space-112);
-  background-color: var(--color-bg);
+  /* Campo azul pleno: el azul pádel del catálogo sobre el verde noche. */
+  background-color: color-mix(in srgb, #112e9c 90%, #0e1410);
   overflow: hidden;
+}
+
+/* Textura de pasto debajo del canvas (z 0) y del texto (z 1). */
+.cierre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('img/textura-pasto-tile.webp') center / 600px 360px repeat;
+  opacity: 0.15;
 }
 
 @media (max-width: 767px) {

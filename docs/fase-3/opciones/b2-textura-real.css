@@ -29,7 +29,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('/docs/fase-3/opciones/textura-cesped.webp') center / 460px 377px repeat;
+  background: url('/img/textura-cesped.webp') center / 460px 377px repeat;
   mix-blend-mode: soft-light;
   opacity: 0.4;
 }

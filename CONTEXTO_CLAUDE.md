@@ -14,6 +14,9 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
   cejas, numeración, vidrio, sombras y etiquetas chicas hechos (bloques 17 y
   18). Quedan 2 FAIL del inspector (sombra de texto del hero y texto tapado
   al scrollear).
+- **Fase 3 (2026-12-10):** cierre en azul pleno y Deportes que toma el color
+  de césped elegido (verde de siempre en reposo). Ver `DECISIONES.md` §2.13.
+  Skills del proyecto en `.claude/skills/` (ponytail, web-design-guidelines).
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.

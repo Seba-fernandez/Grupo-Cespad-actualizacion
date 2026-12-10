@@ -1,6 +1,6 @@
 ---
 creado: 2026-12-09
-actualizado: 2026-12-09
+actualizado: 2026-12-10
 estado: vivo
 tags: [contexto, resumen, grupo-cespad]
 ---
@@ -55,7 +55,10 @@ fases, `docs/PLAN-IDENTIDAD.md`. Si algo de acá choca con el repo, gana el repo
   55 %, círculos de 32 px con área táctil de 44 px; foto de alto fijo, botón
   siempre en el mismo lugar.
 - Cancha viva (WebGL) sólo en "Tu cancha, lista para jugar"; se mueve 6 s y se
-  queda quieta.
+  queda quieta. Esa franja va en azul pádel pleno.
+- Deportes: verde de siempre; al elegir Azul, Rojo, Terracota o Negro el
+  fondo toma ese color con textura de césped real.
+- Medición: `python herramientas/medir/todo.py`.
 
 ## Elegido por Sebas: no tocar sin preguntar
 Tipografía B; botón lima con fibra de césped; colores de césped dentro de la
@@ -68,11 +71,13 @@ Comparativa (referencia de tono).
    sombras de reposo, Proceso 1–4, etiquetas en letra de lectura, WhatsApp que
    se corre para no tapar, sombra del hero mínima. Los 2 FAIL que quedan están
    explicados en `DECISIONES.md` §2.11.
-2. Fase 3: campos de color por capítulo y la línea de cancha como marco.
+2. Fase 3: campos de color **hechos** (cierre azul, Deportes sigue al césped
+   elegido; `DECISIONES.md` §2.13). Falta la línea de cancha como marco.
 3. Fase 4: Por qué elegirnos sin tarjetas, Proceso con pasos que crecen.
 4. Fase 5: fotos reales de obra (brief en `PLAN-IDENTIDAD.md` §3.6).
 
-> ⚠️ Pendiente: confirmar los colores de campo con las muestras reales del césped.
+Colores de campo: los del catálogo cargado en la web (`img/pastos/`),
+confirmado por Sebas el 2026-12-10.
 
 ## Cómo trabajar con Sebas
 - Español rioplatense. Explicar con definiciones directas: nada de "no es X,
@@ -89,10 +94,11 @@ Comparativa (referencia de tono).
   lugar".
 - No tocar el `onload` inline ni los hashes del CSP; no recolorear el logo.
 
-## Métricas (2026-12-09)
+## Métricas (2026-12-10, `herramientas/medir/`, servidor local)
 | | `main` | `rediseno-visual` |
 |---|---|---|
-| CLS compu | 0,061 | 0 – 0,002 |
-| LCP celu / compu | ≈340–420 / 330–390 ms | ≈310–380 / 330–390 ms |
+| CLS compu | 0,061 | 0 |
+| LCP celu / compu (mediana) | 304 / 340 ms | 312 / 276 ms |
 | fps al scrollear | 60 | 60 |
+| fps al cambiar de color en Deportes (compu) | 17,5 | 59,5 |
 | Inspector taste-skill | 12 FAIL | 2 FAIL |
