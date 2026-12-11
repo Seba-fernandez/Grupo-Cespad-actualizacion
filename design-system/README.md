@@ -64,10 +64,14 @@ todavía no se decidió si flota o recibe.
 
 ```
 contenedor  →  radius-lg   (24px)   paneles, fotos, viewport del carrusel
-tarjeta     →  radius-md   (16px)   tarjetas y botones
+tarjeta     →  radius-md   (16px)   tarjetas, tabs, foto de Deportes en compu
 control     →  radius-sm   (8px)    inputs, tiles chicos
 pastilla    →  radius-pill (999px)  badges, dots, contadores
 ```
+
+**El botón es la excepción a propósito: `4px`** (Bloque 16, rectángulo de
+cancha), escrito directo en `.btn` y no con un token. Los círculos (swatches,
+dots) llevan `50%`. Los otros crudos que quedan están contados en `base.json`.
 
 Si dudás entre dos, preguntá qué es la pieza, no cuán redonda te gusta.
 
@@ -93,6 +97,39 @@ es volver a escribir un rem suelto.
 El lima es sólo para acción y para lo elegido (Bloque 16); los adornos van en tiza. Los fondos alternan entre tres: `color-bg` (#0e1410, verde noche), `color-surface`
 (#141b16) y `color-pasto` (#0d130c con textura). Dos secciones seguidas nunca
 comparten fondo.
+
+---
+
+## Campos de color (fase 3, `docs/DECISIONES.md` §2.13)
+
+El fondo de Deportes **toma el color del césped elegido** en el panel visible:
+azul `#112e9c` al 80 %, rojo `#c41815` al 50 %, terracota `#7f4628` al 55 % y
+negro `#4e544d` al 50 %, siempre mezclados sobre `color-bg`; el verde común es
+el reposo. Con textura real (`img/textura-cesped.webp`, soft-light al 40 %) que
+sólo se pide al tocar un color. El cierre usa el mismo azul al 90 %.
+
+Los cuatro hex **no son tokens**: están escritos en `styles.css` (bloque de
+Deportes y `.cierre`) y los cuenta el trinquete. Pasarlos a `--cesped-*` es el
+paso 5 del plan de la auditoría 4, todavía sin hacer. Sumar un color exige
+tocar la lista de selectores `:has()` (3 lugares) y el swatch del HTML.
+
+## Línea de cancha (fase 3, §2.14)
+
+Ilustración del sistema, no decoración suelta: `img/linea/` (`linea-h`,
+`linea-v`, `linea-d-grande`, `linea-d-chica`, webp de 5 KB en total), con las
+medidas reales de una cancha (40,32 × 16,5 m; área 18,32 × 5,5 m). **Sólo va
+en el cierre**, justo antes de "Tu cancha, lista para jugar": ahí la cancha
+tiene sentido. Se descartó en Deportes y Parquización. Una pieza nueva que
+quiera usarla tiene que justificarlo igual.
+
+## Deportes en compu (§2.17, desde 992 px)
+
+La foto ocupa todo el alto del módulo (`radius-md`, sin líneas, sombras ni
+viñeta) y título, descripción, colores y botón van en una columna de 18,5 rem
+a la derecha, sobre `color-surface`. La caja de la foto mide de 1,21:1 a 1,36:1
+y es la misma en los cinco deportes y todos los colores. De 992 a 1199 px no
+hay ancho para la columna: foto arriba y texto debajo. Celu y tablet no
+cambian.
 
 ---
 
@@ -160,7 +197,7 @@ liviano. La regla es que **se vea el fondo a través**. Si el tinte tapa, dejó 
 ser vidrio y es plástico — ese era exactamente el problema de la primera
 versión.
 
-Los dos fallbacks están en producción y hacen falta:
+Los dos fallbacks existían mientras hubo vidrio (hoy sin uso visible):
 
 ```css
 @supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
@@ -185,7 +222,7 @@ sumar una sección más son dos selectores.
 | Fondo | Modo | Por qué |
 |---|---|---|
 | `color-surface` (#141b16) | `overlay`, opacidad 0.055 | Ahí overlay rinde. |
-| `color-bg` (#0a0a0a) | `screen`, opacidad 0.05 | Overlay da `2 × fondo × fuente`: con un fondo al 4% de luminancia el ruido queda en nada por más que se suba la opacidad. `screen` sí levanta los negros. |
+| `color-bg` (#0e1410) | `screen`, opacidad 0.05 | Overlay da `2 × fondo × fuente`: con un fondo al 4% de luminancia el ruido queda en nada por más que se suba la opacidad. `screen` sí levanta los negros. |
 
 Ese fue un error real: se le puso grain a Parquización con `overlay` y quedó
 exactamente igual de plana que antes. **Una textura sobre negro casi puro
@@ -195,12 +232,16 @@ necesita un modo que sume luz, no uno que multiplique.**
 
 ## Movimiento
 
-Tres duraciones y nada más:
+Tres duraciones con token:
 
-- `0.2s ease` — cambios de estado: color, borde, fondo.
-- `0.4s ease` — movimiento: transform, translate, altura.
-- `0.7s cubic-bezier(0.16, 1, 0.3, 1)` — apariciones al scrollear, con
-  escalones de 80ms entre elementos.
+- `transition-fast` `0.2s ease` — cambios de estado: color, borde, fondo.
+- `transition-normal` `0.4s ease` — movimiento: transform, translate, altura.
+- `transition-slow` `0.7s cubic-bezier(0.16, 1, 0.3, 1)` — apariciones al
+  scrollear, con escalones de 80ms entre elementos.
+
+Además hay duraciones crudas (0.35, 0.46, 0.5, 0.6, 0.9, 1.2 s: el cambio de
+campo de color, el hero, el cierre). Están contadas en `base.json` y no pueden
+crecer. Sumar una nueva es una excepción que se anota en `DECISIONES.md`.
 
 Todo respeta `prefers-reduced-motion`. Lo que se anima son propiedades
 compositables (`transform`, `opacity`, `translate`), nunca `width` ni `top`.
@@ -220,9 +261,9 @@ multicolor en Contacto que eran lo más fuera de sistema de toda la página.
 ## Accesibilidad, que acá es parte del sistema
 
 - Contraste AA verificado **midiendo el pixel real** detrás del texto, no el
-  valor del token. Sobre el vidrio da 6.5:1.
-- `color-text-muted` está en #9a9a9a, subido desde #868686 justamente para
-  pasar AA. **No bajarlo.**
+  valor del token. Descripción de Deportes sobre `color-surface`: 9,07:1.
+- `color-text-muted` está en #b9bcae (tiza suave, Bloque 16) y pasa AA sobre
+  todas las superficies. **No bajarlo.**
 - Área táctil mínima de 44px (`tap`), sin excepciones. Cuando un control tiene
   que encoger para entrar, encoge con `flex-basis` + `aspect-ratio` y se
   verifica que el piso quede arriba de 44px — nunca con un tamaño fijo y
@@ -253,7 +294,9 @@ multicolor en Contacto que eran lo más fuera de sistema de toda la página.
 README.md        esto
 tokens.json      los tokens, en formato legible por máquina
 componentes.md   las guías de los cinco componentes
-verificar.py     compara tokens.json contra los :root de styles.css
+verificar.py     compara tokens.json, styles.css y el <style> crítico; trinquete
+base.json        los conteos de valores crudos de hoy (el piso del trinquete)
+test_verificar.py  prueba mínima del verificador
 ```
 
 Una regla que nadie puede verificar se incumple sola, así que el verificador
@@ -263,5 +306,22 @@ existe para que no haga falta confiar:
 python design-system/verificar.py
 ```
 
-Sale con código 1 si encuentra una diferencia. Hoy da 39 tokens coincidiendo y
-ninguno sin documentar.
+Lee **todos** los `:root` de nivel superior de `styles.css` (si un token se
+repite, vale el último: el `--hairline` del Bloque 16 pisa al primero) y el
+`<style>` crítico de `index.html`, y avisa dónde difiere cada token. Hoy son 45
+tokens documentados; `styles.css` define 67 y el crítico 60. Lo que difiere o
+vive en un solo lado a propósito se marca en `excepciones` de `tokens.json`.
+Sale con código 1 si encuentra una diferencia.
+
+El trinquete contra la deuda nueva:
+
+```
+python design-system/verificar.py --estricto          falla si un conteo sube
+python design-system/verificar.py --actualizar-base   fija el piso nuevo
+python design-system/test_verificar.py
+```
+
+`base.json` cuenta fuera de `:root`: hex, `rgba()`, `font-size`, `line-height`,
+duraciones, radios crudos, `!important` y cortes de `@media` distintos. No
+obliga a migrar nada: sólo frena que crezca. Si un cambio baja un conteo, el
+verificador lo avisa y se corre `--actualizar-base` en el mismo commit.

@@ -32,11 +32,11 @@ casi siempre es que todavía no se decidió si flota o recibe.
 
 ### Qué provee el consumidor
 
-El canto necesita `position: relative` en la pieza y un `::before` libre. Si ese
-pseudo-elemento ya está ocupado, hay que liberarlo: no hay forma de dibujar el
-canto sin él.
-
-La receta completa del vidrio está en el README.
+Desde el Bloque 18 (2026-12-09) **ya no hay vidrio**: la elevada es
+`color-surface` (o tinta al 78 % sobre foto) sin desenfoque, canto ni sombra, y
+la hundida es `color-surface-2` con una línea de 2 px abajo que se pone lima al
+enfocar. No hace falta `position: relative` ni `::before` libre para el canto.
+La receta de vidrio quedó como historia en el README.
 
 ---
 
@@ -67,7 +67,8 @@ regla de "uno por sección" se sigue cumpliendo, porque hay exactamente uno.
 
 ### Reglas
 
-- Radio `radius-md` (16px), el mismo que las tarjetas.
+- Radio **4px**, escrito directo en `.btn` (Bloque 16, rectángulo de cancha).
+  Es la excepción a propósito: no usa ningún token de radio.
 - Alto mínimo `tap` (44px). No es negociable.
 - Cuerpo en `text-base` (16px). El texto dice exactamente qué pasa: "Pedí tu
   presupuesto", no "Enviar".
@@ -90,7 +91,7 @@ cambió.
 
 ## Tarjeta
 
-**Contenedor de vidrio elevado, en sus dos formas: tarjeta suelta en grilla, o
+**Contenedor de superficie elevada, en sus dos formas: tarjeta suelta en grilla, o
 panel único con filas divididas por hairlines.**
 
 ### Cuál de las dos
@@ -136,8 +137,7 @@ de encenderla.
 
 ### Qué provee el consumidor
 
-El canto necesita `position: relative` y el `::before` libre. Si la fila lleva
-un control, que el control sea real —`<input>` con su `<label>` envolviendo la
+Si la fila lleva un control, que el control sea real —`<input>` con su `<label>` envolviendo la
 fila entera— y no un `div` con `onclick`: así el área táctil y el teclado salen
 gratis.
 
@@ -221,3 +221,36 @@ ya es subrayar todo.
 
 Centrado por defecto. Al ras izquierdo sólo cuando la sección es a dos
 columnas, como Parquización e Insumos: ahí centrar se ve peor.
+
+---
+
+## Campo de color
+
+**El fondo de Deportes toma el color del césped elegido; el cierre usa el azul
+fijo.** Decisión en `docs/DECISIONES.md` §2.13.
+
+- Cada swatch del HTML lleva `data-color`; el CSS (`:has()` sobre
+  `.deporte-detail:not([hidden]) .color-swatch.is-active`) mezcla el césped con
+  `color-bg`: azul `#112e9c` 80 %, rojo `#c41815` 50 %, terracota `#7f4628`
+  55 %, negro `#4e544d` 50 %. Verde = reposo, sin cambio.
+- La textura (`img/textura-cesped.webp`) se pide sólo al tocar un color.
+- Los hex **no son tokens todavía** (están en `styles.css` y cuentan en
+  `base.json`). Sumar un color toca la lista de selectores (3 lugares) y el HTML.
+- El cierre (`.cierre`) usa el mismo azul al 90 %: un color, dos mezclas.
+
+## Línea de cancha
+
+**Ilustración del sistema, sólo en el cierre** (§2.14). `img/linea/`:
+`linea-h`, `linea-v`, `linea-d-grande`, `linea-d-chica` (webp, 5 KB en total),
+con medidas reales de cancha. Va justo antes de "Tu cancha, lista para jugar" y
+en ningún otro lado: se descartó en Deportes, Parquización y Nosotros. Es
+pintura lisa (alfa 92–100 %), no se le agrega grano ni sombra.
+
+## Deportes en compu
+
+**Desde 992 px, foto a todo el alto del módulo y columna de texto de 18,5 rem a
+la derecha** (§2.17). La foto es `radius-md`, sin viñeta, líneas ni sombra; el
+texto va sobre `color-surface` (descripción 9,07:1). La caja de la foto es la
+misma en los cinco deportes y todos los colores (1,21:1 a 1,36:1). De 992 a
+1199 px la columna no entra: foto arriba y texto debajo. Debajo de 992 px no
+cambia nada.
