@@ -130,6 +130,8 @@
      Por qué elegirnos, Comparativa, Proceso, Testimonios). */
   --title-lg: clamp(2.25rem, 6vw, 4rem);      /* hasta 64px */
   --title-sm: clamp(1.9rem, 4.6vw, 3rem);     /* hasta 48px */
+  /* Nombre del deporte en compu (>= 992px): momento display dentro de la columna de 18,5rem. */
+  --display-deporte: clamp(4.5rem, 7.6vw, 7rem);   /* hasta 112px */
 
   /* Espaciado */
   /* Escala de espaciado. Once escalones, nombrados por su valor en px: el
@@ -3918,7 +3920,7 @@ button {
   }
 
   .deporte-detail-title {
-    font-size: clamp(2.25rem, 3.4vw, 3rem);
+    font-size: var(--display-deporte);
     text-shadow: none;
   }
 

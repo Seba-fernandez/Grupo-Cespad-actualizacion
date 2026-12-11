@@ -370,6 +370,18 @@ a 1440 (720 -> 649 a 1280, 1181 -> 619 a 820) y Proceso 900 -> 794 (1181 -> 979
 a 820; a 1280 ya medía 785); celu sin cambios. CLS 0, LCP 292 ms contra 368 en
 main (1440), fps 60. Hoja: `docs/fase-4/aplicado-comparativa.webp`.
 
+**Aplicado, punto 5 (2026-12-11).** `--display-deporte: clamp(4.5rem, 7.6vw, 7rem)`
+(72 a 112 px, Sofia Sans Extra Condensed itálica, mayúscula) en `:root`, en
+`tokens.json` y en la lista de prosa de `verificar.py`; sólo >= 992 px. La
+palabra más ancha (HOCKEY) mide 246 px a 1280, 277 a 1440 y 283 a 1920 en la
+columna de 296 px: ninguna se corta; a 1000 px, 192 de 220. Alto del módulo
+igual (512 px), sin desborde. Celu y tablet: 0 píxeles de diferencia (375, 390,
+820). CLS 0, LCP 268 / 320 ms (main 300 / 304), fps 60. `verificar.py
+--estricto` OK; font_size crudo 12 -> 11 (base actualizada). Hoja:
+`docs/fase-4/aplicado-deportes.webp`.
+**Punto 3 (cancha dibujada): no aplicado en esta pasada**; Sebas lo redefine
+(media cancha en los bordes, pintada de arriba hacia abajo) como tarea aparte.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

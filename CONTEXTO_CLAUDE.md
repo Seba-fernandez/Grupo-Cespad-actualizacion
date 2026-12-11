@@ -12,6 +12,7 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 - **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fases 1
   (tipografía), 2 (sin marcas de IA, bloques 17 a 18b) y 3 (color) hechas.
   Quedan 2 FAIL del inspector, explicados en `DECISIONES.md` §2.11.
+- **Deportes en compu (2026-12-11, `DECISIONES.md` §2.20 punto 5):** el nombre del deporte vuelve a ser display, `--display-deporte` (72 a 112 px) en la columna de 18,5 rem. La cancha dibujada (punto 3) queda pendiente, Sebas la redefine.
 - **Fase 3, hecha (2026-12-10):** cierre en azul pleno con el área de una
   cancha pintada arriba, y Deportes que toma el color de césped elegido
   (verde de siempre en reposo). Ver `DECISIONES.md` §2.13 y §2.14. Sigue la
