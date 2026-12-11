@@ -20,6 +20,7 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 - **Deportes en compu (2026-12-11, sin commitear):** foto de 1,2 a 1,4:1 con el
   texto, los colores y el botón en una columna al costado, sin viñeta. Ver
   `DECISIONES.md` §2.17.
+- **Fase 4, bloque B (2026-12-11, sin commitear):** foco y flechas en los colores de césped, títulos de pieza a 1,1, Proceso 2 x 2 en tablet, áreas táctiles de 44 px, WhatsApp que no tapa tabs ni colores, etiquetas a 14 px. Ver `DECISIONES.md` §2.18.
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.

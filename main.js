@@ -310,6 +310,20 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
     proximo.focus();
   });
 
+  // Grupo de colores (patrón ARIA de radio): un solo Tab, las flechas mueven
+  // y seleccionan, como un radio nativo.
+  section.addEventListener('keydown', (e) => {
+    const grupo = e.target.closest?.('.deporte-colores-swatches');
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!grupo || !step) return;
+    e.preventDefault();
+    const radios = $$('.color-swatch', grupo);
+    const actual = radios.indexOf(e.target.closest('.color-swatch'));
+    const proximo = radios[(actual + step + radios.length) % radios.length];
+    selectColor(proximo);
+    proximo.focus();
+  });
+
   function selectColor(swatch) {
     const grupo = swatch.closest('.deporte-colores');
     const detail = swatch.closest('.deporte-detail');
@@ -319,6 +333,7 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
       const on = s === swatch;
       s.classList.toggle('is-active', on);
       s.setAttribute('aria-checked', String(on));
+      s.tabIndex = on ? 0 : -1;
     });
 
     const img = $('.deporte-detail-img', detail);
@@ -868,5 +883,6 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 
   actualizar();
   zonas.forEach((z) => io.observe(z));
-  $$('.btn--primary').forEach((b) => ioBotones.observe(b));
+  // Lo mismo con los tabs y los colores de césped de Deportes.
+  $$('.btn--primary, .deportes-tabs, .deporte-colores').forEach((b) => ioBotones.observe(b));
 })();

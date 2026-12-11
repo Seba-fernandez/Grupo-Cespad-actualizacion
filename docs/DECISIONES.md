@@ -287,6 +287,56 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   debajo. Celu y tablet idénticos (0 píxeles de diferencia a 390 y 820).
 - **Hoja:** `docs/fase-4/deportes-compu.webp`.
 
+### 2.18 Fase 4, bloque B: píxel y accesibilidad (2026-12-11)
+- **Foco y teclado:** el color de césped enfocado en compu muestra aro blanco
+  de 3 px (antes igual que sin foco). Los 4 colores son un solo grupo de radio:
+  un Tab entra, las flechas mueven y eligen (cambia la foto), `tabindex="-1"`
+  en los no marcados.
+- **Títulos de pieza** (Por qué, Proceso, Comparativa): interlineado 1,1 (era
+  1,6) y `text-wrap: balance`; `&nbsp;` en "al primer partido", "sin cargo",
+  "Los mejores materiales", "por WhatsApp", "de parquización" y "césped
+  sintético" del hero. Por qué elegirnos: sólo interlineado y cortes. Por qué
+  a 820 px pasó de 1088 a 1053 px de alto en 375 (-35) y Proceso -48.
+- **Medida de lectura:** `.nosotros-desc` 36 rem y `.contacto-desc` 38 rem,
+  centradas.
+- **Proceso en 600 a 899 px:** 2 x 2 sin conector horizontal (antes 4 columnas
+  de 189 px). De 900 en adelante no cambia.
+- **Áreas táctiles de 44 px** en logo, marca del footer y teléfono de Contacto
+  con un `::before` invisible: no se mueve nada.
+- **WhatsApp flotante:** se esconde (mecanismo `is-oculto`) mientras
+  `.deportes-tabs` o `.deporte-colores` pasan por el 15 % de abajo de la
+  pantalla. Barrido de scroll en 390, 820 y 1440: 0 superposiciones con tabs o
+  colores (antes 1 de cada ~20 posiciones).
+- **Etiquetas a 14 px:** pie, "(opcional)", "Color: X" y tabs de Deportes en
+  celu y tablet. Se midió: el rótulo más largo (Hockey) mide 41 px en tabs de
+  65 px de ancho, no rompe el renglón; los tabs suben 4 px de alto. En compu
+  los tabs siguen en 25,6 px.
+- **No se tocó:** Comparativa, cinta, cancha dibujada, alto natural, escala
+  tipográfica general (B7).
+- **Hoja:** `docs/fase-4/bloque-b.webp`.
+
+### 2.19 El verificador dice la verdad y la deuda no crece (2026-12-11)
+- **Qué cubre ahora `design-system/verificar.py`:** todos los `:root` de nivel
+  superior de `styles.css` (gana el último: el `--hairline` y el `--color-ink`
+  del Bloque 16 ya cuentan) y el `<style>` crítico de `index.html`. Compara
+  `tokens.json`, `styles.css` y el crítico y dice dónde difiere cada token.
+  Antes leía sólo el primer `:root` y daba OK con un token mal documentado.
+- **`tokens.json` al día, sin tocar CSS:** `color-ink` agregado, `hairline` real
+  (`rgba(239,237,228,.1)`), sección `excepciones` para lo que difiere o vive en
+  un solo lado a propósito. Deuda real que quedó a la vista: el crítico sigue
+  con `hairline` `.06`; se iguala cuando se toque `index.html`.
+- **Trinquete (`--estricto`):** `design-system/base.json` guarda los conteos
+  fuera de `:root` (hex, `rgba()`, `font-size`, `line-height`, duraciones,
+  radios, `!important`, cortes de `@media`). `python design-system/verificar.py
+  --estricto` sale con 1 sólo si alguno **sube**; si baja, avisa y se corre
+  `--actualizar-base` en el mismo commit. Sin `--estricto` todo sigue como
+  antes (OK/FAIL de tokens), así `herramientas/medir/todo.py` no cambia.
+- **Prueba:** `python design-system/test_verificar.py` (asserts, sin
+  dependencias): un hex de más falla, igual a la base pasa.
+- **Docs corregidos:** botón de 4 px, 45 tokens documentados (67 en
+  `styles.css`), vidrio como historia, y agregados campos de color (§2.13),
+  línea de cancha sólo en el cierre (§2.14) y Deportes en compu (§2.17).
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

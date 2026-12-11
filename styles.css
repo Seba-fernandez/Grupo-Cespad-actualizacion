@@ -4291,3 +4291,81 @@ button {
     --mag-y: 0px;
   }
 }
+/* ============================================================
+   Fase 4, bloque B: píxel y accesibilidad (docs/DECISIONES.md §2.18)
+   Nada de esto cambia cómo se ven las piezas en reposo, salvo los
+   títulos de pieza (interlineado y cortes) y la medida de lectura.
+   ============================================================ */
+
+/* Foco visible del color de césped en compu (el .color-swatch base pisaba
+   al :focus-visible global). En celu y tablet ya existe el suyo. */
+.color-swatch:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+/* Títulos de pieza: interlineado de título, no de párrafo. */
+.por-que-title,
+.proceso-step-title,
+.comparativa-heading {
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* Medida de lectura: unos 65 a 70 caracteres por renglón. */
+.nosotros-desc {
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.contacto-desc {
+  max-width: 38rem;
+  margin-inline: auto;
+}
+
+/* Proceso en tablet: 2 x 2 y sin el conector horizontal (cuatro columnas de
+   189 px dejaban 14 a 18 caracteres por renglón). */
+@media (min-width: 600px) and (max-width: 899px) {
+  .proceso-steps {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: var(--space-48);
+  }
+
+  .proceso-step:not(:last-child)::after {
+    display: none;
+  }
+}
+
+/* Áreas táctiles de 44 px sin mover nada: el pseudo-elemento extiende
+   la zona que responde al toque. */
+.logo,
+.footer-brand,
+.contact-info a {
+  position: relative;
+}
+
+.logo::before,
+.footer-brand::before,
+.contact-info a::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--tap);
+  transform: translateY(-50%);
+}
+
+/* Etiquetas de 12 y 13 px a 14 px. */
+.footer-copy,
+.label-opcional,
+.deporte-colores-selected {
+  font-size: var(--text-sm);
+}
+
+/* Tabs de Deportes: 14 px en celu y tablet (el renglón sigue en uno: el
+   rótulo más largo, Hockey, mide 41 px en tabs de 65). */
+@media (max-width: 991px) {
+  .deportes-tab-label {
+    font-size: var(--text-sm);
+  }
+}
