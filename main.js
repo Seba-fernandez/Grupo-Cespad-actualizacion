@@ -172,17 +172,21 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 })();
 
 /* ------------------------------------------------------------
-   04. MARQUEE — la copia para el loop la genera el JS
-   Evita mantener el mismo listado duplicado a mano en el HTML.
+   04. CINTA — la copia para el loop ya está en el HTML (aria-hidden)
+   El JS sólo la pone en marcha y activa el botón de pausa (WCAG 2.2.2).
+   Sin JS queda quieta y legible, sin botón que no funcione.
    ------------------------------------------------------------ */
 (function initMarquee() {
-  const track = $('.marquee-track');
-  const content = track && $('.marquee-content', track);
-  if (!content) return;
+  const sec = $('.marquee-specs');
+  const track = sec && $('.marquee-track', sec);
+  const btn = sec && $('.cinta-pausa', sec);
+  if (!track || !btn) return;
 
-  const clone = content.cloneNode(true);
-  clone.setAttribute('aria-hidden', 'true');
-  track.appendChild(clone);
+  btn.hidden = false;
+  btn.addEventListener('click', () => {
+    const pausada = sec.classList.toggle('is-paused');
+    btn.setAttribute('aria-label', pausada ? 'Reanudar cinta' : 'Pausar cinta');
+  });
   track.classList.add('is-ready'); // recién ahora arranca la animación
 })();
 

@@ -900,6 +900,14 @@
           d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
       </symbol>
 
+      <symbol id="i-estructura" viewBox="0 0 24 24">
+        <path d="M3 5h18M3 19h18M5 5v14M19 5v14M5 19 19 5" />
+      </symbol>
+
+      <symbol id="i-luz" viewBox="0 0 24 24">
+        <path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" />
+      </symbol>
+
       <symbol id="i-gota" viewBox="0 0 24 24">
         <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
       </symbol>
@@ -1075,25 +1083,25 @@
     <!-- ============================================================
          MARQUEE
          ============================================================ -->
-    <section class="marquee-specs" aria-label="Rubros que trabajamos">
+    <section class="marquee-specs" aria-label="Medidas reglamentarias por deporte">
+      <button type="button" class="cinta-pausa" aria-label="Pausar cinta" hidden></button>
       <div class="marquee-track">
-        <ul class="marquee-content">
-          <li class="marquee-item">Canchas de fútbol</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Pádel</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Tenis</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Hockey</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Rugby</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Parquización · Espacios verdes</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Proyectos llave en mano</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-        </ul>
-        <!-- Copia visual para el loop infinito. La genera el JS: no duplicamos markup a mano. -->
+          <ul class="marquee-content" role="list">
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-padel"/></svg><span class="ct-dep">Pádel</span><span class="ct-med">20 × 10 m</span><span class="ct-fuente">FIP</span></li>
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-tenis"/></svg><span class="ct-dep">Tenis</span><span class="ct-med">23,77 × 10,97 m</span><span class="ct-fuente">ITF</span></li>
+            <!-- Pendiente: Marcelo confirma si se usa la medida de fútbol 11 o la de fútbol 5 -->
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-futbol"/></svg><span class="ct-dep">Fútbol</span><span class="ct-med">105 × 68 m</span><span class="ct-fuente">FIFA</span></li>
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-hockey"/></svg><span class="ct-dep">Hockey</span><span class="ct-med">91,40 × 55 m</span><span class="ct-fuente">FIH</span></li>
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-rugby"/></svg><span class="ct-dep">Rugby</span><span class="ct-med">100 × 70 m</span><span class="ct-fuente">World Rugby</span></li>
+          </ul>
+        <!-- Copia para el loop infinito: sólo visual, los lectores de pantalla leen la primera. -->
+          <ul class="marquee-content" role="list" aria-hidden="true">
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-padel"/></svg><span class="ct-dep">Pádel</span><span class="ct-med">20 × 10 m</span><span class="ct-fuente">FIP</span></li>
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-tenis"/></svg><span class="ct-dep">Tenis</span><span class="ct-med">23,77 × 10,97 m</span><span class="ct-fuente">ITF</span></li>
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-futbol"/></svg><span class="ct-dep">Fútbol</span><span class="ct-med">105 × 68 m</span><span class="ct-fuente">FIFA</span></li>
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-hockey"/></svg><span class="ct-dep">Hockey</span><span class="ct-med">91,40 × 55 m</span><span class="ct-fuente">FIH</span></li>
+            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-rugby"/></svg><span class="ct-dep">Rugby</span><span class="ct-med">100 × 70 m</span><span class="ct-fuente">World Rugby</span></li>
+          </ul>
       </div>
     </section>
 
@@ -1458,40 +1466,33 @@
     <!-- ============================================================
          COMPARATIVA
          ============================================================ -->
-    <section class="comparativa cv-auto" aria-labelledby="comparativa-titulo">
-      <div class="container">
-
-        <div class="section-header">
-          <h2 class="section-title section-title--sm" id="comparativa-titulo" data-reveal>Cancha estándar vs cancha CESPAD</h2>
-          <p class="section-desc" data-reveal data-reveal-delay="1">
-            El precio inicial no siempre refleja el costo real. Comparalo con lo que recibís
-            cuando trabajás con nosotros.
-          </p>
-        </div>
-
-        <div class="comparativa-grid">
-          <div class="comparativa-col comparativa-col--estandar" data-reveal>
-            <h3 class="comparativa-heading">Cancha estándar</h3>
-            <ul class="comparativa-list">
-              <li>Estructuras de menor calibre que se deforman con el uso intensivo.</li>
-              <li>Instalación sin control técnico: el resultado depende de quién la toque ese día.</li>
-              <li>Iluminación genérica que no cumple los lux mínimos para juego nocturno.</li>
-              <li>Sin postventa. Ante un problema, quedás solo con el fabricante.</li>
+    <section class="comparativa vs cv-auto" aria-labelledby="comparativa-titulo">
+      <div class="vs-fondo" aria-hidden="true"><i class="vs-f vs-f--e"></i><i class="vs-f vs-f--c"></i></div>
+      <div class="vs-cancha">
+        <h2 class="vs-titulo" id="comparativa-titulo"><span class="vs-t vs-t--e">Cancha estándar</span> <span class="vs-x">vs</span> <span class="vs-t vs-t--c">cancha CESPAD</span></h2>
+        <p class="vs-bajada">
+          El precio inicial no siempre refleja el costo real. Comparalo con lo que recibís
+          cuando trabajás con nosotros.
+        </p>
+        <div class="vs-lado vs-lado--e comparativa-col">
+          <h3 class="vs-sr">Cancha estándar</h3>
+            <ul class="vs-lista" role="list">
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span><span class="vs-rot">Estructura</span><p class="vs-txt">Estructuras de menor calibre que se deforman con el uso intensivo.</p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span><span class="vs-rot">Instalación</span><p class="vs-txt">Instalación sin control técnico: el resultado depende de quién la toque ese día.</p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span><span class="vs-rot">Iluminación</span><p class="vs-txt">Iluminación genérica que no cumple los lux mínimos para juego nocturno.</p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="vs-rot">Postventa</span><p class="vs-txt">Sin postventa. Ante un problema, quedás solo con el fabricante.</p></li>
             </ul>
-          </div>
-
-          <div class="comparativa-col comparativa-col--premium" data-reveal data-reveal-delay="1">
-            <h3 class="comparativa-heading">Cancha CESPAD</h3>
-            <ul class="comparativa-list">
-              <li>Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</li>
-              <li>Instalación con equipos técnicos capacitados y control de calidad en cada etapa.</li>
-              <li>Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</li>
-              <li>Postventa directa con nosotros y seguimiento después de entregada la obra.</li>
-            </ul>
-          </div>
         </div>
-
-        <p class="comparativa-footer" data-reveal data-reveal-delay="2">
+        <div class="vs-lado vs-lado--c comparativa-col">
+          <h3 class="vs-sr">Cancha CESPAD</h3>
+            <ul class="vs-lista" role="list">
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span><span class="vs-rot">Estructura</span><p class="vs-txt">Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span><span class="vs-rot">Instalación</span><p class="vs-txt">Instalación con equipos técnicos capacitados y control de calidad en cada etapa.</p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span><span class="vs-rot">Iluminación</span><p class="vs-txt">Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="vs-rot">Postventa</span><p class="vs-txt">Postventa directa con nosotros y seguimiento después de entregada la obra.</p></li>
+            </ul>
+        </div>
+        <p class="vs-pie">
           Cada dato específico por deporte lo ves arriba en la sección de <a href="#deportes">Deportes</a>.
         </p>
       </div>

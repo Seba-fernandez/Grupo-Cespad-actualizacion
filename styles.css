@@ -310,7 +310,6 @@ button {
 .deportes-panel::before,
 .deportes-tabs::before,
 .por-que-item::before,
-.comparativa-col::before,
 .parq-nav::before {
   content: '';
   position: absolute;
@@ -329,16 +328,6 @@ button {
   pointer-events: none;
 }
 
-/* La columna premium de Comparativa: canto en acento, mismo recurso que
-   el tab activo de Deportes. */
-.comparativa-col--premium::before {
-  background: linear-gradient(135deg,
-    rgba(var(--accent-rgb), 0.95) 0%,
-    rgba(var(--accent-rgb), 0.45) 30%,
-    rgba(255, 255, 255, 0.35) 55%,
-    rgba(var(--accent-rgb), 0.85) 100%);
-}
-
 /* El panel de Deportes lleva el canto al 55%: es el soporte, no la pieza
    protagonista. Los tabs que apoyan encima tienen que ganarle en brillo. */
 .deportes-panel::before {
@@ -352,7 +341,6 @@ button {
   .deportes-panel,
   .deportes-tabs,
   .por-que-item,
-  .comparativa-col,
   .parq-nav {
     border: 1.5px solid rgba(255, 255, 255, 0.22);
   }
@@ -361,7 +349,6 @@ button {
   .deportes-panel::before,
   .deportes-tabs::before,
   .por-que-item::before,
-  .comparativa-col::before,
   .parq-nav::before {
     display: none;
   }
@@ -917,53 +904,7 @@ button {
 /* ============================================================
    09. MARQUEE
    ============================================================ */
-.marquee-specs {
-  padding-block: var(--space-16);
-  background-color: var(--color-surface);
-  border-block: 1px solid var(--color-border);
-  overflow: hidden;
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-}
-
-/* La animación arranca sólo cuando el JS duplicó el contenido.
-   Sin JS el marquee queda estático pero legible (no se va de pantalla). */
-.marquee-track.is-ready {
-  animation: marquee-scroll 34s linear infinite;
-  will-change: transform;
-}
-
-.marquee-content {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.marquee-item {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  padding-inline: var(--space-20);
-  white-space: nowrap;
-}
-
-.marquee-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background-color: var(--color-accent);
-  flex-shrink: 0;
-}
-
-@keyframes marquee-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
+/* La cinta vive en el bloque "Cinta: ficha técnica" (antes de MOVIMIENTO REDUCIDO). */
 
 /* ============================================================
    9b. GRAIN — 4B
@@ -1748,144 +1689,8 @@ button {
 
 /* ============================================================
    13. COMPARATIVA
+   Vive en el bloque 22 (choque frontal, al final del archivo).
    ============================================================ */
-.comparativa {
-  padding-block: var(--space-112);
-  background-color: var(--color-surface);
-}
-
-.comparativa-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-24);
-  max-width: 62rem;
-  margin-inline: auto;
-  margin-bottom: var(--space-32);
-}
-
-/* Las dos columnas son tarjetas, así que van con el mismo cristal y el
-   mismo --radius-md que las de Por qué elegirnos. Antes eran superficies
-   sólidas con radio de contenedor: la regla del sistema es contenedor =
-   --radius-lg, tarjeta = --radius-md. */
-.comparativa-col {
-  position: relative;
-  padding: var(--space-48) var(--space-32);
-  border-radius: var(--radius-md);
-}
-
-.comparativa-col--estandar {
-  background:
-    var(--glass-frost),
-    var(--glass-sheen),
-    linear-gradient(165deg, rgba(26, 26, 26, 0.55), rgba(26, 26, 26, 0.70));
-  backdrop-filter: var(--glass-filter);
-  -webkit-backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-bevel), var(--shadow-sm);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .comparativa-col--estandar { background: var(--color-surface-2); }
-}
-
-/* La premium sigue destacando, pero con el mismo recurso que el tab activo
-   de Deportes: cristal teñido de acento, no una receta aparte. */
-.comparativa-col--premium {
-  background:
-    var(--glass-frost),
-    var(--glass-sheen),
-    linear-gradient(165deg, rgba(var(--accent-rgb), 0.14), rgba(var(--accent-rgb), 0.05));
-  backdrop-filter: var(--glass-filter);
-  -webkit-backdrop-filter: var(--glass-filter);
-  box-shadow: var(--glass-bevel), 0 0 40px rgba(var(--accent-rgb), 0.15), var(--shadow-lg);
-}
-
-.comparativa-badge {
-  position: absolute;
-  top: -0.85rem;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: var(--space-8) var(--space-16);
-  background-color: var(--color-accent);
-  color: #0a0a0a;
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-radius: var(--radius-pill);
-  box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.3);
-  white-space: nowrap;
-}
-
-.comparativa-heading {
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  letter-spacing: 0.05em;
-  margin-bottom: var(--space-24);
-  text-align: center;
-}
-
-.comparativa-col--estandar .comparativa-heading { color: var(--color-text-muted); }
-.comparativa-col--premium .comparativa-heading  { color: var(--color-accent); }
-
-.comparativa-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-.comparativa-list li {
-  position: relative;
-  padding-left: var(--space-32);
-  font-size: var(--text-md);
-  line-height: 1.55;
-  color: var(--color-text-muted);
-}
-
-/* Marcador compartido: sólo cambian contenido y colores por variante */
-.comparativa-list li::before {
-  position: absolute;
-  left: 0;
-  top: -0.1rem;
-  width: 1.3rem;
-  height: 1.3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: var(--text-sm);
-  border-radius: 50%;
-}
-
-.comparativa-col--estandar .comparativa-list li::before {
-  content: '✕';
-  color: #ff6b5e;
-  background: rgba(255, 107, 94, 0.14);
-}
-
-.comparativa-col--premium .comparativa-list li { color: var(--color-text); }
-
-.comparativa-col--premium .comparativa-list li::before {
-  content: '✓';
-  color: #0a0a0a;
-  background: var(--color-accent);
-}
-
-.comparativa-footer {
-  text-align: center;
-  color: var(--color-text-muted);
-  font-size: var(--text-md);
-}
-
-.comparativa-footer a {
-  color: var(--color-accent);
-  font-weight: 600;
-  border-bottom: 1px dashed rgba(var(--accent-rgb), 0.4);
-  transition: border-color var(--transition-fast);
-}
-
-.comparativa-footer a:hover {
-  border-color: var(--color-accent);
-}
 
 /* ============================================================
    14. PROCESO
@@ -2598,10 +2403,6 @@ button {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .comparativa-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
   .masonry {
     column-count: 2;
   }
@@ -3189,7 +2990,7 @@ button {
   min-height: 100vh;
 }
 
-:is(.nosotros, .deportes, .parquizacion, .por-que, .comparativa, .proceso, .contacto) > .container {
+:is(.nosotros, .deportes, .parquizacion, .por-que, .proceso, .contacto) > .container {
   width: 100%;
 }
 
@@ -3309,14 +3110,12 @@ button {
   transform: none;
 }
 
-/* --- Por qué elegirnos y Comparativa: luz que sigue al cursor --- */
-.por-que-item,
-.comparativa-col {
+/* --- Por qué elegirnos: luz que sigue al cursor (la Comparativa tiene la suya, bloque 22) --- */
+.por-que-item {
   isolation: isolate;
 }
 
-.por-que-item::after,
-.comparativa-col::after {
+.por-que-item::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -3329,8 +3128,7 @@ button {
   pointer-events: none;
 }
 
-.por-que-item:hover::after,
-.comparativa-col:hover::after {
+.por-que-item:hover::after {
   opacity: 1;
 }
 
@@ -3573,14 +3371,14 @@ button {
    cada lugar que usa la letra de títulos lleva text-transform. Va en
    itálica y negra, con menos espaciado que Bebas (se cierra menos). */
 :is(.section-title, .logo, .nav, .sport-panel-label, .hero-brand,
-    .deporte-detail-title, .por-que-title, .comparativa-heading,
+    .deporte-detail-title, .por-que-title,
     .proceso-step-title, .insumo-nombre, .footer-brand, .cierre-titulo) {
   font-style: italic;
   font-weight: 800;
   text-transform: uppercase;
 }
 
-:is(.section-title, .hero-brand, .deporte-detail-title, .comparativa-heading,
+:is(.section-title, .hero-brand, .deporte-detail-title,
     .footer-brand, .cierre-titulo) {
   letter-spacing: 0;
 }
@@ -3651,6 +3449,12 @@ button {
 :root {
   --color-ink: #0e1410;
   --hairline: rgba(239, 237, 228, 0.1);
+  /* Comparativa (bloque 22): césped gastado (gris sin verde) y campo verde de cancha */
+  --color-gris: #1b1d1b;
+  --color-gris-txt: #b3b5ad;
+  --color-gris-tit: #8e918a;
+  --color-campo: #1a5226;
+  --color-tiza: rgba(235, 235, 229, 0.92);
 }
 
 /* Botón principal: rectángulo de cancha, lima plano con la fibra del
@@ -3728,13 +3532,8 @@ button {
 
 .proceso-number,
 .por-que-icon,
-.ci-icon,
-.comparativa-heading {
+.ci-icon {
   color: var(--color-white);
-}
-
-.marquee-dot {
-  background-color: var(--color-text-muted);
 }
 
 /* Íconos del hero: tiza; lima sólo cuando se los señala. */
@@ -3758,36 +3557,6 @@ button {
   color: var(--color-ink);
 }
 
-/* Comparativa: la columna recomendada se distingue por tono y una raya
-   lima arriba, sin vidrio ni resplandor. */
-.comparativa-col--premium {
-  background: var(--color-surface-2);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: inset 0 3px 0 var(--color-accent);
-}
-
-.comparativa-col--estandar {
-  background: var(--color-surface);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
-}
-
-.comparativa-col--estandar::before,
-.comparativa-col--premium::before {
-  content: none;
-}
-
-.comparativa-col--premium .comparativa-heading {
-  color: var(--color-white);
-}
-
-.comparativa-col--premium .comparativa-list li::before {
-  color: var(--color-ink);
-  background: var(--color-white);
-}
-
 @media (min-width: 992px) {
   .deportes-tab.is-active .deportes-tab-icon,
   .deportes-tab.is-active::after {
@@ -3807,12 +3576,6 @@ button {
 /* Proceso: la línea entre pasos es la raya de tiza, no un degradé lima. */
 .proceso-step:not(:last-child)::after {
   background: rgba(239, 237, 228, 0.35);
-}
-
-.comparativa-badge {
-  border-radius: 4px;
-  box-shadow: none;
-  color: var(--color-ink);
 }
 
 /* Deportes en celu y tablet: el botón queda siempre en el mismo lugar.
@@ -3967,12 +3730,6 @@ button {
   border: 0;
 }
 
-/* Columna recomendada: la raya lima es un borde, no una sombra. */
-.comparativa-col--premium {
-  box-shadow: none;
-  border-top: 3px solid var(--color-accent);
-}
-
 /* Colores de césped en compu: aro hacia adentro, como en el celu. */
 .deporte-colores {
   box-shadow: none;
@@ -4021,7 +3778,7 @@ button {
 }
 
 /* Links de texto: subrayado continuo, no punteado. */
-.comparativa-footer a,
+.vs-pie a,
 .contact-info a,
 .insumos-salida {
   border-bottom: 0;
@@ -4029,19 +3786,6 @@ button {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
   text-decoration-color: rgba(200, 241, 53, 0.5);
-}
-
-/* Cinta de deportes: letra de lectura y sin rayas arriba y abajo; la
-   separa el tono de fondo. */
-.marquee-specs {
-  border-block: 0;
-  background: var(--color-surface);
-}
-
-.marquee-item {
-  font-size: var(--text-md);
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .site-footer {
@@ -4260,6 +4004,345 @@ button {
 }
 
 /* ============================================================
+   Cinta: ficha técnica con la medida reglamentaria (DECISIONES §2.20, punto 2)
+   Alto declarado (sin CLS), sólo transform, velocidad ~38 px/s (--dur por ancho de
+   la lista), pausa con botón (WCAG 2.2.2), y con el mouse encima.
+   ============================================================ */
+.marquee-specs {
+  --dur: 52s; /* 1973 px de lista / 38 px/s */
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 5.5rem;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+/* las dos líneas de banda, con el mismo trazo de pintura del cierre */
+.marquee-specs::before,
+.marquee-specs::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 6px;
+  background: url('img/linea/linea-h.webp') 0 0 / 200px 6px repeat-x;
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 3; /* por encima del botón de pausa: la banda sigue entera */
+}
+.marquee-specs::before { top: 0; }
+.marquee-specs::after { bottom: 0; }
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+/* Arranca recién cuando el JS confirma que el botón de pausa existe. */
+.marquee-track.is-ready {
+  animation: marquee-scroll var(--dur) linear infinite;
+  will-change: transform;
+}
+.marquee-specs:hover .marquee-track,
+.marquee-specs.is-paused .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.marquee-content {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ct-ficha {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  padding-inline: var(--space-40);
+  white-space: nowrap;
+}
+/* separador: raya corta de tiza, como la marca del centro de una línea de saque */
+.ct-ficha::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  width: 3px; height: 1.6rem;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+.ct-ico {
+  align-self: center;
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--color-text-muted);
+}
+.ct-dep {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+.ct-med {
+  font-family: var(--font-num);
+  font-style: italic;
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+.ct-fuente {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Botón de pausa: ícono chico a la derecha, sobre fondo sólido y con un
+   fundido largo hacia la izquierda, para que ninguna medida quede a medias
+   detrás. El nombre accesible va en aria-label (lo cambia main.js). */
+.cinta-pausa {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: 0;
+  width: calc(var(--tap) + var(--space-8));
+  height: 100%;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.cinta-pausa::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: var(--space-64);
+  background: linear-gradient(to right, transparent, var(--color-bg));
+  pointer-events: none;
+}
+/* Pausa: dos barras. Reanudar: triángulo. Dibujados con bordes, sin imagen. */
+.cinta-pausa::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0.75rem;
+  height: 0.875rem;
+  border-inline: 0.25rem solid currentColor;
+}
+.marquee-specs.is-paused .cinta-pausa::after {
+  width: 0;
+  height: 0;
+  border-inline: 0;
+  border-block: 0.4375rem solid transparent;
+  border-left: 0.75rem solid currentColor;
+  transform: translateX(0.125rem);
+}
+.cinta-pausa:hover { color: var(--color-white); }
+.cinta-pausa:focus-visible { outline-offset: -3px; } /* hacia adentro: la cinta recorta (overflow) */
+
+@media (max-width: 767px) {
+  .marquee-specs { --dur: 40s; height: 4.75rem; } /* 1539 px / 38 px/s */
+  .ct-dep, .ct-med { font-size: var(--text-lg); }
+  .ct-ficha { padding-inline: var(--space-24); }
+}
+
+/* ============================================================
+   22. COMPARATIVA · CHOQUE FRONTAL (Fase 4, DECISIONES §2.20 punto 1)
+   Dos mitades de cancha: estándar gastada (gris) a la izquierda, CESPAD
+   (verde con franjas de corte y textura real) a la derecha, línea de
+   mitad de cancha y "VS" en el círculo central. Celu: apiladas. El copy es
+   el de siempre. Lima sólo en lo elegido (raya de la mitad CESPAD, link).
+   ============================================================ */
+.vs {
+  --circ: clamp(9rem, 16vw, 15rem);  /* círculo central */
+  --pt: var(--space-112);
+  --hb: 6.5rem;                      /* alto de la bajada en compu: corte de la línea de mitad */
+  --franja: 5rem;
+  --vs-t: clamp(3.4rem, 13vw, 6.25rem);
+  --campo: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 var(--franja), rgba(0, 0, 0, 0.06) var(--franja) calc(var(--franja) * 2)), var(--color-campo);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: var(--pt) 0 0;
+  background: var(--color-bg);
+}
+
+/* Fondos: césped gastado y campo con franjas de corte */
+.vs-fondo { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.vs-f { position: absolute; inset: 0; }
+.vs-f::before, .vs-f::after { content: ''; position: absolute; inset: 0; }
+.vs-f--e { background-color: var(--color-gris); }
+/* textura real en gris, con calvas: donde la máscara es transparente queda la base pelada */
+.vs-f--e::before {
+  background: url('/img/textura-cesped.webp') center / 460px 377px repeat;
+  filter: grayscale(1) contrast(0.8);
+  opacity: 0.22;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 35%, black 100%), radial-gradient(closest-side, transparent 30%, black 95%);
+  -webkit-mask-size: 520px 340px, 380px 470px;
+  -webkit-mask-position: 0 0, 170px 120px;
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(closest-side, transparent 35%, black 100%), radial-gradient(closest-side, transparent 30%, black 95%);
+  mask-size: 520px 340px, 380px 470px;
+  mask-position: 0 0, 170px 120px;
+  mask-composite: intersect;
+}
+.vs-f--c { display: none; background: var(--campo); }
+.vs-f--c::before { background: url('/img/textura-cesped.webp') center / 460px 377px repeat; mix-blend-mode: soft-light; opacity: 0.45; }
+.vs-f--c::after { bottom: auto; height: 4px; background: var(--color-accent); }  /* raya lima: la mitad recomendada */
+
+/* Título: las dos canchas enfrentadas */
+.vs-cancha { display: grid; width: 100%; }
+.vs-titulo { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 800; text-transform: uppercase; color: var(--color-white); text-align: center; padding-inline: var(--container-pad); }
+.vs-t { display: block; font-size: var(--vs-t); padding-bottom: 0.06em; }
+.vs-t--e { color: var(--color-gris-tit); }
+.vs-t--c { color: var(--color-accent); }
+.vs-x {
+  display: grid;
+  place-items: center;
+  width: var(--circ);
+  aspect-ratio: 1;
+  margin: var(--space-16) auto;
+  border: 6px solid var(--color-tiza);
+  border-radius: 50%;
+  font-family: var(--font-num);
+  font-stretch: 150%;
+  font-weight: 900;
+  font-size: calc(var(--circ) * 0.36);
+  letter-spacing: -0.02em;
+  color: var(--color-white);
+}
+.vs-t, .vs-x, .vs-sr, .vs-rot { line-height: 1; }
+.vs-bajada { max-width: 34rem; margin: var(--space-24) auto 0; padding-inline: var(--container-pad); font-size: var(--text-lg); color: var(--color-text); text-align: center; text-wrap: pretty; }
+.vs-pie { position: relative; isolation: isolate; margin: 0; padding: 0 var(--container-pad) var(--space-48); background: var(--campo); text-align: center; font-size: var(--text-md); color: var(--color-text); }
+.vs-pie a { color: var(--color-accent); font-weight: 600; }
+
+/* Mitades (celu): estándar arriba en gris, CESPAD abajo en verde */
+.vs-lado { position: relative; isolation: isolate; padding: var(--space-48) var(--container-pad); }
+.vs-lado--e { margin-top: var(--space-48); }
+.vs-lado--c { background: var(--campo); border-top: 4px solid var(--color-accent); }
+.vs-lado--c::after, .vs-pie::after { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/img/textura-cesped.webp') center / 460px 377px repeat; mix-blend-mode: soft-light; opacity: 0.45; }
+.vs-pie::after { opacity: 0.2; }  /* link de 16 px: menos grano detrás para llegar a 4,5:1 */
+.vs-lista { display: grid; gap: var(--space-32); list-style: none; margin: 0; padding: 0; }
+/* en celu cada mitad lleva su nombre visible */
+.vs-sr { margin: 0 0 var(--space-32); font-family: var(--font-display); font-size: var(--text-3xl); font-style: italic; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.vs-lado--e .vs-sr { color: var(--color-gris-tit); }
+.vs-lado--c .vs-sr { color: var(--color-accent); }
+
+/* Filas */
+.vs-item { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "i r" "i t"; gap: var(--space-4) var(--space-20); align-items: start; }
+.vs-ico { grid-area: i; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 3px solid var(--color-tiza); border-radius: 50%; color: var(--color-white); }
+.vs-ico .icon { width: 1.5rem; height: 1.5rem; }
+.vs-rot { grid-area: r; padding-top: 0.1em; font-family: var(--font-display); font-size: var(--text-xl); font-style: italic; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-white); }
+.vs-txt { grid-area: t; margin: 0; font-size: var(--text-lg); color: var(--color-text); text-wrap: pretty; }
+/* lado estándar: aro cortado y gris, todo apagado */
+.vs-lado--e .vs-ico { border-style: dashed; border-color: var(--color-gris-tit); color: var(--color-gris-tit); }
+.vs-lado--e .vs-rot { color: var(--color-gris-tit); }
+.vs-lado--e .vs-txt { color: var(--color-gris-txt); }
+
+/* Luz que sigue al cursor (el oyente de main.js setea --mx/--my en .comparativa-col) */
+.vs .comparativa-col::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 50%), rgba(246, 246, 241, 0.07), transparent 65%);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  pointer-events: none;
+}
+.vs .comparativa-col:hover::before { opacity: 1; }
+
+@media (min-width: 992px) {
+  .vs { --franja: 7.5rem; --vs-t: clamp(3.5rem, 6.4vw, 6.75rem); padding-bottom: var(--space-112); }
+  .vs-f--c { display: block; }
+  .vs-f--e { right: 50%; }
+  .vs-f--c { left: 50%; }
+
+  .vs-cancha {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) var(--circ) minmax(0, 1fr);
+    grid-template-rows: auto auto repeat(4, auto) auto;
+    column-gap: clamp(var(--space-32), 4vw, var(--space-64));
+    max-width: calc(var(--container-max) + 10rem);
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+  /* línea de mitad de cancha a todo el alto, cortada donde está el círculo */
+  .vs-cancha::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(-1 * var(--pt));
+    bottom: calc(-1 * var(--pt));
+    width: 8px;
+    transform: translateX(-50%);
+    background: url('/img/linea/linea-v.webp') 0 0 / 8px 200px repeat-y;
+    -webkit-mask-image: linear-gradient(black calc(var(--pt) - 3px), transparent calc(var(--pt) - 3px), transparent calc(var(--pt) + var(--circ) + var(--hb)), black calc(var(--pt) + var(--circ) + var(--hb)));
+    mask-image: linear-gradient(black calc(var(--pt) - 3px), transparent calc(var(--pt) - 3px), transparent calc(var(--pt) + var(--circ) + var(--hb)), black calc(var(--pt) + var(--circ) + var(--hb)));
+    pointer-events: none;
+  }
+  .vs-titulo { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 0; }
+  .vs-t { width: min-content; }
+  .vs-t--e { text-align: right; justify-self: end; }
+  .vs-t--c { text-align: left; justify-self: start; }
+  .vs-x { margin: 0; }
+  /* la bajada va en el corte de la línea, debajo del círculo (alto fijo: --hb) */
+  .vs-bajada { grid-column: 1 / -1; grid-row: 2; height: var(--hb); max-width: 36rem; margin: 0 auto; padding: var(--space-24) 0 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+
+  .vs-lado { grid-row: 3 / span 4; display: grid; grid-template-rows: subgrid; margin: var(--space-32) 0 0; padding: 0; }
+  .vs-lado--c { grid-column: 3; background: none; border: 0; }
+  .vs-lado--e { grid-column: 1; }
+  .vs-lado--c::after, .vs-pie::after { content: none; }
+  .vs-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vs-lista { grid-row: 1 / -1; grid-template-rows: subgrid; gap: 0; }
+  .vs-item { padding-block: var(--space-24); align-content: center; }
+  /* espejo: los íconos miran a la línea de mitad */
+  .vs-lado--e .vs-item { grid-template-columns: 1fr auto; grid-template-areas: "r i" "t i"; text-align: right; }
+  .vs-txt { max-width: 26rem; }
+  .vs-lado--e .vs-txt { justify-self: end; }
+  .vs-pie { grid-column: 3; grid-row: 7; margin: var(--space-32) 0 0; padding: 0; background: none; text-align: left; }
+}
+
+/* Entrada: las dos mitades chocan contra la línea. Sólo con scroll-driven y sin "reducir movimiento". */
+@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .vs-lado--e, .vs-t--e { animation: vs-izq linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    .vs-lado--c, .vs-t--c { animation: vs-der linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    .vs-x { animation: vs-golpe linear both; animation-timeline: view(); animation-range: entry 20% cover 35%; }
+    @keyframes vs-izq { from { transform: translateX(-8%); opacity: 0.2; } }
+    @keyframes vs-der { from { transform: translateX(8%); opacity: 0.2; } }
+    @keyframes vs-golpe { from { transform: scale(1.35); opacity: 0; } }
+  }
+}
+
+/* ============================================================
+   23. ALTO NATURAL (Fase 4, DECISIONES §2.20 punto 4)
+   Por qué elegirnos y Proceso dejan el min-height de una pantalla (§2.2) y
+   miden su contenido más el aire de sección (space-112 arriba y abajo, ya
+   puesto en cada una). Celu: no se toca.
+   ============================================================ */
+@media (min-width: 768px) {
+  .por-que,
+  .proceso {
+    min-height: 0;
+  }
+}
+
+/* ============================================================
    21. MOVIMIENTO REDUCIDO
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
@@ -4281,9 +4364,13 @@ button {
     transform: none;
   }
 
-  .marquee-track.is-ready {
-    animation: none;
-  }
+  /* Cinta quieta: sin botón, sin copia, las fichas en renglones centrados. */
+  .marquee-track.is-ready { animation: none; }
+  .cinta-pausa,
+  .marquee-content[aria-hidden] { display: none; }
+  .marquee-specs { height: auto; padding-block: var(--space-24); }
+  .marquee-track { width: 100%; }
+  .marquee-content { flex-shrink: 1; flex-wrap: wrap; justify-content: center; row-gap: var(--space-8); }
 
 
   .btn {
@@ -4306,8 +4393,7 @@ button {
 
 /* Títulos de pieza: interlineado de título, no de párrafo. */
 .por-que-title,
-.proceso-step-title,
-.comparativa-heading {
+.proceso-step-title {
   line-height: 1.1;
   text-wrap: balance;
 }

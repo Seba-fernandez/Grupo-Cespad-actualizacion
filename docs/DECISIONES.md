@@ -337,6 +337,39 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   `styles.css`), vidrio como historia, y agregados campos de color (§2.13),
   línea de cancha sólo en el cierre (§2.14) y Deportes en compu (§2.17).
 
+### 2.20 Las cinco decisiones pendientes (Sebas, 2026-12-11)
+Elegidas desde otra sesión con "Pasá las cinco":
+1. **Comparativa:** V1 "Choque frontal" en su lugar actual (media cancha
+   gris, media verde, VS al medio). Maqueta: `docs/fase-4/impacto/`.
+2. **Cinta:** A, ficha técnica con la medida reglamentaria de cada deporte y
+   botón chico de pausa. Pendiente: Marcelo confirma la medida de fútbol
+   (105 × 68 m es de fútbol 11; si trabaja más fútbol 5, se cambia).
+   **Aplicado:** `.marquee-specs` pasó a la ficha A (5 deportes, medida + sigla,
+   entre dos líneas de banda; copia con `aria-hidden`, la primera se lee) con
+   botón "Pausar cinta"/"Reanudar cinta" (texto cambia, foco lima hacia adentro),
+   pausa también con el mouse. 38 px/s (52 s en compu, 40 s en celu), alto fijo
+   88/76 px, sólo `transform`. Con "reducir movimiento" no hay cinta ni botón: las
+   fichas quedan en renglones centrados. Medido: CLS 0, LCP 276 ms (main 288) y 256
+   (main 320), fps 60,3 con CPU 4x y la cinta a la vista, sin desborde 375–1440.
+   Sacado el CSS/JS viejo (`.marquee-item`, `.marquee-dot`, clon por JS).
+3. **Cancha dibujada:** más grande, detrás de toda la sección Deportes. Si
+   pierde fluidez o se ensucia, queda sólo en el cierre.
+4. **Alto natural:** sí, en Por qué elegirnos y Proceso.
+5. **Nombre del deporte en compu:** más grande.
+
+**Aplicado, puntos 1 y 4 (2026-12-11).** Comparativa V1 en `index.html` y
+`styles.css` (bloque 22), sin JS; copy igual, sólo los rótulos Estructura,
+Instalación, Iluminación y Postventa. Versus de compu desde 992 px (a 820 queda
+apilada como en celu); 5 tokens de color nuevos (`color-gris`, `-gris-txt`,
+`-gris-tit`, `color-campo`, `color-tiza`) en `tokens.json`; se fueron los
+✕/✓, el vidrio y el canto de la columna vieja (hex 40 -> 37, radios 6 -> 5).
+Contraste sobre el peor píxel: texto estándar 5,45 (celu 5,34), texto CESPAD
+5,20 (5,50), rótulos 3,52 y 5,82 (24 px negrita, piden 3), bajada 5,76, link
+5,72. Alto natural (bloque 23, desde 768 px): Por qué elegirnos 900 -> 649 px
+a 1440 (720 -> 649 a 1280, 1181 -> 619 a 820) y Proceso 900 -> 794 (1181 -> 979
+a 820; a 1280 ya medía 785); celu sin cambios. CLS 0, LCP 292 ms contra 368 en
+main (1440), fps 60. Hoja: `docs/fase-4/aplicado-comparativa.webp`.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

@@ -1,10 +1,10 @@
 {
-  "hex": 40,
+  "hex": 37,
   "rgba": 99,
   "font_size": 12,
   "line_height": 27,
-  "duraciones": 27,
-  "radios": 6,
+  "duraciones": 26,
+  "radios": 5,
   "important": 6,
   "cortes_media": 11
 }
