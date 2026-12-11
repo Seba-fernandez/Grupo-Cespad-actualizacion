@@ -4096,6 +4096,170 @@ button {
 }
 
 /* ============================================================
+   Deportes en compu (>= 992 px): la foto con proporción sana
+   La foto ocupa todo el alto del módulo y el texto, los colores y el
+   botón pasan a una columna al costado: sin viñeta encima de la cancha.
+   El módulo mide lo mismo en los 5 deportes (la caja de la foto no
+   cambia de alto entre deportes ni entre colores: CLS 0) y entra en una
+   pantalla: título + tabs + foto + colores + botón. Celu y tablet no se
+   tocan (DECISIONES 2.7).
+   ============================================================ */
+@media (min-width: 992px) {
+  .deportes {
+    padding-block: calc(var(--header-h) + var(--space-16)) var(--space-24);
+  }
+
+  .deportes .section-header {
+    margin-bottom: var(--space-24);
+  }
+
+  .deportes-panel {
+    padding: var(--space-24);
+    gap: var(--space-24);
+  }
+
+  /* El panel ya es la superficie: la card sólo ordena. */
+  .deportes-card {
+    display: grid;
+    background: transparent;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .deporte-detail {
+    --lado: 18.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--lado);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: var(--space-32);
+    position: relative;
+    /* Piso: lo que pida la columna de tabs; la card y la foto la siguen. */
+    min-height: clamp(24rem, calc(100svh - 21rem), 32rem);
+  }
+
+  /* El hero se disuelve: la foto y el texto pasan a ser celdas del detalle. */
+  .deporte-detail-hero {
+    display: contents;
+  }
+
+  .deporte-detail-img {
+    /* Fuera del flujo: no aporta alto, llena la celda que le toca. */
+    grid-column: 1 / 2;
+    grid-row: 1 / 3;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+
+  /* Qué se ve cuando cover recorta: pádel, la red y el vidrio; el resto,
+     las líneas del campo (más abajo que el centro). */
+  .deporte-detail[data-detail="padel"] .deporte-detail-img { object-position: 50% 62%; }
+  .deporte-detail[data-detail="tenis"] .deporte-detail-img { object-position: 50% 55%; }
+  .deporte-detail[data-detail="futbol"] .deporte-detail-img { object-position: 50% 50%; }
+  .deporte-detail[data-detail="rugby"] .deporte-detail-img { object-position: 50% 50%; }
+  .deporte-detail[data-detail="hockey"] .deporte-detail-img { object-position: 50% 50%; }
+
+  .deporte-detail-hero-overlay {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    padding: 0;
+    background: none;
+    gap: var(--space-12);
+  }
+
+  .deporte-detail-title {
+    font-size: clamp(2.25rem, 3.4vw, 3rem);
+    text-shadow: none;
+  }
+
+  .deporte-detail-desc-inline {
+    font-size: var(--text-base);
+    color: var(--color-text-muted);
+  }
+
+  .deporte-detail-body {
+    grid-column: 2;
+    grid-row: 2;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: var(--space-16);
+    padding: 0;
+  }
+
+  .deporte-detail-body > .btn {
+    align-self: stretch;
+    padding-inline: var(--space-16);
+    text-align: center;
+  }
+
+  /* Colores sin caja: etiqueta y nombre en una línea, círculos abajo. */
+  .deporte-colores {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: var(--space-8) var(--space-12);
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    --swatch-size: 3rem;
+  }
+
+  .deporte-colores-swatches {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: var(--space-12);
+  }
+
+  .deporte-colores-selected {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* Compu baja (notebooks de 720 a 800 px de alto): para que título, tabs,
+   foto, colores y botón entren en la pantalla, los tabs ceden 12 px cada
+   uno. Con más alto quedan en 88 px, como antes. */
+@media (min-width: 992px) and (max-height: 799px) {
+  .deportes-tab {
+    min-height: 4.75rem;
+    padding-block: var(--space-12);
+  }
+}
+
+/* Compu angosta (992 a 1199 px): la columna lateral no deja ancho para la
+   foto, así que el texto y el botón van debajo, en dos columnas. */
+@media (min-width: 992px) and (max-width: 1199px) {
+  .deporte-detail {
+    grid-template-rows: clamp(14rem, 40vh, 22rem) auto;
+    row-gap: var(--space-16);
+    /* Alto parejo entre deportes (el de pádel, el que más texto lleva). */
+    min-height: 29.5rem;
+  }
+
+  .deporte-detail-img {
+    grid-column: 1 / 3;
+    grid-row: 1 / 2;
+  }
+
+  .deporte-detail-hero-overlay {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .deporte-detail-body {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* ============================================================
    21. MOVIMIENTO REDUCIDO
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {

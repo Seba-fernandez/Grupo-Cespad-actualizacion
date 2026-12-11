@@ -268,6 +268,25 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   armado fue pensado, se refina detalle y estructura. Trayectoria: pendiente.
 - **Alto natural de secciones:** Sebas pide ver un ejemplo antes de opinar.
 
+### 2.17 Deportes en compu: foto sana, sin viñeta (2026-12-11)
+- **Problema medido:** la foto se mostraba en 948 × 283 px a 1440×900 (3,35:1)
+  y 804 × 263 a 1280×720; pádel perdía más de la mitad de la altura. La viñeta
+  tapaba la mitad de abajo y a 1280×720 la sección no entraba (panel hasta
+  800 px).
+- **Elegido (sólo >= 992 px, `styles.css`, bloque final):** la foto ocupa todo
+  el alto del módulo y título, descripción, colores y botón van en una columna
+  de 18,5 rem a la derecha, sin texto ni degradé sobre la cancha. Caja de la
+  foto: 500 × 412 (1280×720), 586 × 432 (1366×768), 644 × 512 (1440×900 y
+  1920×1080), de 1,21:1 a 1,36:1 y la misma en los 5 deportes y todos los
+  colores. Radio `--radius-md` (el de los tabs), sin líneas ni sombras.
+- **Contraste:** el texto queda sobre la superficie `#141b16`: descripción
+  9,07:1, título 16,2:1, igual con cualquier color de césped.
+- **Costo:** en pantallas de menos de 800 px de alto los tabs bajan de 88 a 76
+  px para que todo entre en 720; con más alto quedan como estaban. De 992 a
+  1199 px la columna no deja ancho: foto arriba (1,86:1) y texto y botón
+  debajo. Celu y tablet idénticos (0 píxeles de diferencia a 390 y 820).
+- **Hoja:** `docs/fase-4/deportes-compu.webp`.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

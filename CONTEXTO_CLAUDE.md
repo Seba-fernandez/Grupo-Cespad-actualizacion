@@ -17,6 +17,9 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
   (verde de siempre en reposo). Ver `DECISIONES.md` §2.13 y §2.14. Sigue la
   fase 4.
   Skills del proyecto en `.claude/skills/` (ponytail, web-design-guidelines).
+- **Deportes en compu (2026-12-11, sin commitear):** foto de 1,2 a 1,4:1 con el
+  texto, los colores y el botón en una columna al costado, sin viñeta. Ver
+  `DECISIONES.md` §2.17.
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.
