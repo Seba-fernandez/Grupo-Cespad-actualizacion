@@ -72,8 +72,64 @@ const CONFIG = {
 
 // Va directo a api.whatsapp.com y no a wa.me: el redirect de wa.me cambia
 // los emojis del mensaje por "�" (probado con curl, la ¡ y la • sí pasan).
-const waUrl = (numero, texto) =>
-  `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(texto)}`;
+const waUrl = (numero, texto) => {
+  const origen = origenVisita();
+  const conOrigen = origen ? `${texto}\n\nLos encontré por: ${origen}` : texto;
+  return `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(conOrigen)}`;
+};
+
+/* Origen de la visita: de dónde llegó la persona a la web.
+   Sale de utm_source (links etiquetados de Instagram, Perfil de Google,
+   Facebook, anuncios) o, si no hay, del sitio que la mandó. Se guarda la
+   primera vez de cada visita para que no se pierda al navegar por anclas.
+   Va al final del mensaje de WhatsApp para que Marcelo vea el origen en el
+   chat, y a Clarity como etiqueta para filtrar grabaciones. Si la visita es
+   directa (link guardado, escrito a mano, compartido por WhatsApp) no se
+   agrega nada al mensaje. */
+const ORIGENES_UTM = {
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  google: 'Google',
+  meta: 'Instagram / Facebook',
+  tiktok: 'TikTok',
+};
+const ORIGENES_REFERRER = [
+  [/(^|\.)instagram\.com$/, 'Instagram'],
+  [/(^|\.)facebook\.com$/, 'Facebook'],
+  [/(^|\.)google\.[a-z.]+$/, 'Google'],
+  [/(^|\.)bing\.com$/, 'Bing'],
+  [/(^|\.)tiktok\.com$/, 'TikTok'],
+];
+function origenVisita() {
+  try {
+    const guardado = sessionStorage.getItem('cespad_origen');
+    if (guardado !== null) return guardado;
+  } catch (_) { /* sin sessionStorage: se calcula cada vez */ }
+
+  let origen = '';
+  const params = new URLSearchParams(location.search);
+  // Al mensaje sólo van nombres de la lista: un utm_source desconocido se
+  // muestra como "Otro link", para que nadie meta texto armado en el chat.
+  const utm = (params.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+  if (utm) {
+    origen = utm === 'google' && params.get('utm_medium') === 'perfil'
+      ? 'Google Maps'
+      : ORIGENES_UTM[utm] || 'Otro link';
+  } else if (document.referrer) {
+    try {
+      const host = new URL(document.referrer).hostname;
+      if (host !== location.hostname) {
+        const par = ORIGENES_REFERRER.find(([re]) => re.test(host));
+        origen = par ? par[1] : host.replace(/^www\./, '');
+      }
+    } catch (_) { /* referrer ilegible */ }
+  }
+
+  try { sessionStorage.setItem('cespad_origen', origen); } catch (_) { /* sin sessionStorage */ }
+  return origen;
+}
+
+try { window.clarity('set', 'origen_visita', origenVisita() || 'directo'); } catch (_) { /* sin medición */ }
 
 /* Medición de clics a WhatsApp (única conversión del sitio).
    Vercel Analytics: los eventos propios requieren plan Pro; con Hobby la
@@ -81,7 +137,7 @@ const waUrl = (numero, texto) =>
    "whatsapp_<origen>"). Nunca rompe ni demora la apertura de WhatsApp:
    try/catch y sin await. */
 const medirWhatsapp = (origen) => {
-  try { window.va('event', { name: 'whatsapp', data: { origen } }); } catch (_) { /* sin medición */ }
+  try { window.va('event', { name: 'whatsapp', data: { origen, visita: origenVisita() || 'directo' } }); } catch (_) { /* sin medición */ }
   try { window.clarity('event', 'whatsapp_' + origen); } catch (_) { /* sin medición */ }
 };
 

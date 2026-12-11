@@ -337,6 +337,37 @@ Al pasar el mouse la fibra se corre 18 px. Rectángulo de 4 px, sin brillo.
   `styles.css`), vidrio como historia, y agregados campos de color (§2.13),
   línea de cancha sólo en el cierre (§2.14) y Deportes en compu (§2.17).
 
+### 2.20 Visibilidad en Google: origen de cada consulta (rama `seo-visibilidad`, 2026-12-11)
+- **Pedido de Sebas:** mejorar la visibilidad orgánica sin gastar de más en
+  Meta Ads y saber de dónde llegan los leads. Diagnóstico completo en la Claude
+  Doc "Grupo CESPAD: visibilidad orgánica y plan de crecimiento".
+- **Origen en el mensaje de WhatsApp (`main.js`, `origenVisita()`):** lee
+  `utm_source` o, si no hay, el sitio que mandó la visita, y suma al final del
+  mensaje "Los encontré por: Instagram" (o Google, Google Maps, Facebook,
+  TikTok, Bing). Visita directa: no se agrega nada. Un `utm_source` que no está
+  en la lista sale como "Otro link", para que nadie meta texto en el chat.
+  Se guarda en `sessionStorage` la primera vez de cada visita.
+- **Clarity:** etiqueta `origen_visita` en cada sesión, para filtrar
+  grabaciones por canal. El evento `whatsapp` de Vercel suma `visita`.
+- **Links etiquetados a usar:** bio de Instagram `?utm_source=instagram&utm_medium=bio`,
+  reels e historias `utm_medium=reel`, Perfil de Google
+  `?utm_source=google&utm_medium=perfil` (sale como "Google Maps"), Facebook
+  `utm_source=facebook`, anuncios `utm_source=meta`.
+- **`vercel.json`:** redirección 301 de `grupo-cespad-actualizacion.vercel.app`
+  a `www.grupocespad.com`, sólo por host. El CSP y sus hashes no se tocaron.
+- **`llms.txt` en la raíz** con datos que ya están en la web (servicios,
+  WhatsApp, Instagram). **JSON-LD:** "Pasto sintético" en `knowsAbout`, porque
+  en Argentina se busca de las dos formas.
+- **Descartado por ahora:** activar Proyectos con las fotos de
+  `img/proyectos/` (`techada*`, `predio*`): no hay registro de qué obra es cada
+  una y varias no parecen obras propias. Regla: no inventar obras. Páginas por
+  deporte: esperan textos y fotos reales de Marcelo para no ser páginas vacías.
+- **Probado:** `node --check main.js` y una prueba de `origenVisita()` con
+  UTM, referrer de Instagram y Google, visita directa, ancla interna y
+  `utm_source` armado. No se corrió `herramientas/medir/` (sin Playwright en
+  la sesión): el mensaje sólo suma una línea al final, el número y los datos
+  del formulario quedan iguales.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

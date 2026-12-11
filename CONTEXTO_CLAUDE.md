@@ -21,6 +21,7 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
   texto, los colores y el botón en una columna al costado, sin viñeta. Ver
   `DECISIONES.md` §2.17.
 - **Fase 4, bloque B (2026-12-11, sin commitear):** foco y flechas en los colores de césped, títulos de pieza a 1,1, Proceso 2 x 2 en tablet, áreas táctiles de 44 px, WhatsApp que no tapa tabs ni colores, etiquetas a 14 px. Ver `DECISIONES.md` §2.18.
+- **Visibilidad en Google (2026-12-11, rama `seo-visibilidad` desde `rediseno-visual`):** el mensaje de WhatsApp suma de dónde llegó la persona ("Los encontré por: Instagram"), etiqueta `origen_visita` en Clarity, 301 del dominio `vercel.app`, `llms.txt`. Ver `DECISIONES.md` §2.20.
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.
