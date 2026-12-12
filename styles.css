@@ -5431,10 +5431,16 @@ button {
   /* Sin caja alrededor: la tarjeta del deporte y los tabs apoyan directo
      sobre el campo. Foto primero (es lo que vende), tabs debajo. */
   .deportes-panel {
+    --asomo: clamp(2.25rem, 8vw, 4rem);
     gap: var(--space-16);
     background: none;
     border-radius: 0;
     overflow: visible;
+  }
+
+  /* Los tabs miden lo mismo que la tarjeta: los dos bordes alineados. */
+  .con-pista .deportes-tabs {
+    width: calc(100% - var(--asomo));
   }
 
   .deportes-card {
@@ -5464,7 +5470,6 @@ button {
      margen del contenedor: la anterior queda justo afuera, el borde
      izquierdo siempre limpio. */
   .con-pista .deportes-card {
-    --asomo: clamp(2.25rem, 8vw, 4rem);
     grid-auto-columns: calc(100% - var(--asomo));
     gap: var(--container-pad);
     margin-inline: calc(var(--container-pad) * -1);
