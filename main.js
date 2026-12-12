@@ -317,7 +317,9 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
     return { zona, fin: zona[zona.length - 1] || sec };
   };
   const pedirFotos = (zona) => zona.forEach((s) => {
-    $$('img[loading="lazy"]', s).forEach((img) => { img.loading = 'eager'; });
+    // Sólo las que se van a ver: las de tabs ocultos siguen esperando su turno.
+    $$('img[loading="lazy"]', s).filter((img) => !img.closest('[hidden]'))
+      .forEach((img) => { img.loading = 'eager'; });
   });
   const preparar = (destino) => {
     if (!destino) return;
