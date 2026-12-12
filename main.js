@@ -566,8 +566,14 @@ function initCancha(section) {
 }
 
 /* ------------------------------------------------------------
-   06. DEPORTES — tabs, swatches y deep-link desde el hero
-   3 listeners delegados en lugar de ~17 individuales.
+   06. DEPORTES — pista de fotos, tabs, swatches y deep-link desde el hero
+   Ronda 8 (§2.32): los cinco deportes van uno al lado del otro en una
+   pista con scroll-snap nativo. En táctil se pasa de deporte deslizando
+   la foto con el dedo (el navegador separa solo el gesto horizontal del
+   vertical: la página sigue scrolleando normal); en compu, el trackpad
+   de costado, la rueda con Shift y arrastrar con el mouse. Los tabs, el
+   indicador, la cancha pintada y el color del campo siguen a la pista.
+   Sin JS queda pádel solo, como antes (los demás paneles con hidden).
    Agregar un deporte no requiere tocar este archivo.
    ------------------------------------------------------------ */
 (function initDeportes() {
@@ -576,85 +582,234 @@ function initCancha(section) {
 
   const tablist = $('.deportes-tabs', section);
   const tabs = $$('.deportes-tab[data-sport]', section);
-  const details = $$('.deporte-detail[data-detail]', section);
-  if (!tabs.length || !details.length) return;
+  const pista = $('.deportes-card', section);
+  const details = tabs.map((t) => $(`.deporte-detail[data-detail="${t.dataset.sport}"]`, section));
+  if (!tabs.length || !pista || details.some((d) => !d)) return;
 
-  const precargadas = new Set();
   const cancha = initCancha(section);
+  const n = tabs.length;
+  const fotoDe = (i) => $('.deporte-detail-img', details[i]);
 
-  /** Calienta la caché de la foto de un deporte antes de que se muestre. */
-  const prefetch = (sport) => {
-    const detail = details.find((d) => d.dataset.detail === sport);
-    const img = detail && $('.deporte-detail-img', detail);
-    if (!img || precargadas.has(img.src)) return;
-    precargadas.add(img.src);
-    new Image().src = img.src;
+  // Todos los paneles a la pista; los que no se ven quedan inert (ni foco
+  // ni lector de pantalla, como el hidden de antes) pero se pueden deslizar.
+  details.forEach((d) => { d.hidden = false; });
+  section.classList.add('con-pista');
+  const variante = new URLSearchParams(location.search).get('dep'); // TEMPORAL: comparar variantes
+  if (variante) section.dataset.var = variante;
+
+  let actual = Math.max(0, tabs.findIndex((t) => t.classList.contains('is-active')));
+
+  /** Fotos: la del deporte y sus vecinas antes de que el dedo llegue a ellas. */
+  const pedir = (i) => {
+    const img = details[i] && fotoDe(i);
+    if (img && img.loading === 'lazy') img.loading = 'eager';
   };
+  const precargar = (i) => { pedir(i); pedir(i - 1); pedir(i + 1); };
+  const precargarTodo = () => details.forEach((_, i) => pedir(i));
 
-  const activate = (sport) => {
-    if (!tabs.some((t) => t.dataset.sport === sport)) return false;
-
-    tabs.forEach((tab) => {
-      const on = tab.dataset.sport === sport;
+  /** Estado del deporte elegido: tabs, paneles, cancha y color del campo. */
+  function marcar(i, forzar = false) {
+    if (i === actual && !forzar) return;
+    actual = i;
+    tabs.forEach((tab, k) => {
+      const on = k === i;
       tab.classList.toggle('is-active', on);
       tab.setAttribute('aria-selected', String(on));
       tab.tabIndex = on ? 0 : -1; // roving tabindex: el tablist es 1 sola parada de tabulación
     });
-
-    details.forEach((d) => { d.hidden = d.dataset.detail !== sport; });
-    cancha?.mostrar(sport);
-    moverIndicador();
-    return true;
-  };
-
-  // Indicador deslizante (Bloque 12): una sola pieza que viaja al tab
-  // activo. Se mide con offset* (relativo al tablist) y se mueve sólo con
-  // transform. Si algo falla acá, el .is-active del CSS sigue marcando.
-  let indicador = null;
-  function moverIndicador(instantaneo = false) {
-    if (!indicador) return;
-    const tab = tabs.find((t) => t.classList.contains('is-active'));
-    if (!tab || !tab.offsetWidth) return;
-    indicador.classList.toggle('is-instant', instantaneo);
-    const st = indicador.style;
-    st.setProperty('--ind-x', `${tab.offsetLeft}px`);
-    st.setProperty('--ind-y', `${tab.offsetTop}px`);
-    st.setProperty('--ind-w', `${tab.offsetWidth}px`);
-    st.setProperty('--ind-h', `${tab.offsetHeight}px`);
+    details.forEach((d, k) => {
+      d.classList.toggle('is-current', k === i);
+      d.inert = k !== i;
+    });
+    cancha?.mostrar(tabs[i].dataset.sport);
+    precargar(i);
   }
 
+  // --- Geometría: dónde frena la pista en cada deporte -----------------
+  // El último no siempre puede quedar alineado al inicio (con el asomo del
+  // celu la pista termina antes): su parada es el final de la pista.
+  let paradas = [];
+  function medirPista() {
+    const max = pista.scrollWidth - pista.clientWidth;
+    const base = details[0].offsetLeft;
+    paradas = details.map((d) => Math.min(d.offsetLeft - base, max));
+  }
+  /** Progreso continuo (0 a n-1) a partir del scroll. */
+  function progreso() {
+    const s = pista.scrollLeft;
+    if (s <= paradas[0]) return 0;
+    for (let k = 0; k < n - 1; k++) {
+      const a = paradas[k], b = paradas[k + 1];
+      if (s <= b) return b > a ? k + (s - a) / (b - a) : k + 1;
+    }
+    return n - 1;
+  }
+
+  // --- Indicador: una sola pieza que viaja con el dedo ------------------
+  // Se mide con offset* (relativo al tablist) y por cuadro sólo cambia el
+  // transform. Si algo falla acá, el .is-active del CSS sigue marcando.
+  let indicador = null, geo = [];
+  function medirTabs() {
+    geo = tabs.map((t) => [t.offsetLeft, t.offsetTop, t.offsetWidth, t.offsetHeight]);
+    if (!indicador || !geo[0][2]) return;
+    indicador.style.setProperty('--ind-w', `${geo[actual][2]}px`);
+    indicador.style.setProperty('--ind-h', `${geo[actual][3]}px`);
+  }
+  function moverIndicador(p) {
+    if (!indicador || !geo.length || !geo[0][2]) return;
+    const k = Math.min(Math.floor(p), n - 2), t = p - k;
+    const a = geo[Math.max(k, 0)], b = geo[Math.max(k, 0) + 1] || a;
+    indicador.style.setProperty('--ind-x', `${(a[0] + (b[0] - a[0]) * t).toFixed(2)}px`);
+    indicador.style.setProperty('--ind-y', `${(a[1] + (b[1] - a[1]) * t).toFixed(2)}px`);
+  }
   if (tablist) {
     indicador = document.createElement('span');
     indicador.className = 'deportes-tabs-indicator';
     indicador.setAttribute('aria-hidden', 'true');
     tablist.prepend(indicador);
     tablist.classList.add('has-indicator');
-    moverIndicador(true);
-    // Cambia el layout (rotar el celular, cruzar 992px, cargar la fuente):
-    // se reubica sin animar para que no "viaje" desde la posición vieja.
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(() => moverIndicador(true)).observe(tablist);
-    }
   }
 
-  // Clicks dentro de la sección: tabs y swatches.
+  // --- La pista manda: scroll -> estado --------------------------------
+  // destino >= 0 mientras corre un scroll pedido por un tab: el estado ya
+  // es el del destino y no se pisa con los deportes por los que pasa.
+  let destino = -1, cuadro = 0, quieto = 0;
+  function alScroll() {
+    cuadro = 0;
+    const p = progreso();
+    moverIndicador(p);
+    if (destino < 0) marcar(Math.round(p));
+    clearTimeout(quieto);
+    quieto = setTimeout(asentar, 140); // respaldo de scrollend (Safari)
+  }
+  function asentar() {
+    clearTimeout(quieto);
+    destino = -1;
+    pista.classList.remove('arrastrando');
+    const p = progreso();
+    moverIndicador(p);
+    marcar(Math.round(p));
+  }
+  pista.addEventListener('scroll', () => { if (!cuadro) cuadro = requestAnimationFrame(alScroll); }, { passive: true });
+  pista.addEventListener('scrollend', asentar);
+
+  /** Ir a un deporte desde un tab, el teclado o el hero. */
+  function ir(i, suave = true) {
+    i = Math.max(0, Math.min(n - 1, i));
+    const salto = Math.abs(i - actual);
+    const lado = Math.sign(i - actual) || 1;
+    marcar(i);
+    if (salto === 0 || Math.abs(pista.scrollLeft - paradas[i]) < 1) return;
+    destino = i;
+    if (suave && salto === 1 && !REDUCED_MOTION) {
+      pista.scrollTo({ left: paradas[i], behavior: 'smooth' });
+      return;
+    }
+    // Lejos (o sin movimiento): sin barrer las fotos del medio. El panel
+    // llega con un fundido corto desde su lado y el indicador viaja solo.
+    indicador?.classList.add('viaja');
+    pista.scrollTo({ left: paradas[i], behavior: 'instant' });
+    if (!REDUCED_MOTION) {
+      details[i].animate(
+        [{ opacity: 0, transform: `translate3d(${lado * 24}px, 0, 0)` }, { opacity: 1, transform: 'none' }],
+        { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      setTimeout(() => indicador?.classList.remove('viaja'), 500);
+    } else indicador?.classList.remove('viaja');
+  }
+
+  // Medir y ubicar: al cargar, al rotar el celu, al cruzar 992 px, al llegar la fuente.
+  function ubicar() {
+    medirPista();
+    medirTabs();
+    pista.scrollTo({ left: paradas[actual], behavior: 'instant' });
+    moverIndicador(actual);
+  }
+  marcar(actual, true);
+  ubicar();
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => ubicar());
+    ro.observe(pista);
+    if (tablist) ro.observe(tablist);
+  }
+
+  // Fotos: la del deporte y sus vecinas cuando la sección se acerca; todas
+  // al primer toque de la pista (el dedo puede ir lejos).
+  new IntersectionObserver((es, io) => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    precargar(actual);
+  }, { rootMargin: '50% 0px' }).observe(section);
+  pista.addEventListener('pointerdown', precargarTodo, { once: true, passive: true });
+  pista.addEventListener('wheel', precargarTodo, { once: true, passive: true });
+
+  // --- Arrastre con el mouse (compu) ------------------------------------
+  // El dedo y el trackpad ya los resuelve el navegador. El mouse arrastra
+  // recién pasados 6 px (un clic en un color o en el botón no se toca) y al
+  // soltar frena en el deporte más cercano, o en el siguiente si hubo envión.
+  let arr = null;
+  pista.addEventListener('dragstart', (e) => e.preventDefault());
+  pista.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (e.target.closest('a, button, input, select, textarea')) return;
+    arr = { id: e.pointerId, x0: e.clientX, s0: pista.scrollLeft, i0: actual, x: e.clientX, t: e.timeStamp, v: 0, movio: false };
+  });
+  pista.addEventListener('pointermove', (e) => {
+    if (!arr || e.pointerId !== arr.id) return;
+    const dx = e.clientX - arr.x0;
+    if (!arr.movio) {
+      if (Math.abs(dx) < 6) return;
+      arr.movio = true;
+      pista.setPointerCapture(e.pointerId);
+      pista.classList.add('arrastrando');
+    }
+    const dt = e.timeStamp - arr.t;
+    if (dt > 0) arr.v = (e.clientX - arr.x) / dt; // px/ms, positivo hacia la derecha
+    arr.x = e.clientX; arr.t = e.timeStamp;
+    pista.scrollLeft = arr.s0 - dx;
+  });
+  const soltar = (e) => {
+    if (!arr || e.pointerId !== arr.id) return;
+    const a = arr; arr = null;
+    if (!a.movio) return;
+    // Que el clic que sigue al arrastre no abra nada.
+    pista.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+    setTimeout(() => pista.classList.remove('arrastrando'), 700);
+    let i = Math.round(progreso());
+    if (i === a.i0 && Math.abs(a.v) > 0.35) i = a.i0 - Math.sign(a.v);
+    i = Math.max(0, Math.min(n - 1, i));
+    marcar(i);
+    destino = i;
+    pista.scrollTo({ left: paradas[i], behavior: REDUCED_MOTION ? 'instant' : 'smooth' });
+  };
+  pista.addEventListener('pointerup', soltar);
+  pista.addEventListener('pointercancel', soltar);
+
+  // --- Clics: tabs, colores y la foto que asoma -------------------------
   section.addEventListener('click', (e) => {
     const tab = e.target.closest('.deportes-tab[data-sport]');
-    if (tab) { activate(tab.dataset.sport); return; }
+    if (tab) { ir(tabs.indexOf(tab)); return; }
 
     const swatch = e.target.closest('.color-swatch');
-    if (swatch) selectColor(swatch);
+    if (swatch) { selectColor(swatch); return; }
+
+    // La foto vecina que asoma es inert: el toque cae en la pista y se
+    // resuelve por posición. Tocarla lleva a ese deporte.
+    if (e.target === pista) {
+      const r = details[actual].getBoundingClientRect();
+      if (e.clientX > r.right) ir(actual + 1);
+      else if (e.clientX < r.left) ir(actual - 1);
+    }
   });
 
   // Navegación por teclado del tablist (patrón ARIA de tabs).
   tablist?.addEventListener('keydown', (e) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!step) return;
+    const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const fin = { Home: 0, End: n - 1 }[e.key];
+    if (!paso && fin === undefined) return;
     e.preventDefault();
-    const actual = tabs.findIndex((t) => t.classList.contains('is-active'));
-    const proximo = tabs[(actual + step + tabs.length) % tabs.length];
-    activate(proximo.dataset.sport);
-    proximo.focus();
+    const i = fin !== undefined ? fin : (actual + paso + n) % n;
+    ir(i, Math.abs(i - actual) === 1);
+    tabs[i].focus({ preventScroll: true });
   });
 
   // Grupo de colores (patrón ARIA de radio): un solo Tab, las flechas mueven
@@ -665,8 +820,8 @@ function initCancha(section) {
     if (!grupo || !step) return;
     e.preventDefault();
     const radios = $$('.color-swatch', grupo);
-    const actual = radios.indexOf(e.target.closest('.color-swatch'));
-    const proximo = radios[(actual + step + radios.length) % radios.length];
+    const pos = radios.indexOf(e.target.closest('.color-swatch'));
+    const proximo = radios[(pos + step + radios.length) % radios.length];
     selectColor(proximo);
     proximo.focus();
   });
@@ -695,22 +850,43 @@ function initCancha(section) {
     if (salida && swatch.dataset.color) salida.textContent = swatch.dataset.color;
   }
 
-  // Deep-link: los íconos del hero activan el tab y bajan a la sección.
+  // Deep-link: los íconos del hero eligen el deporte y bajan a la sección.
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-sport-goto]');
     if (!btn) return;
-    if (activate(btn.dataset.sportGoto)) {
-      section.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
-    }
+    const i = tabs.findIndex((t) => t.dataset.sport === btn.dataset.sportGoto);
+    if (i < 0) return;
+    pedir(i);
+    ir(i, false);
+    section.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
   });
 
   // Prefetch al pasar el mouse por un tab o por un ícono del hero.
   const onHover = (e) => {
     const el = e.target.closest('[data-sport], [data-sport-goto]');
-    if (el) prefetch(el.dataset.sport || el.dataset.sportGoto);
+    const i = el ? tabs.findIndex((t) => t.dataset.sport === (el.dataset.sport || el.dataset.sportGoto)) : -1;
+    if (i >= 0) pedir(i);
   };
   tablist?.addEventListener('pointerenter', onHover, { capture: true });
   $('#hero')?.addEventListener('pointerover', onHover, { passive: true });
+
+  // Pista para el dedo: la primera vez que la sección se ve en una pantalla
+  // táctil, las fotos se corren un poco hacia la izquierda y vuelven (se ve
+  // que hay más). Una sola vez, sólo transform, nada con "reducir movimiento".
+  if (!REDUCED_MOTION && window.matchMedia('(pointer: coarse)').matches) {
+    let tocada = false;
+    pista.addEventListener('pointerdown', () => { tocada = true; }, { once: true, passive: true });
+    new IntersectionObserver((es, io) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => {
+        if (tocada || actual !== 0) return;
+        details.slice(0, 2).forEach((d) => d.animate(
+          [{ transform: 'none' }, { transform: 'translate3d(-28px, 0, 0)', offset: 0.4 }, { transform: 'none' }],
+          { duration: 1100, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }));
+      }, 500);
+    }, { threshold: 0.6 }).observe(pista);
+  }
 })();
 
 /* ------------------------------------------------------------

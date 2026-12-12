@@ -3545,19 +3545,19 @@ button {
    como .bg-pasto). La textura real va en estas reglas y no en una siempre
    activa, para que no se descargue hasta que alguien toca un color. Usa
    ::before (el ::after es de las franjas) en soft-light: toma el color. */
-.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active:is([data-color="Azul"], [data-color="Rojo"], [data-color="Terracota"], [data-color="Negro"])) {
+.deportes:has(.deporte-detail.is-current .color-swatch.is-active:is([data-color="Azul"], [data-color="Rojo"], [data-color="Terracota"], [data-color="Negro"])) {
   isolation: isolate;
   background-color: var(--campo);
   background-image: none;
   transition: background-color 0.35s ease;
 }
 
-.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Azul"])      { --campo: color-mix(in srgb, #112e9c 80%, #0e1410); }
-.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Rojo"])      { --campo: color-mix(in srgb, #c41815 50%, #0e1410); }
-.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Terracota"]) { --campo: color-mix(in srgb, #7f4628 55%, #0e1410); }
-.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active[data-color="Negro"])     { --campo: color-mix(in srgb, #4e544d 50%, #0e1410); }
+.deportes:has(.deporte-detail.is-current .color-swatch.is-active[data-color="Azul"])      { --campo: color-mix(in srgb, #112e9c 80%, #0e1410); }
+.deportes:has(.deporte-detail.is-current .color-swatch.is-active[data-color="Rojo"])      { --campo: color-mix(in srgb, #c41815 50%, #0e1410); }
+.deportes:has(.deporte-detail.is-current .color-swatch.is-active[data-color="Terracota"]) { --campo: color-mix(in srgb, #7f4628 55%, #0e1410); }
+.deportes:has(.deporte-detail.is-current .color-swatch.is-active[data-color="Negro"])     { --campo: color-mix(in srgb, #4e544d 50%, #0e1410); }
 
-.deportes:has(.deporte-detail:not([hidden]) .color-swatch.is-active:is([data-color="Azul"], [data-color="Rojo"], [data-color="Terracota"], [data-color="Negro"]))::before {
+.deportes:has(.deporte-detail.is-current .color-swatch.is-active:is([data-color="Azul"], [data-color="Rojo"], [data-color="Terracota"], [data-color="Negro"]))::before {
   background: url('img/textura-cesped.webp') center / 460px 377px repeat;
   mix-blend-mode: soft-light;
   opacity: 0.4;
@@ -5368,6 +5368,233 @@ button {
 .deportes-cancha .pt {
   stroke-width: calc(var(--sw, 0.06) * 1.75);
   stroke-linecap: round;
+}
+
+/* 5b. Deportes, una sola pieza (Ronda 8, DECISIONES §2.32).
+   Pedido de Sebas: los botones de los deportes debajo de la foto, pasar de
+   deporte deslizando la foto con el dedo, y nada de rayas ni cortes.
+   - La pista (.deportes-card) tiene los cinco deportes uno al lado del otro,
+     con scroll-snap nativo: el dedo y el trackpad los pasa el navegador, con
+     su inercia, y el gesto vertical sigue siendo de la página (no se toca
+     touch-action: pan-y bloquearía justamente el gesto de costado). main.js
+     sincroniza tabs, indicador, cancha pintada y color del campo.
+   - Sin JS no hay pista (.con-pista la pone main.js): queda pádel solo.
+   - Celu y tablet: cada deporte es una tarjeta con la foto, que se funde en
+     la superficie de la tarjeta (el degradé termina en el mismo color, sin
+     borde), y la siguiente asoma a la derecha: se ve que hay más sin flechas.
+     Debajo, los tabs como control segmentado: el indicador es una pastilla
+     que viaja con el dedo. Los tabs pierden la foto: debajo de la foto grande
+     repetían la imagen y eran lo que se veía tosco.
+   - Compu: la columna de tabs se queda (ya está al costado de la foto). */
+.con-pista .deportes-card {
+  position: relative;               /* offsetLeft de los paneles se mide desde acá */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  grid-template-columns: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;   /* el borde no dispara el "atrás" del navegador */
+  scrollbar-width: none;
+}
+
+.con-pista .deportes-card::-webkit-scrollbar {
+  display: none;
+}
+
+.con-pista .deportes-card > .deporte-detail {
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;         /* foto por foto, aunque el dedo tire fuerte */
+  animation: none;
+}
+
+.con-pista .deportes-card.arrastrando {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* El indicador lo mueve el scroll cuadro a cuadro: sin transición, salvo
+   cuando un tab salta lejos y la pista no barre las fotos del medio. */
+.con-pista .deportes-tabs-indicator {
+  transition: none;
+}
+
+.con-pista .deportes-tabs-indicator.viaja {
+  transition: transform var(--tab-dur) var(--ease-tab);
+}
+
+/* El panel que no es el elegido se apaga a medida que sale de la pista y se
+   enciende al entrar (línea de tiempo del scroll de la pista: sólo opacity,
+   la hace el compositor). Donde no hay animation-timeline quedan todos
+   encendidos. */
+@supports (animation-timeline: view(x)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .con-pista .deportes-card > .deporte-detail {
+      animation: dep-foco linear both;
+      animation-timeline: view(x);
+    }
+  }
+}
+
+@keyframes dep-foco {
+  entry 0%   { opacity: 0.4; }
+  entry 100% { opacity: 1; }
+  exit 0%    { opacity: 1; }
+  exit 100%  { opacity: 0.4; }
+}
+
+@media (max-width: 991px) {
+  /* Sin caja alrededor: la tarjeta del deporte y los tabs apoyan directo
+     sobre el campo. Foto primero (es lo que vende), tabs debajo. */
+  .deportes-panel {
+    gap: var(--space-16);
+    background: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .deportes-card {
+    grid-row: 1;
+  }
+
+  .deportes-tabs {
+    grid-row: 2;
+  }
+
+  /* Asomo: la pista sale hasta el borde de la pantalla y cada tarjeta deja
+     ver un filo de la siguiente. */
+  .con-pista .deportes-card {
+    --asomo: clamp(2.25rem, 8vw, 4rem);
+    grid-auto-columns: calc(100% - var(--asomo));
+    gap: var(--space-12);
+    margin-inline: calc(var(--container-pad) * -1);
+    padding-inline: var(--container-pad);
+    scroll-padding-inline: var(--container-pad);
+  }
+
+  /* La tarjeta: una sola pieza, radio suave, sin borde ni sombra. */
+  .deporte-detail {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--color-surface);
+  }
+
+  .deporte-detail-hero {
+    background: none;
+  }
+
+  /* El degradé termina en el color de la tarjeta: la foto se disuelve en
+     ella y el botón queda en la misma superficie, sin corte. */
+  .deporte-detail-hero-overlay {
+    padding: calc(var(--tap) + var(--space-32)) var(--space-20) var(--space-20);
+    background: linear-gradient(to top,
+      var(--color-surface) 0%,
+      color-mix(in srgb, var(--color-surface) 80%, transparent) 30%,
+      color-mix(in srgb, var(--color-surface) 35%, transparent) 62%,
+      transparent 100%);
+  }
+
+  .deporte-detail-body > .btn {
+    margin: 0 var(--space-20) var(--space-20);
+  }
+
+  /* Tabs: control segmentado. Una superficie, los cinco deportes con ícono
+     y nombre, y una pastilla que marca el elegido y viaja con la pista. */
+  .deportes-tabs {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .deportes-tab {
+    padding: var(--space-12) var(--space-4);
+    gap: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: none;
+  }
+
+  .deportes-tab::before,
+  .deportes-tab:not(:last-child)::after {
+    content: none;
+  }
+
+  .deportes-tab:hover:not(.is-active) {
+    background: none;
+  }
+
+  .deportes-tabs-indicator {
+    z-index: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+    box-shadow: inset 0 1px 0 var(--hairline), var(--shadow-sm);
+  }
+
+  .deportes-tab.is-active .deportes-tab-icon {
+    color: var(--color-accent);
+  }
+}
+
+/* Tablet: ícono y nombre en un renglón, el botón alineado con el texto. */
+@media (min-width: 600px) and (max-width: 991px) {
+  .deportes-tab {
+    flex-direction: row;
+    gap: var(--space-8);
+    padding-block: var(--space-16);
+  }
+
+  .deporte-detail-hero-overlay {
+    padding-inline: var(--space-32);
+  }
+
+  .deportes .deporte-detail-body > .btn {
+    margin: 0 var(--space-32) var(--space-32);
+  }
+}
+
+/* Compu: la columna de tabs al costado se queda. La pista pasa el panel
+   entero (foto y texto) con el trackpad de costado o arrastrando la foto. */
+@media (min-width: 992px) {
+  .con-pista .deportes-card {
+    gap: var(--space-24);
+  }
+
+  .con-pista .deporte-detail-img {
+    cursor: grab;
+  }
+}
+
+/* Variantes para comparar (TEMPORAL, ?dep=a|c en la URL; la elegida queda
+   arriba y estas se borran). */
+@media (max-width: 991px) {
+  /* A: misma caja de siempre, los tabs con foto pasan abajo, sin asomo. */
+  [data-var="a"] .deportes-panel {
+    gap: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  [data-var="a"].con-pista .deportes-card {
+    grid-auto-columns: 100%;
+    gap: 0;
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+  [data-var="a"] .deporte-detail { border-radius: 0; }
+  [data-var="a"] .deportes-tabs { padding: 0; border-radius: 0; }
+  [data-var="a"] .deportes-tab { border-radius: 0; padding-block: var(--space-20); }
+  [data-var="a"] .deportes-tab::before { content: ''; }
+  [data-var="a"] .deportes-tabs-indicator { z-index: 2; border-radius: 0; background: none; box-shadow: inset 0 3px 0 var(--color-accent); }
+
+  /* C: tarjeta a todo el ancho del contenedor, sin asomo. */
+  [data-var="c"].con-pista .deportes-card {
+    grid-auto-columns: 100%;
+    gap: var(--space-16);
+  }
 }
 
 /* 6. Marca del hero: aparición DiaTextReveal (Magic UI). Espejo del
