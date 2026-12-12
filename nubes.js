@@ -117,6 +117,12 @@
 
     medir();
     dibujar(t0);
+    // Algunos equipos (sin GPU, o con WebGL por software roto) devuelven
+    // un contexto que pinta todo negro. El canvas es opaco y taparía las
+    // nubes quietas del CSS: si el primer cuadro sale negro, se saca.
+    var px = new Uint8Array(4);
+    gl.readPixels(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    if (gl.isContextLost() || (px[0] + px[1] + px[2]) < 6) { canvas.remove(); return; }
     requestAnimationFrame(function () { canvas.classList.add('is-lista'); });
     if (window.ResizeObserver) {
       new ResizeObserver(function () { medir(); dibujar(performance.now()); }).observe(seccion);
