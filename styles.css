@@ -5457,9 +5457,20 @@ button {
     margin-inline: calc(var(--container-pad) * -1);
     padding-inline: var(--container-pad);
     scroll-padding-inline: var(--container-pad);
+    /* Lugar para la sombra de la tarjeta: la pista recorta lo que sale de
+       su caja, y sin esto la sombra terminaría en un corte recto. */
+    padding-block: var(--space-16) var(--space-32);
+    margin-block: calc(var(--space-16) * -1) calc(var(--space-32) * -1);
   }
 
-  /* La tarjeta: una sola pieza, radio suave, sin borde ni sombra. */
+  /* La tarjeta: una sola pieza, radio suave, sin borde. Flota sobre el
+     campo con una sombra corta y difusa (la "sombrita" que pidió Sebas):
+     además apaga las líneas de cal del fondo que pasan pegadas al borde. */
+  .deporte-detail,
+  .deportes-tabs {
+    box-shadow: var(--shadow-md);
+  }
+
   .deporte-detail {
     border-radius: var(--radius-lg);
     overflow: hidden;
