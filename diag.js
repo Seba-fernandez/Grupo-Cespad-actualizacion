@@ -56,7 +56,8 @@
     const pre = document.createElement('pre');
     pre.id = 'diag-out';
     pre.setAttribute('aria-label', 'diag');
-    pre.textContent = 'DIAG\n' + log.join('\n');
+    const alturas = [...document.querySelectorAll('main > section:not([hidden]), main > .marquee-specs')].map((x) => (x.id || x.className.split(' ')[0]) + ':' + Math.round(x.getBoundingClientRect().height)).join(' ');
+    pre.textContent = 'DIAG\n' + log.join('\n') + '\nALTURAS ' + innerWidth + ' ' + alturas;
     pre.style.cssText = 'position:fixed;inset:auto 0 0 auto;max-width:40vw;max-height:30vh;overflow:auto;font:10px monospace;background:#000;color:#0f0;z-index:99999;margin:0;white-space:pre-wrap';
     document.body.appendChild(pre);
     document.title = 'DIAG LISTO';
