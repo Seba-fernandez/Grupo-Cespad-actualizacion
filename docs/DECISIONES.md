@@ -692,6 +692,17 @@ Pedido de Sebas: que los íconos de deporte no los dibuje Claude a mano ("se not
 - **Resto del sprite, a la misma familia y mismo significado:** flechas, check, cruz, escudo, llave, gota, presupuesto (ahora recibo detallado: la tarjeta de crédito decía "pago" al lado de "sin cargo"), teléfono, ubicación, chat, reloj, lamparita, Instagram y el chevron del select del formulario. Quedan propios arena, rollo, bulto y estructura (la familia no los trae) y el glifo oficial de WhatsApp.
 - **Trazo:** base 1,5 (el de la familia). Hero 0,8 (1,3 px con el dibujo de 40 px; 0,95 en el celu), tabs 1, cinta 1,25, Por qué 1. Los agujeros de la pala van fijos a 1,7.
 
+### 2.30 Ronda 8: Comparativa en celu, un bloque por cancha (2026-12-12, rama `r8-comparativa`)
+
+Pedido de Sebas: en el celu las 5 tarjetas por tema "rompen" el esto contra esto; quiere de un lado completo lo negativo de la estándar y, abajo, lo de CESPAD.
+
+- **Markup:** pasa de filas (tema + estándar + CESPAD) a dos lados completos (`.vs-lado--e`, `.vs-lado--c`), cada uno con su `h3` y la misma lista de temas en el mismo orden (`h4` por tema). Las filas "Tono y brillo" y "Desgaste" siguen con `hidden` en los dos lados, con su comentario. El lector de pantalla lee la estándar entera y después la CESPAD, igual que se ve.
+- **Celu y tablet (hasta 991 px):** bloque gris (textura gastada de la mitad estándar) arriba y campo con franjas abajo, a todo el ancho; entre los dos, la línea de mitad de cancha con el círculo VS montado en la costura. Encabezado de cada bloque en display (clamp 44 a 80 px, "Cancha estándar" entra en un renglón desde 375 px). Cada tema: marcador en un surco a la izquierda (aro óxido con ✕, disco lima con ✓) a la altura del rótulo, rótulo en mayúscula a 18 px y el texto debajo, con filetes entre temas y medida máxima de 40 rem. El título grande de la sección queda sólo para lectores (lo dicen los dos encabezados y el VS); la bajada abre la sección con la primera frase a 24 px.
+- **Entrada:** los dos bloques suben 32 px y se asientan como dos cartas, cada uno al asomar, y el VS golpea en la costura; atado al scroll (`animation-timeline: view()`), sólo `transform` y `opacity`, nada con "reducir movimiento".
+- **Compu (992 px o más):** se ve igual que V3 (§2.22). Los dos lados se superponen en las tres columnas con `subgrid` y `gap: 0`, el rótulo de la estándar va al medio y los de CESPAD quedan sólo para lectores. Comparado por píxel contra la rama anterior en 1440 x 900 y 1024 x 900: 0 píxeles distintos en el bloque de filas.
+
+**No verificado:** 375 a 390 px (el navegador remoto no baja de 500; el ancho del encabezado está calculado con las métricas de la fuente), la entrada animada en un teléfono real y un lector de pantalla real.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

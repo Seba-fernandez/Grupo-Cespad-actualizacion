@@ -1758,50 +1758,86 @@
       <div class="vs-cancha">
         <h2 class="vs-titulo" id="comparativa-titulo" data-reveal><span class="vs-t vs-t--e">Cancha estándar</span> <span class="vs-x">vs</span> <span class="vs-t vs-t--c">cancha CESPAD</span></h2>
         <p class="vs-bajada">
-          El precio inicial no siempre refleja el costo real. Comparalo con lo que recibís
+          <span class="vs-bajada-1">El precio inicial no siempre refleja el costo real.</span> Comparalo con lo que recibís
           cuando trabajás con nosotros.
         </p>
-        <ul class="vs-filas" role="list">
-          <li class="vs-fila">
-            <h3 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h3>
-            <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span><span class="vs-quien">Cancha estándar</span> Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p>
-            <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span><span class="vs-quien">Cancha CESPAD</span> Equipos técnicos capacitados y control de calidad en cada etapa.</span></p>
-          </li>
-          <li class="vs-fila">
-            <h3 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h3>
-            <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span><span class="vs-quien">Cancha estándar</span> Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></p>
-            <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span><span class="vs-quien">Cancha CESPAD</span> Piso nivelado y perímetro alineado, en cada obra.</span></p>
-          </li>
-          <li class="vs-fila">
-            <h3 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h3>
-            <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span><span class="vs-quien">Cancha estándar</span> Estructuras de menor calibre que se deforman con el uso intensivo.</span></p>
-            <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span><span class="vs-quien">Cancha CESPAD</span> Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></p>
-          </li>
-          <li class="vs-fila">
-            <h3 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h3>
-            <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span><span class="vs-quien">Cancha estándar</span> Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></p>
-            <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span><span class="vs-quien">Cancha CESPAD</span> Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></p>
-          </li>
-          <li class="vs-fila">
-            <h3 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h3>
-            <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span><span class="vs-quien">Cancha estándar</span> Ante un problema, te ofrecen un parche que se nota.</span></p>
-            <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span><span class="vs-quien">Cancha CESPAD</span> Postventa directa con nosotros y seguimiento después de entregada la obra.</span></p>
-          </li>
-          <!-- A CONFIRMAR con Marcelo antes de mostrar -->
-          <li class="vs-fila" hidden>
-            <h3 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h3>
-            <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span><span class="vs-quien">Cancha estándar</span> Tramos de distinto tono o brillo, como parches.</span></p>
-            <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span><span class="vs-quien">Cancha CESPAD</span> Mismo lote y sentido de fibra.</span></p>
-          </li>
-          <li class="vs-fila" hidden>
-            <h3 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h3>
-            <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span><span class="vs-quien">Cancha estándar</span> Relleno sin control: la cancha se aplasta y se pone dura.</span></p>
-            <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span><span class="vs-quien">Cancha CESPAD</span> Relleno controlado.</span></p>
-          </li>
-        </ul>
-        <p class="vs-pie">
-          Cada dato específico por deporte lo ves arriba en la sección de <a href="#deportes">Deportes</a>.
-        </p>
+        <!-- Un lado por cancha (§2.30). En compu las dos listas comparten filas
+             (subgrid) y el rótulo de la estándar va al medio; en celu son dos
+             bloques apilados con el VS en la costura. -->
+        <div class="vs-tabla">
+          <div class="vs-lado vs-lado--e">
+            <h3 class="vs-cab">Cancha estándar</h3>
+            <ul class="vs-filas" role="list">
+              <li class="vs-fila">
+                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h4>
+                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p>
+              </li>
+              <li class="vs-fila">
+                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h4>
+                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></p>
+              </li>
+              <li class="vs-fila">
+                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h4>
+                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Estructuras de menor calibre que se deforman con el uso intensivo.</span></p>
+              </li>
+              <li class="vs-fila">
+                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h4>
+                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></p>
+              </li>
+              <li class="vs-fila">
+                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h4>
+                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Ante un problema, te ofrecen un parche que se nota.</span></p>
+              </li>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (las dos filas ocultas, en los dos lados) -->
+              <li class="vs-fila" hidden>
+                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h4>
+                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Tramos de distinto tono o brillo, como parches.</span></p>
+              </li>
+              <li class="vs-fila" hidden>
+                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h4>
+                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Relleno sin control: la cancha se aplasta y se pone dura.</span></p>
+              </li>
+            </ul>
+          </div>
+          <div class="vs-choque" aria-hidden="true"><span class="vs-x">vs</span></div>
+          <div class="vs-lado vs-lado--c">
+            <h3 class="vs-cab">Cancha CESPAD</h3>
+            <ul class="vs-filas" role="list">
+              <li class="vs-fila">
+                <h4 class="vs-rot">Uniones</h4>
+                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Equipos técnicos capacitados y control de calidad en cada etapa.</span></p>
+              </li>
+              <li class="vs-fila">
+                <h4 class="vs-rot">Base</h4>
+                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Piso nivelado y perímetro alineado, en cada obra.</span></p>
+              </li>
+              <li class="vs-fila">
+                <h4 class="vs-rot">Estructura</h4>
+                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></p>
+              </li>
+              <li class="vs-fila">
+                <h4 class="vs-rot">Iluminación</h4>
+                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></p>
+              </li>
+              <li class="vs-fila">
+                <h4 class="vs-rot">Postventa</h4>
+                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Postventa directa con nosotros y seguimiento después de entregada la obra.</span></p>
+              </li>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (las dos filas ocultas, en los dos lados) -->
+              <li class="vs-fila" hidden>
+                <h4 class="vs-rot">Tono y brillo</h4>
+                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Mismo lote y sentido de fibra.</span></p>
+              </li>
+              <li class="vs-fila" hidden>
+                <h4 class="vs-rot">Desgaste</h4>
+                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Relleno controlado.</span></p>
+              </li>
+            </ul>
+            <p class="vs-pie">
+              Cada dato específico por deporte lo ves arriba en la sección de <a href="#deportes">Deportes</a>.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
