@@ -1080,3 +1080,27 @@ function initCancha(section) {
   // Lo mismo con los tabs y los colores de césped de Deportes.
   $$('.btn--primary, .deportes-tabs, .deporte-colores').forEach((b) => ioBotones.observe(b));
 })();
+
+/* TEMPORAL (rama de medición, no va a r6-cancha): ?fps mide los cuadros 1,5 s
+   después de cada cambio de tab y lo escribe en el título; ?fps&sinfiltro saca el filtro. */
+(function medirFps() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('fps')) return;
+  const capa = document.querySelector('.deportes-cancha');
+  if (q.has('sinfiltro') && capa) capa.style.filter = 'none';
+  const res = [];
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.deportes-tab')) return;
+    const t = [];
+    const fin = performance.now() + 1500;
+    const paso = (ts) => {
+      t.push(ts);
+      if (ts < fin) return requestAnimationFrame(paso);
+      const dif = t.slice(1).map((v, i) => v - t[i]);
+      const fps = (dif.length / ((t[t.length - 1] - t[0]) / 1000)).toFixed(1);
+      res.push(`${fps}fps max${Math.max(...dif).toFixed(0)}ms`);
+      document.title = `FPS ${q.has('sinfiltro') ? 'SIN' : 'CON'} ${res.join(' | ')}`;
+    };
+    requestAnimationFrame(paso);
+  });
+})();
