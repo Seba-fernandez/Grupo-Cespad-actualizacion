@@ -688,11 +688,20 @@ button {
   padding-bottom: clamp(var(--space-32), 9vh, var(--space-112));
 }
 
-/* 4B.2: cristal. Apoyan sobre fotos aéreas, así que el tinte es más denso
-   y el brightness más bajo que en el resto del sitio: sobre una foto clara
-   un vidrio suave desaparece. El SVG no se toca, sigue heredando color. */
+/* Íconos del hero (ronda 6): vuelve el vidrio oscuro con canto de antes
+   del rediseño y su hover lima, pulido. Apoyan sobre fotos aéreas, así
+   que el tinte es denso y el brightness bajo: sobre una foto clara un
+   vidrio suave desaparece. Espejo exacto en el CSS crítico de index.html.
+
+   Capas, de abajo hacia arriba: el vidrio (fondo del botón), el canto
+   (::before, aro con máscara, regla compartida de 4B.2), el lima (::after,
+   entra con opacity: un degradé no se anima hacia otro, salta) y el dibujo
+   (.icon). Todo lo que cambia al señalarlo usa la misma curva y la misma
+   duración que los tabs de Deportes, así nada llega antes que lo otro.
+   Sin resorte ni lente: el botón se queda quieto bajo el puntero. */
 .sport-panel-icon {
   position: relative;
+  isolation: isolate;
   width: clamp(var(--tap), 11vw, 4rem);
   height: clamp(var(--tap), 11vw, 4rem);
   padding: var(--space-12);
@@ -700,38 +709,117 @@ button {
   background:
     var(--glass-sheen),
     linear-gradient(165deg, rgba(8, 12, 6, 0.14), rgba(8, 12, 6, 0.32));
-  color: var(--color-accent);
+  color: var(--color-white);
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
   /* blur corto: son piezas chicas y están sobre el LCP, no conviene
      pedirle al compositor un radio grande acá arriba. */
   backdrop-filter: blur(8px) saturate(2) contrast(1.3) brightness(0.88);
   -webkit-backdrop-filter: blur(8px) saturate(2) contrast(1.3) brightness(0.88);
+  /* Misma forma de lista en reposo y señalado (dos inset + una afuera):
+     así la sombra se interpola en vez de saltar. */
   box-shadow: var(--glass-bevel), 0 6px 18px rgba(0, 0, 0, 0.45);
   transition:
-    transform var(--transition-normal),
-    background-color var(--transition-normal),
-    box-shadow var(--transition-normal);
+    transform var(--tab-dur) var(--ease-tab),
+    box-shadow var(--tab-dur) var(--ease-tab),
+    color var(--tab-dur) var(--ease-tab);
 }
 
+.sport-panel-icon::before {
+  z-index: 1;
+  transition: opacity var(--tab-dur) var(--ease-tab);
+}
+
+.sport-panel-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background-color: var(--color-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--tab-dur) var(--ease-tab);
+}
+
+.sport-panel-icon .icon {
+  position: relative;
+  z-index: 3;
+}
+
+/* Sin desenfoque (o con "reducir transparencia"): vidrio macizo. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sport-panel-icon { background: rgba(8, 12, 6, 0.88); }
+  .sport-panel-icon { background: var(--vf-macizo); }
 }
 
-.sport-panel-icon:hover,
-.sport-panel-icon:focus-visible {
-  background: linear-gradient(var(--color-accent), var(--color-accent));
-  color: #0a0a0a;
+@media (prefers-reduced-transparency: reduce) {
+  .sport-panel-icon {
+    background: var(--vf-macizo);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Panel señalado: el dibujo pasa a lima (el lima es señal de acción).
+   Botón señalado: lima macizo, dibujo en tinta, sube 4 px y crece 5 %;
+   el canto se apaga a la par para que no quede un halo claro en el filo.
+   Las reglas del botón van después de las del panel y con el mismo peso
+   (.sport-panel adelante): antes la del panel pesaba más y dejaba el
+   dibujo lima sobre el fondo lima. El :hover sólo con puntero que puede
+   posarse: en pantallas táctiles queda pegado después del toque. */
+.sport-panel:focus-within .sport-panel-icon {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .sport-panel:hover .sport-panel-icon {
+    color: var(--color-accent);
+  }
+}
+
+.sport-panel .sport-panel-icon:focus-visible {
+  color: var(--color-ink);
   transform: translateY(-4px) scale(1.05);
-  box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.35);
+  box-shadow: var(--glass-bevel), 0 8px 20px rgba(var(--accent-rgb), 0.35);
 }
 
-/* En hover el cristal se vuelve macizo: el canto acompaña. */
-.sport-panel-icon:hover::before,
-.sport-panel-icon:focus-visible::before {
-  background: linear-gradient(var(--color-accent), var(--color-accent));
+.sport-panel-icon:focus-visible::before { opacity: 0; }
+.sport-panel-icon:focus-visible::after { opacity: 1; }
+
+@media (hover: hover) {
+  .sport-panel .sport-panel-icon:hover {
+    color: var(--color-ink);
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: var(--glass-bevel), 0 8px 20px rgba(var(--accent-rgb), 0.35);
+  }
+
+  .sport-panel-icon:hover::before { opacity: 0; }
+  .sport-panel-icon:hover::after { opacity: 1; }
+}
+
+/* Apretado: baja 2 px rápido y vuelve con la curva de siempre al soltar.
+   En táctil es la única respuesta, así que también se llena de lima. */
+.sport-panel .sport-panel-icon:active {
+  color: var(--color-ink);
+  transform: translateY(-2px) scale(0.98);
+  transition:
+    transform var(--apretar),
+    box-shadow var(--tab-dur) var(--ease-tab),
+    color var(--tab-dur) var(--ease-tab);
+}
+
+.sport-panel-icon:active::before { opacity: 0; }
+.sport-panel-icon:active::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sport-panel .sport-panel-icon:hover,
+  .sport-panel .sport-panel-icon:focus-visible,
+  .sport-panel .sport-panel-icon:active {
+    transform: none;
+  }
 }
 
 .sport-panel-label {
@@ -3502,15 +3590,8 @@ button {
   color: var(--color-white);
 }
 
-/* Íconos del hero: tiza; lima sólo cuando se los señala. */
-.sport-panel-icon {
-  color: var(--color-white);
-}
-
-.sport-panel:hover .sport-panel-icon,
-.sport-panel:focus-within .sport-panel-icon {
-  color: var(--color-accent);
-}
+/* Íconos del hero: tiza; lima sólo cuando se los señala. Vive en su
+   regla base (sección 07), con el hover y el foco. */
 
 /* Tab activo: la raya lima marca lo elegido; el ícono en tiza. */
 .deportes-tab.is-active {
@@ -3651,8 +3732,8 @@ button {
    de 1 px. Las sombras quedan sólo en lo que flota de verdad (el botón
    de WhatsApp). Las etiquetas chicas pasan a letra de lectura. */
 
-/* Vidrio fuera: el canto pintado (::before) y el desenfoque. */
-.sport-panel-icon::before,
+/* Vidrio fuera: el canto pintado (::before) y el desenfoque. Los íconos
+   del hero no entran: en la ronda 6 volvieron al vidrio con canto. */
 .deportes-panel::before,
 .deportes-tabs::before,
 .por-que-item::before,
@@ -3667,7 +3748,6 @@ button {
   box-shadow: none;
 }
 
-.sport-panel-icon,
 .parq-nav {
   background: rgba(14, 20, 16, 0.78);
   backdrop-filter: none;
@@ -4385,13 +4465,14 @@ button {
 
 /* ============================================================
    Bloque 24 — Ronda 5 de pulido (2026-12-12)
-   1. Vidrio flotante en los controles con ícono (hero y carrusel):
+   1. Vidrio flotante en las flechas del carrusel de Parquización
+      (en la ronda 6 los íconos del hero salieron de acá: ver su regla
+      base en la sección 07):
       la receta de Bagués (tienda.css .tglass-clear) en verde noche y
       tiza. Cuerpo translúcido, filo de luz arriba, anillo casi
       invisible, sombra de contacto + caída. El resorte (vidrio.js) los
       inclina hacia el cursor; la lente del canto (también vidrio.js)
-      sólo en Chromium de escritorio. Espejo en el CSS crítico: el
-      hero ya se pinta así antes de que llegue este archivo.
+      sólo en Chromium de escritorio.
    2. Letras de la fuente ancha con aire: nada de espaciado negativo.
    3. Hover de los tabs de Deportes: una sola curva y una sola
       duración para foto, ícono y rótulo.
@@ -4418,7 +4499,6 @@ button {
   --apretar: 120ms cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-.sport-panel-icon,
 .parq-nav {
   border: 0;
   background-color: var(--vf-cuerpo);
@@ -4438,11 +4518,9 @@ button {
     transform var(--soltar-dur) var(--soltar);
 }
 
-.sport-panel-icon { translate: var(--fx, 0px) var(--fy, 0px); }
 .parq-nav { translate: var(--fx, 0px) calc(-50% + var(--fy, 0px)); }
 
 /* Sombra abierta: aparece con opacity (--el) cuando el cursor llega. */
-.sport-panel-icon::before,
 .parq-nav::before {
   content: '';
   position: absolute;
@@ -4459,7 +4537,6 @@ button {
 }
 
 /* Brillo especular que sigue al cursor, siempre adentro del círculo. */
-.sport-panel-icon::after,
 .parq-nav::after {
   content: '';
   position: absolute;
@@ -4472,39 +4549,25 @@ button {
   pointer-events: none;
 }
 
-.sport-panel-icon .icon,
 .parq-nav .icon {
   position: relative;
   z-index: 2;
-}
-
-/* Señalado: lima macizo, como siempre. El resorte ya lo eleva; acá sólo
-   un 4 % de escala, que vuelve con la curva de soltar. */
-.sport-panel-icon:hover,
-.sport-panel-icon:focus-visible {
-  background-color: var(--color-accent);
-  background-image: none;
-  color: var(--color-ink);
-  transform: scale(1.04);
 }
 
 .parq-nav:hover {
   color: var(--color-accent);
 }
 
-.sport-panel-icon:active,
 .parq-nav:active {
   transform: scale(0.96);
   transition: transform var(--apretar);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sport-panel-icon,
   .parq-nav { background-color: var(--vf-macizo); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .sport-panel-icon,
   .parq-nav {
     background-color: var(--vf-macizo);
     -webkit-backdrop-filter: none;
@@ -4513,9 +4576,6 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sport-panel-icon:hover,
-  .sport-panel-icon:focus-visible,
-  .sport-panel-icon:active,
   .parq-nav:active { transform: none; }
 }
 
