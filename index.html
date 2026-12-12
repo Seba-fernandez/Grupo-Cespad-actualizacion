@@ -221,7 +221,10 @@
       --dia-1: #c8f135;
       --dia-2: #4fbf5a;
       --dia-3: #3d6bff;
-      --dia-dur: 1.6s;
+      --dia-dur: 1.5s;
+      --dia-banda: 10%;
+      --dia-margen: calc(0.1em + 1.75rem);
+      --dia-espera: 3s;
       --dia-curva: cubic-bezier(0.65, 0, 0.35, 1);
       --ease-tab: cubic-bezier(0.22, 1, 0.36, 1);
       --tab-dur: 450ms;
@@ -620,33 +623,98 @@
        texto adentro, y eso no cuenta como corrimiento. */
     .hero-content { min-width: 0; width: 100%; }
 
+    /* Marca del hero: aparición tipo DiaTextReveal (Magic UI). Espejo de
+       styles.css (bloque 6). "Grupo CESPAD" aparece de cero, de izquierda a
+       derecha, detrás de una banda fina lima, verde y azul (cerca de una letra
+       de ancho) que la deja en tiza, con su sombra de siempre.
+       Cómo: main.js (11c) arma cuatro capas con el mismo texto: la marca real
+       y tres copias de color (aria-hidden). Cada capa es una ventana que se
+       corre con transform y lleva adentro el texto corrido al revés, así las
+       letras quedan quietas y lo que avanza es el borde. Sólo se anima
+       transform: el compositor lo mueve sin volver a pintar, a 60 fps.
+       Al terminar, main.js deja la marca como texto plano otra vez.
+       Sin JS o con "reducir movimiento" la marca se ve quieta desde el
+       principio. Con JS queda oculta hasta que arranca (nunca se ve entera y
+       después desaparece); si main.js no llega, aparece sola a los 3 s. */
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      .hero-brand:not(.dia-listo) {
+        animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
+      }
+    }
+
+    @keyframes dia-respaldo {
+      from { opacity: 0; }
+    }
+
+    .dia {
+      display: inline-block;
+      position: relative;
+    }
+
+    .dia-v,
+    .dia-c {
+      display: block;
+      animation: dia-ventana var(--dia-dur) var(--dia-curva) both;
+    }
+
+    .dia-v > span,
+    .dia-c > span {
+      display: block;
+      animation: dia-contra var(--dia-dur) var(--dia-curva) both;
+    }
+
+    /* La marca real: ventana cuyo borde derecho es el comienzo de la banda.
+       Arriba, abajo y a la izquierda el recorte se abre medio em para no
+       cortar la cursiva ni la sombra. */
+    .dia-v {
+      position: relative;
+      z-index: 1;
+      clip-path: inset(-0.5em 0 -0.5em -0.5em);
+      --dia-desde: calc(-100% - var(--dia-banda) - var(--dia-margen));
+      --dia-hasta: var(--dia-margen);
+    }
+
+    /* Las copias de color: ventana del ancho de la banda (2 px más hacia
+       atrás, debajo de la marca, para que no quede costura). */
+    .dia-c {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(-0.5em 0 -0.5em calc(100% - var(--dia-banda) - 2px));
+      --dia-desde: calc(-100% - var(--dia-margen));
+      --dia-hasta: calc(var(--dia-banda) + var(--dia-margen));
+    }
+
+    /* Verde de fondo en toda la banda (con la sombra de la marca); lima
+       encima, fundiéndose hacia el medio; azul encima, desde el medio hasta
+       el borde que avanza. Queda lima, verde, azul: el degradé de Dia. */
+    .dia-c2 { color: var(--dia-2); }
+
+    .dia-c1,
+    .dia-c3 { text-shadow: none; }
+
+    .dia-c1 {
+      color: var(--dia-1);
+      -webkit-mask-image: linear-gradient(90deg, black calc(100% - var(--dia-banda)), transparent calc(100% - var(--dia-banda) / 2));
+      mask-image: linear-gradient(90deg, black calc(100% - var(--dia-banda)), transparent calc(100% - var(--dia-banda) / 2));
+    }
+
+    .dia-c3 {
+      color: var(--dia-3);
+      -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - var(--dia-banda) / 2), black);
+      mask-image: linear-gradient(90deg, transparent calc(100% - var(--dia-banda) / 2), black);
+    }
+
+    @keyframes dia-ventana {
+      from { transform: translateX(var(--dia-desde)); }
+      to { transform: translateX(var(--dia-hasta)); }
+    }
+
+    @keyframes dia-contra {
+      from { transform: translateX(calc(-1 * var(--dia-desde))); }
+      to { transform: translateX(calc(-1 * var(--dia-hasta))); }
+    }
+
     .hero-title,
-    /* Marca del hero: barrido de color tipo Dia (Magic UI, hecho a mano en
-       CSS). Una banda lima, verde césped y azul pádel cruza las letras de
-       izquierda a derecha y las deja en tiza. Sólo con la clase .dia, que
-       pone main.js: sin JS o con "reducir movimiento" la marca se ve quieta.
-       Espejo en styles.css. */
-    .hero-brand.dia {
-      color: transparent;
-      text-shadow: none;
-      background-image: linear-gradient(90deg,
-        var(--color-white) 0 40%,
-        var(--dia-1) 43.5%,
-        var(--dia-2) 46.5%,
-        var(--dia-3) 49.5%,
-        transparent 53% 100%);
-      background-size: 300% 100%;
-      background-position: 100% 0;
-      -webkit-background-clip: text;
-      background-clip: text;
-      animation: dia-barrido var(--dia-dur) var(--dia-curva) var(--dia-delay, 0s) both;
-    }
-
-    @keyframes dia-barrido {
-      from { background-position: 100% 0; }
-      to { background-position: 0 0; }
-    }
-
     .hero-subtitle { width: 100%; }
 
     .hero-brand { white-space: nowrap; }

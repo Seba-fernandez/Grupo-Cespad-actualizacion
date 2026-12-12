@@ -917,50 +917,67 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
-   11c. HERO — barrido de color en la marca (Bloque 24)
-   Técnica de DiaTextReveal (Magic UI) rehecha en CSS: una banda lima,
-   verde y azul cruza "Grupo CESPAD" y la deja en tiza. El CSS vive en
-   el crítico y en styles.css; acá sólo se prende y se apaga la clase.
-   No depende de GSAP. Sin JS o con "reducir movimiento" no corre.
+   11c. HERO — aparición de la marca (DiaTextReveal, Ronda 6)
+   "Grupo CESPAD" aparece de cero, de izquierda a derecha, detrás de una
+   banda fina lima, verde y azul, una sola vez al cargar. El CSS (crítico
+   y styles.css, bloque 6) la tiene oculta mientras tanto; acá se espera
+   la fuente de títulos, se arman las capas y al terminar se vuelve a
+   texto plano. No depende de GSAP. Si no corre (reducir movimiento,
+   pestaña oculta, página ya bajada, fuente lenta) se muestra quieta.
    ------------------------------------------------------------ */
 (function initHeroDia() {
-  if (REDUCED_MOTION) return;
   const marca = $('.hero .hero-brand');
   if (!marca) return;
-  // Ronda 5b: una sola pasada de 1,6 s al cargar no se llegaba a ver
-  // (Sebas no la notó). Ahora vuelve a pasar cada 8 s mientras el hero
-  // está en pantalla y la pestaña visible, y al pasar el mouse por la marca.
-  const PAUSA = 8000;
-  let corriendo = false;
-  let visible = true;
-  let reloj = 0;
-  const barrer = () => {
-    if (corriendo || !visible || document.hidden) return;
-    corriendo = true;
-    marca.addEventListener('animationend', () => {
-      marca.classList.remove('dia');
-      corriendo = false;
-    }, { once: true });
-    marca.classList.add('dia');
+  const mostrar = () => marca.classList.add('dia-listo');
+  // Sin "scripting" el CSS no la ocultó: no hay aparición que hacer.
+  if (REDUCED_MOTION || !document.fonts ||
+      !window.matchMedia('(scripting: enabled)').matches) { mostrar(); return; }
+
+  // El CSS la muestra solo a los --dia-espera (3 s) si esto no llegó:
+  // pasado ese margen ya no se arranca, para no taparla otra vez.
+  const espera = parseFloat(getComputedStyle(document.documentElement)
+    .getPropertyValue('--dia-espera')) * 1000 || 3000;
+  const tope = espera - 400;
+
+  const armar = () => {
+    const texto = marca.textContent;
+    const capa = (clase) => {
+      const ventana = document.createElement('span');
+      ventana.className = clase;
+      const letras = document.createElement('span');
+      letras.textContent = texto;
+      ventana.append(letras);
+      return ventana;
+    };
+    const dia = document.createElement('span');
+    dia.className = 'dia';
+    ['dia-c dia-c2', 'dia-c dia-c1', 'dia-c dia-c3'].forEach((clase) => {
+      const copia = capa(clase);
+      copia.setAttribute('aria-hidden', 'true');
+      dia.append(copia);
+    });
+    const real = capa('dia-v');
+    dia.append(real);
+    real.addEventListener('animationend', function fin(e) {
+      if (e.target !== real) return;
+      real.removeEventListener('animationend', fin);
+      marca.textContent = texto;
+    });
+    marca.replaceChildren(dia);
+    mostrar();
   };
-  const programar = () => {
-    clearInterval(reloj);
-    reloj = setInterval(barrer, PAUSA);
-  };
-  const arrancar = () => {
-    if (window.scrollY <= window.innerHeight / 2) barrer();
-    programar();
-    marca.addEventListener('pointerenter', () => { barrer(); programar(); });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((es) => {
-        const antes = visible;
-        visible = es[0].isIntersecting;
-        if (visible && !antes) { barrer(); programar(); }
-      }).observe(marca);
-    }
-  };
-  if (document.fonts) document.fonts.ready.then(arrancar);
-  else arrancar();
+
+  const fuente = document.fonts
+    .load('italic 900 1em "Sofia Sans Extra Condensed"')
+    .then((caras) => caras.length > 0, () => false);
+  const reloj = new Promise((ok) => {
+    setTimeout(() => ok(false), Math.max(0, tope - performance.now()));
+  });
+  Promise.race([fuente, reloj]).then((lista) => {
+    if (!lista || performance.now() > tope || document.hidden ||
+        window.scrollY > window.innerHeight / 2) { mostrar(); return; }
+    requestAnimationFrame(armar);
+  });
 })();
 
 /* ------------------------------------------------------------
