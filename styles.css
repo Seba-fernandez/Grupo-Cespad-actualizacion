@@ -4682,9 +4682,9 @@ button {
    ya está en pantalla al cargar se ve quieto, nunca se esconde. */
 @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .vs-lado { animation: vs-carta linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-    .vs-choque .vs-x { animation: vs-golpe-m linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
-    @keyframes vs-carta { from { transform: translateY(var(--space-48)) scale(0.97); opacity: 0.25; } }
+    .vs-lado { animation: vs-carta linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    .vs-choque .vs-x { animation: vs-golpe-m linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    @keyframes vs-carta { from { transform: translateY(var(--space-32)) scale(0.98); opacity: 0.3; } }
     @keyframes vs-golpe-m { from { transform: scale(1.4); opacity: 0; } }
   }
 }
