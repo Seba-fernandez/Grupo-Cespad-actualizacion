@@ -45,7 +45,7 @@
     partes.push('titulosOcultos:' + lineas.length);
     const imgs = [...document.querySelectorAll('main img')].filter((i) => enPantalla(i) && !(i.complete && i.naturalWidth));
     partes.push('imgSinCargar:' + imgs.length + (imgs.length ? '(' + imgs.map((i) => i.src.split('/').pop()).join(',') + ')' : ''));
-    const cv = [...document.querySelectorAll('.cv-auto:not([hidden])')].map((s) => (s.checkVisibility && !s.checkVisibility({ contentVisibilityAuto: true })) ? 'x' : 'r').join('');
+    const cv = [...document.querySelectorAll('.cv-auto:not([hidden])')].map((s) => (s.firstElementChild && s.firstElementChild.checkVisibility && !s.firstElementChild.checkVisibility({ contentVisibilityAuto: true })) ? 'x' : 'r').join('');
     partes.push('cv:' + cv);
     partes.push('canvas:' + [...document.querySelectorAll('canvas')].map((c) => c.className.split(' ')[0] + (enPantalla(c) ? '*' : '')).join(','));
     const s = partes.join(' ');
@@ -69,6 +69,8 @@
   addEventListener('load', () => {
     add('load');
     // Modo salto: simula un clic en el menú / scroll rápido a una sección lejana.
+    const k = modo.match(/^menu-(.+)$/);
+    if (k) setTimeout(() => { add('CLIC menú ' + k[1]); document.querySelector('a[href="#' + k[1] + '"]').click(); }, 400);
     const m = modo.match(/^salto-(.+)$/);
     if (m) setTimeout(() => {
       const dest = document.getElementById(m[1]) || document.querySelector('.' + m[1]);
@@ -76,5 +78,5 @@
       scrollTo({ top: dest.getBoundingClientRect().top + scrollY - 80, behavior: 'instant' });
     }, 400);
   });
-  setTimeout(() => { corriendo = false; fin(); }, /salto/.test(modo) ? 3500 : 3000);
+  setTimeout(() => { corriendo = false; fin(); }, /salto|menu/.test(modo) ? 4000 : 3000);
 })();
