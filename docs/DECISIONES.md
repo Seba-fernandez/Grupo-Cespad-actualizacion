@@ -672,6 +672,15 @@ Pedido de Sebas: "En mobile el formulario está lindo pero podría acomodarse a 
 
 **No verificado:** teclado virtual real en iOS y Android (el ajuste con `visualViewport` está razonado, no probado en un teléfono), lector de pantalla real, 375 a 390 px (el navegador remoto no baja de 500; a 375 x 667 el paso 2 mide más que `100svh` de Safari y la tarjeta crece, con el botón igual pegado abajo), y el movimiento del cambio de paso con "reducir movimiento" (no se puede emular en el navegador remoto).
 
+### 2.29 Ronda 8: íconos de una familia profesional, trazo fino (2026-12-12, rama `r8-iconos`)
+
+Pedido de Sebas: que los íconos de deporte no los dibuje Claude a mano ("se nota... como si fuera Paint"); si hay que calcular algo, trazo muy fino y curvas naturales.
+
+- **Familia:** Hugeicons Free, estilo stroke-rounded, grilla 24, licencia MIT (verificada en el paquete `@hugeicons/core-free-icons` 4.5.0). Se compararon Phosphor, Tabler, Lucide, Solar, Material Symbols e IconPark: Hugeicons es la única con hockey sobre césped (palo con gancho y bocha; Phosphor, Lucide y Material traen hockey sobre hielo) y con trazo que se afina por CSS.
+- **Deportes:** tenis = TennisBall, fútbol = Football, rugby = AmericanFootball, hockey = Hockey, sin tocar. Pádel = TableTennisBat de la misma familia sin la línea de la goma y con siete agujeros en hexágono: la familia no trae pala de pádel. Descartadas: raqueta con cuerdas (a 28-40 px las cuerdas se empastan) y la TennisRacket de 4 agujeros (cabeza chica, se lee como cara).
+- **Resto del sprite, a la misma familia y mismo significado:** flechas, check, cruz, escudo, llave, gota, presupuesto (ahora recibo detallado: la tarjeta de crédito decía "pago" al lado de "sin cargo"), teléfono, ubicación, chat, reloj, lamparita, Instagram y el chevron del select del formulario. Quedan propios arena, rollo, bulto y estructura (la familia no los trae) y el glifo oficial de WhatsApp.
+- **Trazo:** base 1,5 (el de la familia). Hero 0,8 (1,3 px con el dibujo de 40 px; 0,95 en el celu), tabs 1, cinta 1,25, Por qué 1. Los agujeros de la pala van fijos a 1,7.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
