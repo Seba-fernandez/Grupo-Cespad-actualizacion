@@ -4,7 +4,11 @@
    Port en JS plano de dos piezas de Bagués (src/lib/flotante.js y
    src/lib/vidrioLiquido.js), adaptadas a CESPAD:
 
-   1. FLOTANTE. Los controles con ícono (.sport-panel-icon, .parq-nav)
+   Ronda 6: sólo las flechas del carrusel de Parquización (.parq-nav).
+   Los íconos del hero salieron: Sebas los quería quietos, como antes
+   del rediseño, y su hover vive entero en CSS.
+
+   1. FLOTANTE. Las flechas del carrusel (.parq-nav)
       se inclinan hacia el cursor cuando se acerca, suben y abren su
       sombra al pasar por encima, y un brillo sigue la luz. Escribe las
       variables --fx/--fy (px, van a `translate`), --el (sombra abierta),
@@ -27,7 +31,7 @@
 (function () {
   'use strict';
 
-  var SELECTOR = '.sport-panel-icon, .parq-nav';
+  var SELECTOR = '.parq-nav';
   var NS = 'http://www.w3.org/2000/svg';
 
   /* ---------------- 1. Lente del canto ---------------- */
