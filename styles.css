@@ -4761,3 +4761,34 @@ button {
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
 }
+
+/* 7. Parquización sin tarjeta, sobre nubes en movimiento (nubes.js).
+   El contenedor ya no lleva superficie ni relleno propio (venía de un
+   selector que arrastraba el de Nosotros): el texto flota sobre el
+   fondo, con una sombra suave para contrastar. Hasta que llega el
+   canvas, y sin WebGL, queda el fondo de siempre. */
+.parquizacion > .container {
+  position: relative;
+  z-index: 1;
+  padding-block: 0;
+  background-color: transparent;
+}
+
+.parquizacion .nubes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--transition-slow);
+  pointer-events: none;
+}
+
+.parquizacion .nubes.is-lista {
+  opacity: 1;
+}
+
+.parquizacion-text {
+  text-shadow: 0 1px 2px var(--vf-hondo), 0 2px 18px var(--vf-hondo);
+}

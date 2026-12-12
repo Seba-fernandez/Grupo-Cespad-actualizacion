@@ -937,6 +937,27 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
+   12b. NUBES DE PARQUIZACIÓN (Bloque 24)
+   nubes.js se descarga cuando Parquización está a 600 px de entrar.
+   Con ahorro de datos no se descarga y queda el fondo de siempre;
+   con "reducir movimiento" o en equipos chicos dibuja una imagen fija.
+   ------------------------------------------------------------ */
+(function initNubes() {
+  const seccion = $('#parquizacion');
+  if (!seccion || !('IntersectionObserver' in window)) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    const s = document.createElement('script');
+    s.src = 'nubes.js';
+    s.onload = () => window.Nubes && window.Nubes.crear(seccion);
+    document.head.append(s);
+  }, { rootMargin: '600px 0px' });
+  io.observe(seccion);
+})();
+
+/* ------------------------------------------------------------
    12. CANCHA VIVA (Bloque 14)
    El fondo animado de fibras de césped vive en cancha-viva.js y se
    descarga recién cuando la franja de cierre está a 600px de entrar
