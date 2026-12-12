@@ -1270,13 +1270,14 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
-   11c. HERO — aparición de la marca (DiaTextReveal, Ronda 6)
+   11c. HERO — aparición de la marca (DiaTextReveal, rondas 6 y 8)
    "Grupo CESPAD" aparece de cero, de izquierda a derecha, detrás de una
-   banda fina lima, verde y azul, una sola vez al cargar. El CSS (crítico
-   y styles.css, bloque 6) la tiene oculta mientras tanto; acá se espera
-   la fuente de títulos, se arman las capas y al terminar se vuelve a
-   texto plano. No depende de GSAP. Si no corre (reducir movimiento,
-   pestaña oculta, página ya bajada, fuente lenta) se muestra quieta.
+   banda ancha con un degradé pastel (violeta, rosa, durazno), una sola
+   vez al cargar. El CSS (crítico y styles.css, bloque 6) la tiene oculta
+   mientras tanto y hace todo el movimiento; acá se espera la fuente de
+   títulos, se arman las dos capas y al terminar se vuelve a texto plano.
+   No depende de GSAP. Si no corre (reducir movimiento, pestaña oculta,
+   página ya bajada, fuente lenta) se muestra quieta.
    ------------------------------------------------------------ */
 (function initHeroDia() {
   const marca = $('.hero .hero-brand');
@@ -1294,23 +1295,20 @@ function initCancha(section) {
 
   const armar = () => {
     const texto = marca.textContent;
-    const capa = (clase) => {
-      const ventana = document.createElement('span');
-      ventana.className = clase;
-      const letras = document.createElement('span');
-      letras.textContent = texto;
-      ventana.append(letras);
-      return ventana;
-    };
+    // Copia de color: el texto mismo, transparente, con el degradé adentro.
+    const color = document.createElement('span');
+    color.className = 'dia-c';
+    color.setAttribute('aria-hidden', 'true');
+    color.textContent = texto;
+    // Marca real: ventana que avanza con el texto adentro corrido al revés.
+    const real = document.createElement('span');
+    real.className = 'dia-v';
+    const letras = document.createElement('span');
+    letras.textContent = texto;
+    real.append(letras);
     const dia = document.createElement('span');
     dia.className = 'dia';
-    ['dia-c dia-c2', 'dia-c dia-c1', 'dia-c dia-c3'].forEach((clase) => {
-      const copia = capa(clase);
-      copia.setAttribute('aria-hidden', 'true');
-      dia.append(copia);
-    });
-    const real = capa('dia-v');
-    dia.append(real);
+    dia.append(color, real);
     real.addEventListener('animationend', function fin(e) {
       if (e.target !== real) return;
       real.removeEventListener('animationend', fin);
