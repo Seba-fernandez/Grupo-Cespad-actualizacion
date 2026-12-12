@@ -1155,6 +1155,11 @@
          3) un <symbol id="i-x"> en el sprite de arriba
          ============================================================ -->
     <section class="deportes bg-pasto" id="deportes" aria-label="Nuestras canchas por deporte">
+      <!-- Cancha pintada de fondo (§2.21): media cancha del deporte activo, vista desde
+           arriba. Sin JS queda la de pádel; main.js suma los demás deportes. -->
+      <div class="deportes-cancha" aria-hidden="true">
+        <div data-cancha="padel" class="is-on"><svg focusable="false" viewBox="-0.1 -0.1 10.2 80" preserveAspectRatio="xMinYMin slice"><path d="M0 0H10" pathLength="1"/><path d="M0 0V10" pathLength="1"/><path d="M10 0V10" pathLength="1"/><path d="M0 3.05H10" pathLength="1"/><path d="M5 2.85V10" pathLength="1"/><path d="M0 10H10" pathLength="1"/></svg></div>
+      </div>
       <div class="container">
 
         <div class="section-header">
