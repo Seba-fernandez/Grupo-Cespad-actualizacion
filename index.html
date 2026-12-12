@@ -241,6 +241,13 @@
       --cielo-sombra: #5f7aa0;
       --cielo-velo: rgba(6, 16, 31, 0.4);
 
+      /* Proyectos (ronda 6): mismos valores que styles.css. */
+      --foto-zoom: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      --visor-dur: 500ms;
+      --visor-curva: cubic-bezier(0.65, 0, 0.35, 1);
+      --visor-fundido: 180ms;
+      --visor-velo: rgba(8, 12, 9, 0.28);
+
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --transition-fast: 0.2s ease;
       --transition-normal: 0.4s ease;
@@ -1884,30 +1891,99 @@
     </section>
 
     <!-- ============================================================
-         PROYECTOS
-         PARA ACTIVAR: 1) subí las fotos a img/proyectos/ como .webp
-                       2) borrá los <img> que te sobren
-                       3) borrá la palabra hidden de la línea de abajo
-         Ojo: si activás la sección sin subir las fotos, quedan imágenes
-         rotas en producción, que es peor que no tener la sección.
+         PROYECTOS — tiras de fotos que corren (Simple Marquee de Fancy
+         Components, rehecho en vanilla en proyectos.js; ver §2 de
+         docs/DECISIONES.md). Tres tiras en direcciones alternadas: frenan
+         al pasar el mouse, aceleran con el scroll y, con un clic (o Enter),
+         la foto se abre grande sobre un velo borroso.
+
+         VISTA PREVIA: la sección sigue oculta. Para verla sin publicarla,
+         abrí la página con ?ver=proyectos al final de la dirección
+         (por ejemplo /?ver=proyectos): main.js le saca el hidden a la
+         sección y al link del menú sólo en esa visita.
+
+         FOTOS DE PRUEBA: las 12 de img/proyectos/ son de prueba. Sebas
+         tiene que confirmar cuáles son obras reales de CESPAD y escribir
+         su alt real; los alt de ahora sólo describen lo que se ve.
+
+         PARA ACTIVAR: 1) por cada foto, subí el original a img/proyectos/
+                          (.webp, lado largo de 1600 px o más) y sus dos
+                          recortes a img/proyectos/tira/ (-s: cubre
+                          320x214; -m: cubre 576x384). Los arma
+                          herramientas/fotos/recortes_proyectos.py.
+                       2) en cada botón, data-grande, data-ancho y
+                          data-alto son el original; width y height del
+                          img, el recorte -m.
+                       3) una tira por fila, idealmente 4 o 5 fotos cada
+                          una; la cantidad puede variar entre tiras.
+                       4) borrá la palabra hidden de la sección y del
+                          link "Proyectos" del menú.
          ============================================================ -->
-    <section class="proyectos cv-auto" id="proyectos" aria-label="Nuestros proyectos" hidden>
+    <section class="proyectos cv-auto" id="proyectos" aria-labelledby="proyectos-titulo" hidden>
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title" data-reveal>Canchas instaladas en toda Argentina</h2>
+          <h2 class="section-title" id="proyectos-titulo" data-reveal>Canchas instaladas en toda Argentina</h2>
           <p class="section-desc" data-reveal data-reveal-delay="1">
             Cada obra habla por nosotros. Un recorrido por algunos de los proyectos que
             instalamos en clubes, casas y espacios públicos.
           </p>
         </div>
+      </div>
 
-        <div class="masonry">
-          <img src="img/proyectos/proyecto-01.webp" alt="[Cliente, deporte y ubicación del proyecto 1]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-02.webp" alt="[Cliente, deporte y ubicación del proyecto 2]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-03.webp" alt="[Cliente, deporte y ubicación del proyecto 3]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-04.webp" alt="[Cliente, deporte y ubicación del proyecto 4]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-05.webp" alt="[Cliente, deporte y ubicación del proyecto 5]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-06.webp" alt="[Cliente, deporte y ubicación del proyecto 6]" width="800" height="600" loading="lazy" decoding="async" />
+      <div class="tiras" data-tiras>
+        <div class="tira" data-direccion="izquierda">
+          <div class="tira-pista">
+            <div class="tira-grupo">
+              <button class="tira-foto" type="button" data-i="0" data-grande="img/proyectos/predio1.webp" data-ancho="1200" data-alto="630" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio1-m.webp" srcset="img/proyectos/tira/predio1-s.webp 408w, img/proyectos/tira/predio1-m.webp 731w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="731" height="384" alt="Cancha de pádel azul bajo techo con un jugador de remera naranja en primer plano" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="1" data-grande="img/proyectos/techada2.webp" data-ancho="570" data-alto="746" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada2-m.webp" srcset="img/proyectos/tira/techada2-s.webp 320w, img/proyectos/tira/techada2-m.webp 570w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="570" height="746" alt="Cancha de pádel azul bajo una estructura de arcos metálicos y lona blanca" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="2" data-grande="img/proyectos/predio3.webp" data-ancho="1200" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio3-m.webp" srcset="img/proyectos/tira/predio3-s.webp 320w, img/proyectos/tira/predio3-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="768" alt="Predio techado con varias canchas de pádel color terracota, visto desde un entrepiso" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="3" data-grande="img/proyectos/techada5.webp" data-ancho="780" data-alto="520" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada5-m.webp" srcset="img/proyectos/tira/techada5-s.webp 321w, img/proyectos/tira/techada5-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="384" alt="Dos canchas de pádel de vidrio con césped celeste, separadas por un pasillo" loading="lazy" decoding="async" draggable="false" />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="tira" data-direccion="derecha">
+          <div class="tira-pista">
+            <div class="tira-grupo">
+              <button class="tira-foto" type="button" data-i="0" data-grande="img/proyectos/techada1.webp" data-ancho="640" data-alto="637" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada1-m.webp" srcset="img/proyectos/tira/techada1-s.webp 320w, img/proyectos/tira/techada1-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="573" alt="Cancha de pádel azul bajo un techo de madera con claraboyas" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="1" data-grande="img/proyectos/predio_bar.webp" data-ancho="684" data-alto="979" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio_bar-m.webp" srcset="img/proyectos/tira/predio_bar-s.webp 320w, img/proyectos/tira/predio_bar-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="824" alt="Zona de bar con sillones junto a canchas de pádel de césped verde" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="2" data-grande="img/proyectos/techada4.webp" data-ancho="1200" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada4-m.webp" srcset="img/proyectos/tira/techada4-s.webp 320w, img/proyectos/tira/techada4-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="768" alt="Hilera de canchas de pádel azules vista desde la red" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="3" data-grande="img/proyectos/predio4.webp" data-ancho="1000" data-alto="1250" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio4-m.webp" srcset="img/proyectos/tira/predio4-s.webp 320w, img/proyectos/tira/predio4-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="720" alt="Cancha de pádel de vidrio con césped oscuro dentro de un galpón de piso claro" loading="lazy" decoding="async" draggable="false" />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="tira" data-direccion="izquierda">
+          <div class="tira-pista">
+            <div class="tira-grupo">
+              <button class="tira-foto" type="button" data-i="0" data-grande="img/proyectos/techada3.webp" data-ancho="1200" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada3-m.webp" srcset="img/proyectos/tira/techada3-s.webp 320w, img/proyectos/tira/techada3-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="768" alt="Cancha de pádel azul rodeada de césped verde en un galpón" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="1" data-grande="img/proyectos/predio2.webp" data-ancho="900" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio2-m.webp" srcset="img/proyectos/tira/predio2-s.webp 320w, img/proyectos/tira/predio2-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="1024" alt="Canchas de pádel de césped azul con bordes rosados en un predio techado" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="2" data-grande="img/proyectos/techada6.webp" data-ancho="760" data-alto="929" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada6-m.webp" srcset="img/proyectos/tira/techada6-s.webp 320w, img/proyectos/tira/techada6-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="704" alt="Varias canchas de pádel azules bajo una carpa de arcos, vistas desde una escalera" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="3" data-grande="img/proyectos/techada7.webp" data-ancho="1200" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada7-m.webp" srcset="img/proyectos/tira/techada7-s.webp 320w, img/proyectos/tira/techada7-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="768" alt="Cancha de pádel azul con borde naranja y dos jugadores" loading="lazy" decoding="async" draggable="false" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
