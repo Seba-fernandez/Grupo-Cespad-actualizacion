@@ -904,7 +904,7 @@ function initCancha(section) {
   };
   document.fonts.ready.then(() => {
     if (window.scrollY > window.innerHeight / 2) return;
-    partir($('.hero-brand', hero), 'chars', { x: -40 }, 0, 0.03, 0.9);
+    // La marca entra con el barrido de color (11c), no con letras.
     partir($('.hero-kicker', hero), 'words,chars', { x: -28 }, 0.3, 0.014, 0.8);
     partir($('.hero-subtitle', hero), 'words', { x: 36 }, 0.65, 0.07, 0.8);
     const resto = [$('.btn', hero), ...$$('.hero .sport-panel-content')].filter(Boolean);
@@ -914,6 +914,26 @@ function initCancha(section) {
       clearProps: 'transform,opacity', onComplete: () => conTransicion(resto),
     });
   });
+})();
+
+/* ------------------------------------------------------------
+   11c. HERO — barrido de color en la marca (Bloque 24)
+   Técnica de DiaTextReveal (Magic UI) rehecha en CSS: una banda lima,
+   verde y azul cruza "Grupo CESPAD" y la deja en tiza. El CSS vive en
+   el crítico y en styles.css; acá sólo se prende y se apaga la clase.
+   No depende de GSAP. Sin JS o con "reducir movimiento" no corre.
+   ------------------------------------------------------------ */
+(function initHeroDia() {
+  if (REDUCED_MOTION) return;
+  const marca = $('.hero .hero-brand');
+  if (!marca) return;
+  const arrancar = () => {
+    if (window.scrollY > window.innerHeight / 2) return;
+    marca.addEventListener('animationend', () => marca.classList.remove('dia'), { once: true });
+    marca.classList.add('dia');
+  };
+  if (document.fonts) document.fonts.ready.then(arrancar);
+  else arrancar();
 })();
 
 /* ------------------------------------------------------------
