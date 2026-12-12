@@ -2138,7 +2138,7 @@ button {
 
 .tira-foto {
   flex-shrink: 0;
-  width: clamp(10rem, 20vw, 18rem);
+  width: clamp(10rem, 18vw, 16rem);
   aspect-ratio: 3 / 2;
   margin-inline: clamp(var(--space-8), 1.1vw, var(--space-16));
   padding: 0;
