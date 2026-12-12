@@ -523,6 +523,31 @@ real, y las nubes animadas: en el navegador remoto WebGL pinta negro y se vio
 el respaldo quieto. Capturas antes/después fuera del repo (carpeta del proyecto
 `cespad-ronda5/`).
 
+### 2.23 Ronda 6: la cancha de Deportes con textura de cal (2026-12-12, rama `r6-cancha`)
+
+Pedido de Sebas: "el efecto de la cancha background pintada tiene que tener la
+texturita que usaste en el 'tu cancha, lista para jugar'".
+
+- **Igual que las tiras del cierre:** trazo de 6 px (las tiras webp miden 8 px
+  con unos 6,2 px de pintura), color tiza `--color-text` (#ebebe5, el blanco de
+  las tiras), borde corrido hasta 1,25 px y grano en la opacidad. Los puntos
+  conservan su diámetro (1,75 veces el trazo, unos 10,5 px como antes).
+- **Técnica elegida: máscara fija.** `main.js` (`tizaMascara`, dentro de
+  `initCancha`) arma por deporte un SVG-imagen con la cancha entera pasada por
+  ruido (feTurbulence + feDisplacementMap + grano por feColorMatrix) y lo pone
+  de `mask-image` del `<svg>`; se rehace sólo cuando cambia el ancho. El trazo
+  animado va 3 px más ancho debajo y sólo destapa la máscara: el dibujado de
+  arriba hacia abajo y el cambio de tab quedan iguales.
+- **Descartado: el filtro SVG en vivo sobre la capa.** Medido en el navegador
+  remoto (raster por software, 1440 x 900, fútbol, 1,5 s después del clic):
+  sin textura 54,7 fps; filtro en vivo 40,9; máscara fija 47,5 y 48,8 (sin
+  textura en el mismo build: 54,7, 52,1 y 57,4). El filtro recalculaba el ruido
+  en cada cuadro del dibujado. También descartada una máscara de grano en
+  mosaico: no da borde irregular, sólo agujeros dentro de la línea.
+- **No medido:** fps en una máquina con GPU ni con CPU 4x de DevTools (no hay
+  navegador local); los números de arriba son del navegador remoto, sirven
+  para comparar entre sí, no con los 58,7 de §2.21.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

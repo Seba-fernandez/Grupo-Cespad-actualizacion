@@ -4702,7 +4702,8 @@ button {
    panel la tapa donde apoya. Al cambiar de deporte la anterior se va al
    instante (sin desvanecido: medido 58,7 fps contra 54 con fundido, §2.21)
    y la nueva se pinta de arriba hacia abajo. Código guardado en
-   docs/fase-4/cancha-pintada/. */
+   docs/fase-4/cancha-pintada/. Textura de cal como las tiras del cierre
+   (§2.23): ver la máscara en .deportes-cancha svg. */
 .deportes-cancha {
   position: absolute;
   inset: var(--cancha-top, 0) 0 0;
