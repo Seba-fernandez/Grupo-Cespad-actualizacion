@@ -1109,7 +1109,7 @@ function initCancha(section) {
   const q = new URLSearchParams(location.search);
   if (!q.has('fps')) return;
   const capa = document.querySelector('.deportes-cancha');
-  if (q.has('sinfiltro') && capa) capa.style.filter = 'none';
+  if (q.has('sinfiltro') && capa) document.head.insertAdjacentHTML('beforeend', '<style>.deportes-cancha svg{-webkit-mask-image:none!important;mask-image:none!important}</style>');
   const res = [];
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.deportes-tab')) return;
