@@ -19,6 +19,10 @@ motivo al lado para que no se deshaga sin querer.
 - `prefers-reduced-motion`: sin movimiento, todo visible y usable. El JS de `initMovimiento` ni siquiera arranca.
 - Una aparición nunca esconde lo que ya está en pantalla (ronda 7, `DECISIONES.md` §2.26). Se esconde sólo lo de abajo, recién con la página ubicada (ancla, recarga); lo que llega de golpe (menú, salto, subir) aparece directo. Porque al cargar en un ancla el contenido desaparecía y volvía a entrar.
 - Nada de `content-visibility` en secciones visibles: con el alto estimado, el menú y las anclas erraban el destino (hasta 1468 px en celu).
+- `body` va con `overflow-x: clip`, no `hidden` (ronda 8, `DECISIONES.md` §2.33). Con `html` y `body` en hidden el body es una caja con scroll que nunca scrollea: todo `view()` la toma de referencia y queda quieto (pasaba en compu) y `sticky` no se pega.
+- Las cartas (bloque 23 de `styles.css`) mueven sólo la sección que se hunde, nunca la que entra: así el destino de un link nunca está corrido. Esquinas, filo y sombra son quietos; lo único atado al scroll es `transform` de la sección y `opacity` de su velo.
+- Los links internos no usan el smooth del navegador: `irA` (main.js 03c) mide el destino en cada cuadro con `offsetTop` (sin transform). Si sumás un link o un botón que baja a una sección, con `href="#id"` alcanza; para hacerlo desde JS, `irA(elemento)`.
+- El hero entra en una sola partitura desde el cuadro en que arranca la marca (evento `cespad:hero`); no vuelvas a colgar animaciones de `document.fonts.ready`, que espera todas las fuentes.
 - Si tocás el hero o el header en `styles.css`, tocá también el CSS crítico de `index.html`. Si no coinciden, el hero se acomoda de golpe cuando llega `styles.css` (eso era el CLS de 0,06 que tenía `main`).
 
 ## 2. Qué se mueve y cómo (Bloque 13)
@@ -34,6 +38,9 @@ motivo al lado para que no se deshaga sin querer.
 | Apretado acolchonado | Todos los botones | Se hunden a 0,97 en 120 ms y vuelven en 460 ms | Sí |
 | Luz de cursor | Por qué elegirnos, Comparativa | Un halo verde sigue al mouse dentro de la tarjeta | No |
 | Línea del proceso | Proceso | Se dibuja de un número al siguiente cuando aparece el paso | Sí |
+| Cartas (ronda 8) | Todas las secciones | La siguiente sube con esquinas redondeadas y sombra; la anterior baja un 16 % de pantalla más lento, se achica al 94 % y se apaga al 55 %, atado al scroll (`view()`, rango `exit`) | Sí |
+| Viaje a las anclas (ronda 8) | Menú, botones, flecha, footer, íconos del hero | Deslizamiento propio de 0,45 a 1,3 s, ease-in-out cúbica, llega pegado al header | Sí |
+| Microinteracciones (ronda 8) | Foco, menú, logo, links, campos, errores, WhatsApp, Instagram, flecha, pausa | Aro que crece, raya que entra, apretón de 120 ms y vuelta con `--soltar`, colores en 240 ms | Sí (sin hover) |
 
 Las fotos de los tabs son las mismas del hero (`img/aereo-*.webp`), que ya
 están en caché cuando se llega a Deportes: **no suman descarga**.
