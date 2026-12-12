@@ -4589,3 +4589,102 @@ button {
   .deportes-tab:hover .deportes-tab-label,
   .deportes-tab.is-active .deportes-tab-label { transform: none; }
 }
+
+/* 4. Formulario en tres pasos (Bloque 24). Antes eran siete campos en
+   fila india y la columna pasaba el alto de la pantalla. Ahora: tres
+   bloques con número (tus datos, tu proyecto, contanos más), campos
+   cortos de a dos y el comentario en tres renglones. Vuelve la tarjeta
+   que tenía main, con la identidad nueva: superficie, radio md, línea
+   lima sólo en el campo con foco. Mismos campos, mismo WhatsApp. */
+.form {
+  gap: var(--space-24);
+  padding: clamp(var(--space-20), 3vw, var(--space-32));
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.form-paso {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-paso + .form-paso {
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--hairline);
+}
+
+.form-paso-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: 0;
+  margin-bottom: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.form-paso-titulo .label-opcional {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.form-paso-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+  font-stretch: 125%;
+  font-weight: 900;
+  font-style: normal;
+  color: var(--color-accent);
+}
+
+.form-fila {
+  display: grid;
+  gap: var(--space-16);
+  align-items: end;
+}
+
+@media (min-width: 600px) {
+  .form-fila {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.form-group {
+  gap: var(--space-8);
+}
+
+.form-error:empty {
+  min-height: 0;
+}
+
+.form-textarea {
+  min-height: 0;
+}
+
+/* En compu la columna del formulario gana ancho: con dos campos por
+   renglón necesita unos 560 px para que los rótulos no se partan. */
+@media (min-width: 992px) {
+  .contacto-inner {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-48);
+  }
+}

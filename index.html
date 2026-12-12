@@ -1750,83 +1750,92 @@
         </div>
 
         <form class="form" id="contact-form" novalidate data-reveal="der" data-reveal-delay="1">
-          <div class="form-group">
-            <label class="form-label" for="nombre">
-              Nombre completo <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <input class="form-input" type="text" id="nombre" name="nombre" autocomplete="name" required
-              aria-required="true" aria-describedby="err-nombre" />
-            <span class="form-error" id="err-nombre" role="alert"></span>
-          </div>
+          <fieldset class="form-paso">
+            <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">1</span>Tus datos</legend>
+            <div class="form-fila">
+              <div class="form-group">
+                <label class="form-label" for="nombre">
+                  Nombre completo <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input class="form-input" type="text" id="nombre" name="nombre" autocomplete="name" required
+                  aria-required="true" aria-describedby="err-nombre" />
+                <span class="form-error" id="err-nombre" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ciudad">
+                  Ciudad / Localidad <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input class="form-input" type="text" id="ciudad" name="ciudad" autocomplete="address-level2" required
+                  aria-required="true" aria-describedby="err-ciudad" />
+                <span class="form-error" id="err-ciudad" role="alert"></span>
+              </div>
+            </div>
+          </fieldset>
 
-          <div class="form-group">
-            <label class="form-label" for="ciudad">
-              Ciudad / Localidad <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <input class="form-input" type="text" id="ciudad" name="ciudad" autocomplete="address-level2" required
-              aria-required="true" aria-describedby="err-ciudad" />
-            <span class="form-error" id="err-ciudad" role="alert"></span>
-          </div>
+          <fieldset class="form-paso">
+            <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">2</span>Tu proyecto</legend>
+            <div class="form-fila">
+              <div class="form-group">
+                <label class="form-label" for="deporte">
+                  ¿Qué tipo de cancha te interesa? <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <select class="form-input form-select" id="deporte" name="deporte" required aria-required="true"
+                  aria-describedby="err-deporte">
+                  <option value="">Elegí una opción</option>
+                  <option value="Fútbol">Fútbol</option>
+                  <option value="Pádel">Pádel</option>
+                  <option value="Tenis">Tenis</option>
+                  <option value="Rugby">Rugby</option>
+                  <option value="Hockey">Hockey</option>
+                  <option value="Parquización / Espacios verdes">Parquización / Espacios verdes</option>
+                  <option value="Otro">Otro / No lo sé aún</option>
+                </select>
+                <span class="form-error" id="err-deporte" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="proyecto">
+                  Tipo de proyecto <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <select class="form-input form-select" id="proyecto" name="proyecto" required aria-required="true"
+                  aria-describedby="err-proyecto">
+                  <option value="">Elegí una opción</option>
+                  <option value="Club / complejo deportivo">Club / complejo deportivo</option>
+                  <option value="Casa particular">Casa particular</option>
+                  <option value="Jardín / bar / espacio urbano">Jardín / bar / espacio urbano</option>
+                  <option value="Municipio / institución">Municipio / institución</option>
+                  <option value="Otro">Otro</option>
+                </select>
+                <span class="form-error" id="err-proyecto" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="etapa">
+                  ¿En qué etapa estás? <span class="label-opcional">(opcional)</span>
+                </label>
+                <select class="form-input form-select" id="etapa" name="etapa">
+                  <option value="">Elegí una opción</option>
+                  <option value="Recién explorando ideas">Recién explorando ideas</option>
+                  <option value="Comparando presupuestos">Comparando presupuestos</option>
+                  <option value="Listo para avanzar">Listo para avanzar</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="espacio">
+                  Espacio aproximado disponible <span class="label-opcional">(opcional)</span>
+                </label>
+                <input class="form-input" type="text" id="espacio" name="espacio" placeholder="Ej: 20m x 10m" />
+              </div>
+            </div>
+          </fieldset>
 
-          <div class="form-group">
-            <label class="form-label" for="deporte">
-              ¿Qué tipo de cancha te interesa? <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <select class="form-input form-select" id="deporte" name="deporte" required aria-required="true"
-              aria-describedby="err-deporte">
-              <option value="">Elegí una opción</option>
-              <option value="Fútbol">Fútbol</option>
-              <option value="Pádel">Pádel</option>
-              <option value="Tenis">Tenis</option>
-              <option value="Rugby">Rugby</option>
-              <option value="Hockey">Hockey</option>
-              <option value="Parquización / Espacios verdes">Parquización / Espacios verdes</option>
-              <option value="Otro">Otro / No lo sé aún</option>
-            </select>
-            <span class="form-error" id="err-deporte" role="alert"></span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="proyecto">
-              Tipo de proyecto <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <select class="form-input form-select" id="proyecto" name="proyecto" required aria-required="true"
-              aria-describedby="err-proyecto">
-              <option value="">Elegí una opción</option>
-              <option value="Club / complejo deportivo">Club / complejo deportivo</option>
-              <option value="Casa particular">Casa particular</option>
-              <option value="Jardín / bar / espacio urbano">Jardín / bar / espacio urbano</option>
-              <option value="Municipio / institución">Municipio / institución</option>
-              <option value="Otro">Otro</option>
-            </select>
-            <span class="form-error" id="err-proyecto" role="alert"></span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="etapa">
-              ¿En qué etapa estás? <span class="label-opcional">(opcional)</span>
-            </label>
-            <select class="form-input form-select" id="etapa" name="etapa">
-              <option value="">Elegí una opción</option>
-              <option value="Recién explorando ideas">Recién explorando ideas</option>
-              <option value="Comparando presupuestos">Comparando presupuestos</option>
-              <option value="Listo para avanzar">Listo para avanzar</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="espacio">
-              Espacio aproximado disponible <span class="label-opcional">(opcional)</span>
-            </label>
-            <input class="form-input" type="text" id="espacio" name="espacio" placeholder="Ej: 20m x 10m" />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="mensaje">
-              Comentario <span class="label-opcional">(opcional)</span>
-            </label>
-            <textarea class="form-input form-textarea" id="mensaje" name="mensaje" rows="4"></textarea>
-          </div>
+          <fieldset class="form-paso">
+            <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">3</span>Contanos más <span class="label-opcional">(opcional)</span></legend>
+            <div class="form-group">
+              <label class="form-label" for="mensaje">
+                Comentario
+              </label>
+              <textarea class="form-input form-textarea" id="mensaje" name="mensaje" rows="3"></textarea>
+            </div>
+          </fieldset>
 
           <button type="submit" class="btn btn--primary btn--full">Enviar consulta por&nbsp;WhatsApp</button>
         </form>
