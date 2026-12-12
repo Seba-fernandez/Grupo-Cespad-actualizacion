@@ -1672,10 +1672,3 @@ function initCancha(section) {
   // Lo mismo con los tabs y los colores de césped de Deportes.
   $$('.btn--primary, .deportes-tabs, .deporte-colores').forEach((b) => ioBotones.observe(b));
 })();
-
-// DIAG temporal (ronda 8): se borra antes de cerrar la rama.
-if (/[?&]diag\b/.test(location.search)) {
-  const s = document.createElement('script');
-  s.src = 'diag.js';
-  document.head.append(s);
-}

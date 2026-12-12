@@ -5624,6 +5624,12 @@ button {
    toda carta mide al menos una pantalla, al llegar a una sección por el
    menú su "exit" todavía no empezó: la sección destino nunca está corrida.
    Contacto no se hunde (abajo sólo viene el footer). */
+/* Se achica desde su borde de abajo (también en el respaldo de main.js). */
+:is(.hero, .nosotros, .deportes, .parquizacion, .por-que, .comparativa,
+    .proceso, .insumos, .proyectos, .testimonios, .cierre) {
+  transform-origin: 50% 100%;
+}
+
 .carta-velo {
   position: absolute;
   inset: 0;
@@ -5637,7 +5643,6 @@ button {
   @media (prefers-reduced-motion: no-preference) {
     :is(.hero, .nosotros, .deportes, .parquizacion, .por-que, .comparativa,
         .proceso, .insumos, .proyectos, .testimonios, .cierre) {
-      transform-origin: 50% 100%;
       animation: carta-hunde linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 100%;
