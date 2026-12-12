@@ -816,6 +816,14 @@
       .hero-brand:not(.dia-listo) {
         animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
       }
+
+      /* Ronda 8 (DECISIONES §2.33): el resto del hero también espera, así
+         entra todo en una sola secuencia con la marca (main.js 11b pone
+         .hero-listo en el cuadro en que arranca). Mismo respaldo a los 3 s.
+         De la flecha se oculta el dibujo: la flecha ya tiene su latido. */
+      .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+        animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
+      }
     }
 
     @keyframes dia-respaldo {

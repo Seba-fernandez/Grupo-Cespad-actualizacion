@@ -5398,6 +5398,11 @@ button {
   .hero-brand:not(.dia-listo) {
     animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
   }
+
+  /* Ronda 8 (§2.33): el resto del hero espera a la marca (espejo del crítico). */
+  .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+    animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
+  }
 }
 
 @keyframes dia-respaldo {

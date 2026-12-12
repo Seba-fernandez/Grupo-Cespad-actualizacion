@@ -96,6 +96,9 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 // "reducir movimiento" no se oculta ni se anima nada: todo queda visible.
 const GSAP_OK = !REDUCED_MOTION && !!(window.gsap && window.SplitText);
 if (GSAP_OK) gsap.registerPlugin(SplitText);
+// Ronda 8: con "reducir movimiento" las apariciones son sólo un fundido
+// corto (sin subir ni correrse, sin partir títulos). Sin GSAP, nada.
+const FUNDIDO = REDUCED_MOTION && !!window.gsap;
 // Las piezas con transition en CSS pelean con GSAP cuadro a cuadro: se apaga
 // mientras corre y se devuelve al terminar (clearProps deja el CSS original).
 const sinTransicion = (els) => els.forEach((e) => { e.style.transition = 'none'; });
@@ -149,7 +152,7 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
 
   // Texto y tarjetas: 10 px de subida y fundido; izq/der entran desde su lado.
   const DESDE = { izq: { x: -14 }, der: { x: 14 } };
-  const conGsap = (el) => GSAP_OK && 'reveal' in el.dataset && !titulos.has(el);
+  const conGsap = (el) => (GSAP_OK || FUNDIDO) && 'reveal' in el.dataset && !titulos.has(el);
   const pendientes = new Set(); // escondidos, esperando entrar
 
   const esconder = (el) => {
@@ -170,7 +173,7 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
       });
     } else if (conGsap(el)) {
       sinTransicion([el]);
-      gsap.set(el, { opacity: 0, ...(DESDE[el.dataset.reveal] || { y: 10 }) });
+      gsap.set(el, { opacity: 0, ...(FUNDIDO ? {} : DESDE[el.dataset.reveal] || { y: 10 }) });
     }
   };
 
@@ -209,8 +212,8 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
       gsap.killTweensOf(el);
       if (animado) {
         gsap.to(el, {
-          opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out',
-          delay: Number(el.dataset.revealDelay || 0) * 0.08,
+          opacity: 1, x: 0, y: 0, duration: FUNDIDO ? 0.3 : 0.7, ease: 'power2.out',
+          delay: FUNDIDO ? 0 : Number(el.dataset.revealDelay || 0) * 0.08,
           clearProps: 'transform,opacity',
           onComplete: () => conTransicion([el]),
         });
@@ -1402,17 +1405,28 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
-   11b. HERO — aparición con GSAP + SplitText
-   El texto ya está en el HTML y se ve (LCP). Recién con las fuentes
-   listas se parte y se oculta en el mismo cuadro en que arranca la
-   animación. Marca y kicker letra por letra desde la izquierda,
-   bajada por palabras desde la derecha, botón e íconos al final.
-   Sólo transform y opacity; al terminar se revierte a texto plano.
+   11b. HERO — aparición coordinada (ronda 8, DECISIONES §2.33)
+   Todo el hero arranca en el MISMO cuadro que el barrido de la marca
+   (11c avisa con el evento cespad:hero), así la secuencia es idéntica en
+   cualquier equipo y red: antes la marca esperaba su fuente y el resto
+   esperaba document.fonts.ready (todas las fuentes), y en un celu lento
+   el kicker podía entrar medio segundo después de la marca.
+   Mientras tanto el CSS crítico tiene kicker, bajada, botón, íconos y
+   flecha ocultos (como la marca); si main.js no llega, aparecen solos a
+   los --dia-espera. Partitura, en segundos desde que arranca la marca
+   (el barrido dura 1,5 y cruza el medio del texto a los 0,75):
+     0,35  kicker letra por letra desde la izquierda, detrás del barrido
+     0,70  bajada palabra por palabra desde la derecha
+     1,05  botón; 1,15 los cinco íconos de a 60 ms; 1,60 la flecha
+   Todo termina a los 2,1 s. Sólo transform y opacity; al terminar el
+   texto vuelve a ser texto plano. Si la marca no se anima (reducir
+   movimiento, fuente lenta, página ya bajada) todo aparece quieto.
    ------------------------------------------------------------ */
 (function initHeroAnim() {
-  if (!GSAP_OK || !document.fonts) return;
+  const seccion = $('#hero');
   const hero = $('.hero-content');
-  if (!hero) return;
+  if (!seccion || !hero) return;
+  const listo = () => seccion.classList.add('hero-listo');
   const partir = (el, type, desde, delay, stagger, duration) => {
     if (!el) return;
     SplitText.create(el, {
@@ -1425,18 +1439,24 @@ function initCancha(section) {
       },
     });
   };
-  document.fonts.ready.then(() => {
-    if (window.scrollY > window.innerHeight / 2) return;
-    // La marca entra con el barrido de color (11c), no con letras.
-    partir($('.hero-kicker', hero), 'words,chars', { x: -28 }, 0.3, 0.014, 0.8);
-    partir($('.hero-subtitle', hero), 'words', { x: 36 }, 0.65, 0.07, 0.8);
-    const resto = [$('.btn', hero), ...$$('.hero .sport-panel-content')].filter(Boolean);
-    sinTransicion(resto);
-    gsap.from(resto, {
-      opacity: 0, y: 10, duration: 0.7, delay: 1.1, ease: 'power2.out', stagger: 0.05,
-      clearProps: 'transform,opacity', onComplete: () => conTransicion(resto),
-    });
-  });
+  document.addEventListener('cespad:hero', (e) => {
+    if (!e.detail.animado || !GSAP_OK) { listo(); return; }
+    partir($('.hero-kicker', hero), 'words,chars', { x: -28 }, 0.35, 0.012, 0.8);
+    partir($('.hero-subtitle', hero), 'words', { x: 36 }, 0.7, 0.06, 0.8);
+    const boton = $('.btn', hero);
+    const iconos = $$('.hero .sport-panel-content');
+    const flecha = $('.hero .scroll-arrow');
+    const todos = [boton, ...iconos].filter(Boolean);
+    sinTransicion(todos);
+    const desde = { opacity: 0, y: 10, duration: 0.7, ease: 'power2.out', clearProps: 'transform,opacity' };
+    if (boton) gsap.from(boton, { ...desde, delay: 1.05 });
+    if (iconos.length) gsap.from(iconos, { ...desde, delay: 1.15, stagger: 0.06 });
+    // La flecha tiene su latido en transform: acá sólo el fundido.
+    if (flecha) gsap.from($('.icon', flecha), { opacity: 0, duration: 0.6, delay: 1.6, ease: 'power1.out', clearProps: 'opacity' });
+    gsap.delayedCall(2.2, () => conTransicion(todos));
+    // Los estados iniciales ya están puestos: recién ahora se saca el ocultado del CSS.
+    listo();
+  }, { once: true });
 })();
 
 /* ------------------------------------------------------------
@@ -1452,7 +1472,8 @@ function initCancha(section) {
 (function initHeroDia() {
   const marca = $('.hero .hero-brand');
   if (!marca) return;
-  const mostrar = () => marca.classList.add('dia-listo');
+  const avisar = (animado) => document.dispatchEvent(new CustomEvent('cespad:hero', { detail: { animado } }));
+  const mostrar = () => { marca.classList.add('dia-listo'); avisar(false); };
   // Sin "scripting" el CSS no la ocultó: no hay aparición que hacer.
   if (REDUCED_MOTION || !document.fonts ||
       !window.matchMedia('(scripting: enabled)').matches) { mostrar(); return; }
@@ -1485,12 +1506,16 @@ function initCancha(section) {
       marca.textContent = texto;
     });
     marca.replaceChildren(dia);
-    mostrar();
+    marca.classList.add('dia-listo');
+    avisar(true); // 11b arranca el resto del hero en este mismo cuadro
   };
 
-  const fuente = document.fonts
-    .load('italic 900 1em "Sofia Sans Extra Condensed"')
-    .then((caras) => caras.length > 0, () => false);
+  // Las dos fuentes del hero: la de la marca y la de kicker y bajada
+  // (11b las parte en letras y palabras: con la de respaldo se correrían).
+  const fuente = Promise.all([
+    document.fonts.load('italic 900 1em "Sofia Sans Extra Condensed"'),
+    document.fonts.load('600 1em "Sofia Sans"'),
+  ]).then((caras) => caras.every((c) => c.length > 0), () => false);
   const reloj = new Promise((ok) => {
     setTimeout(() => ok(false), Math.max(0, tope - performance.now()));
   });
