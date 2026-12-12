@@ -4953,6 +4953,181 @@ button {
   }
 }
 
+/* 4b. Formulario de a un paso en el celu (Ronda 7, DECISIONES §2.27).
+   Hasta 767 px y con JS (main.js, módulo 07, pone .form--pasos): un paso
+   por vez en una tarjeta del alto de la pantalla menos el header, con
+   Atrás y "Paso n de 3" arriba, barra de tres tramos y el botón principal
+   pegado abajo, al alcance del pulgar. Sin JS, en tablet y en compu no
+   aplica nada de esto y se ven los tres pasos juntos, como antes. */
+.form-acciones {
+  display: grid;
+}
+
+.form-siguiente-icono {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@media (max-width: 767px) {
+  /* Para que el pie pueda quedar pegado abajo: con overflow-x: hidden el
+     body pasa a ser una caja con scroll propio que nunca scrollea, y
+     position: sticky no tiene contra qué pegarse. clip recorta igual sin
+     crear esa caja. Donde no hay clip (Safari < 16) queda hidden y el pie
+     va al final de la tarjeta, que igual mide una pantalla. */
+  @supports (overflow-x: clip) {
+    body {
+      overflow-x: clip;
+    }
+  }
+
+  .form--pasos {
+    --form-pad: var(--space-20);
+    --paso-desde: var(--space-24);
+    /* svh y no dvh: con la barra del navegador a la vista la tarjeta
+       entra entera, y no cambia de alto mientras se scrollea. */
+    min-height: calc(100vh - var(--header-h) - var(--space-24));
+    min-height: calc(100svh - var(--header-h) - var(--space-24));
+    padding: var(--form-pad) var(--form-pad) 0;
+    scroll-margin-top: calc(var(--header-h) + var(--space-12));
+  }
+
+  .form--pasos[data-dir="atras"] {
+    --paso-desde: calc(-1 * var(--space-24));
+  }
+
+  .form-progreso {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: calc(-1 * var(--space-8));
+  }
+
+  .form-progreso-fila {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+
+  .form-atras {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: var(--tap);
+    margin-left: calc(-1 * var(--space-8));
+    padding: 0 var(--space-12) 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: color var(--transition-fast);
+  }
+
+  .form-atras:hover {
+    color: var(--color-text);
+  }
+
+  .form-atras .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    transform: scaleX(-1);
+  }
+
+  /* En el primer paso no hay a dónde volver: se esconde sin mover el renglón. */
+  .form--pasos[data-paso="1"] .form-atras {
+    visibility: hidden;
+  }
+
+  .form-progreso-texto {
+    margin: 0 0 0 auto;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .form-progreso-barra {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .form-progreso-barra span {
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent-12);
+  }
+
+  /* El tramo se llena de izquierda a derecha: sólo transform. */
+  .form-progreso-barra span::after {
+    content: '';
+    display: block;
+    height: 100%;
+    background-color: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--tab-dur) var(--ease-tab);
+  }
+
+  .form-progreso-barra .is-hecho::after {
+    transform: none;
+  }
+
+  /* Se ve uno solo: la raya y el aire de "paso que sigue a otro" sobran. */
+  .form--pasos .form-paso + .form-paso {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .form--pasos .form-paso.is-entrando {
+    animation: form-paso-entra var(--tab-dur) var(--ease-tab) both;
+  }
+
+  /* Pie con el botón principal: va al fondo de la tarjeta y, si la tarjeta
+     pasa el alto de la pantalla, queda pegado abajo. El degradé de arriba
+     esfuma los campos que pasan por detrás. */
+  .form--pasos .form-acciones {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    margin-inline: calc(-1 * var(--form-pad));
+    padding: var(--space-12) var(--form-pad) calc(var(--form-pad) + env(safe-area-inset-bottom, 0px));
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .form--pasos .form-acciones::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100% 0;
+    height: var(--space-24);
+    background: linear-gradient(to top, var(--color-surface), transparent);
+    pointer-events: none;
+  }
+}
+
+@keyframes form-paso-entra {
+  from {
+    opacity: 0;
+    transform: translateX(var(--paso-desde, 0));
+  }
+}
+
+/* Reducir movimiento: el paso nuevo aparece con un fundido, sin correrse. */
+@media (prefers-reduced-motion: reduce) {
+  .form--pasos,
+  .form--pasos[data-dir="atras"] {
+    --paso-desde: 0px;
+  }
+
+  .form-progreso-barra span::after {
+    transition: none;
+  }
+}
+
 /* 5. Cancha pintada de fondo en Deportes (§2.21, opción 1 de Sebas).
    Media cancha del deporte activo, vista desde arriba, en blanco y a lo
    ancho de toda la sección. Arranca debajo del título y la bajada
