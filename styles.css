@@ -5583,7 +5583,6 @@ button {
 :root {
   --carta-radio: clamp(1rem, 1.8vw, 1.5rem);
   --carta-sombra: 0 -1.25rem 2.5rem -1rem rgba(4, 8, 5, 0.7);
-  --carta-filo: rgba(235, 235, 229, 0.08);
   --carta-hundir: 16vh;
   --carta-escala: 0.94;
   --carta-velo: 0.55;
@@ -5605,8 +5604,9 @@ button {
   z-index: 0;
 }
 
-/* La que sube: esquinas de arriba redondeadas, filo de luz y sombra hacia
-   arriba (cae sobre la anterior). Quieto, sin animar: no cuesta nada al
+/* La que sube: esquinas de arriba redondeadas y sombra hacia arriba (cae
+   sobre la anterior). Sin filo de 1 px: las superficies se separan por
+   tono (§2.10); la sombra sí, porque esta carta flota de verdad. Quieto, sin animar: no cuesta nada al
    scrollear. overflow: clip recorta fondos y canvas a las esquinas sin
    crear una caja con scroll (el pie pegado del formulario sigue andando).
    Nosotros no lleva: va pegada a la cinta, que es el borde de su carta. */
@@ -5614,7 +5614,7 @@ button {
     .insumos, .proyectos, .testimonios, .cierre, .contacto) {
   overflow: clip;
   border-radius: var(--carta-radio) var(--carta-radio) 0 0;
-  box-shadow: var(--carta-sombra), inset 0 1px 0 var(--carta-filo);
+  box-shadow: var(--carta-sombra);
 }
 
 /* La que se hunde: mientras la siguiente la tapa (rango "exit" de su
