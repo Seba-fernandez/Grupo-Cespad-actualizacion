@@ -2090,7 +2090,7 @@ button {
   --visor-dur: 500ms;
   --visor-curva: cubic-bezier(0.65, 0, 0.35, 1);
   --visor-fundido: 180ms;
-  --visor-velo: rgba(8, 12, 9, 0.36);
+  --visor-velo: rgba(8, 12, 9, 0.28);
 }
 
 .proyectos {
