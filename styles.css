@@ -4763,11 +4763,22 @@ button {
   to { background-position: 0 0; }
 }
 
-/* 7. Parquización sin tarjeta, sobre nubes en movimiento (nubes.js).
-   El contenedor ya no lleva superficie ni relleno propio (venía de un
-   selector que arrastraba el de Nosotros): el texto flota sobre el
-   fondo, con una sombra suave para contrastar. Hasta que llega el
-   canvas, y sin WebGL, queda el fondo de siempre. */
+/* 7. Parquización sin tarjeta, sobre un cielo en movimiento (nubes.js).
+   Ronda 6: el humo verde se cambió por un cielo de verdad, como pidió
+   Sebas (Cloud Shader de Aceternity, técnica propia de NEXUS). Hora azul:
+   el azul del cielo justo después de la puesta. Sigue el modo noche de la
+   web (verde noche, tiza), es de la familia del azul pádel del cierre y
+   deja leer la tiza encima con un velo suave; un cielo de mediodía pediría
+   una placa oscura detrás del texto, o sea una tarjeta.
+   El contenedor no lleva superficie ni relleno propio: el texto flota. */
+:root {
+  --cielo-arriba: #0f2a52;   /* cenit, azul noche */
+  --cielo-abajo: #3b6fa6;    /* horizonte, todavía con luz */
+  --cielo-nube: #e4eaf1;     /* copete de la nube */
+  --cielo-sombra: #5f7aa0;   /* base de la nube */
+  --cielo-velo: rgba(6, 16, 31, 0.4);
+}
+
 .parquizacion > .container {
   position: relative;
   z-index: 1;
@@ -4775,13 +4786,18 @@ button {
   background-color: transparent;
 }
 
-/* Sin WebGL (o mientras carga) quedan nubes quietas hechas con
-   degradados del mismo verde campo, así la sección nunca es un hueco. */
+/* Respaldo sin WebGL (o mientras carga): el mismo cielo, quieto, con
+   cuatro nubes de degradado. Arriba y abajo funde al verde noche, como el
+   shader, para no cortar contra el pasto de Deportes y Por qué elegirnos.
+   overflow-x: clip porque el velo del texto sale de la columna. */
 .parquizacion {
+  overflow-x: clip;
   background-image:
-    radial-gradient(60% 45% at 20% 30%, color-mix(in srgb, var(--color-campo) 55%, transparent), transparent 70%),
-    radial-gradient(50% 40% at 80% 70%, color-mix(in srgb, var(--color-campo) 45%, transparent), transparent 70%),
-    radial-gradient(40% 35% at 60% 15%, color-mix(in srgb, var(--color-campo) 30%, transparent), transparent 70%);
+    radial-gradient(30% 9% at 80% 22%, color-mix(in srgb, var(--cielo-nube) 45%, transparent), transparent),
+    radial-gradient(24% 7% at 18% 30%, color-mix(in srgb, var(--cielo-nube) 40%, transparent), transparent),
+    radial-gradient(34% 10% at 36% 78%, color-mix(in srgb, var(--cielo-nube) 45%, transparent), transparent),
+    radial-gradient(22% 7% at 88% 70%, color-mix(in srgb, var(--cielo-nube) 35%, transparent), transparent),
+    linear-gradient(var(--color-bg), var(--cielo-arriba) 16%, var(--cielo-abajo) 84%, var(--color-bg));
 }
 
 .parquizacion .nubes {
@@ -4799,6 +4815,31 @@ button {
   opacity: 1;
 }
 
+/* Las fotos quedan por encima del velo del texto. */
+.parq-carrusel {
+  z-index: 1;
+}
+
+/* Texto sobre el cielo: nubes.js abre las nubes detrás del texto y acá
+   va un velo radial azul noche (sin borde, se pierde en el cielo) y
+   sombra en dos capas. Medido contra la nube más clara posible (copete
+   pleno sobre el horizonte): cuerpo en tiza 4,6:1, título 3,4:1 donde el
+   velo ya afloja. Por eso el párrafo va en tiza y no en tiza suave. */
 .parquizacion-text {
-  text-shadow: 0 1px 2px var(--vf-hondo), 0 2px 18px var(--vf-hondo);
+  position: relative;
+  isolation: isolate;
+  text-shadow: 0 1px 2px var(--cielo-velo), 0 2px 18px var(--cielo-velo);
+}
+
+.parquizacion-text::before {
+  content: '';
+  position: absolute;
+  inset: -10.5rem -13.75rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--cielo-velo) 60%, transparent);
+}
+
+.parquizacion-desc {
+  color: var(--color-text);
 }
