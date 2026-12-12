@@ -471,11 +471,13 @@ const irA = (() => {
   const links = $$('.nav-link[href^="#"]');
   const secciones = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
   if (!secciones.length || !('IntersectionObserver' in window)) return;
+  // Mientras una carta tapa a otra pueden cruzar las dos la línea del medio
+  // (la de abajo se hunde con transform): manda la que viene después.
+  const enLinea = new Set();
   const io = new IntersectionObserver((entradas) => {
-    entradas.forEach((en) => {
-      const link = links.find((a) => a.getAttribute('href') === '#' + en.target.id);
-      if (link) link.classList.toggle('is-actual', en.isIntersecting);
-    });
+    entradas.forEach((en) => (en.isIntersecting ? enLinea.add(en.target) : enLinea.delete(en.target)));
+    const actual = secciones.filter((s) => enLinea.has(s)).pop();
+    links.forEach((a) => a.classList.toggle('is-actual', !!actual && a.getAttribute('href') === '#' + actual.id));
   }, { rootMargin: '-50% 0px -49% 0px' });
   secciones.forEach((s) => io.observe(s));
 })();
