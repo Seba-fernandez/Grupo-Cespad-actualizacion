@@ -69,6 +69,11 @@
   document.addEventListener('DOMContentLoaded', () => add('DOMContentLoaded'));
   addEventListener('load', () => {
     add('load');
+    // Vista de prueba: placas de esqueleto forzadas (nunca se van).
+    if (/esq=ver/.test(location.search)) document.querySelectorAll('[data-esq]').forEach((m) => {
+      if (m.querySelector('.esq')) return;
+      const p = document.createElement('span'); p.className = 'esq'; m.querySelector('img').after(p);
+    });
     // Modo salto: simula un clic en el menú / scroll rápido a una sección lejana.
     const k = modo.match(/^menu-(.+)$/);
     if (k) setTimeout(() => { add('CLIC menú ' + k[1]); document.querySelector('a[href="#' + k[1] + '"]').click(); }, 400);
