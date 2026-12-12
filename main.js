@@ -628,8 +628,9 @@ function initCancha(section) {
   // --- Geometría: dónde frena la pista en cada deporte -----------------
   // El último no siempre puede quedar alineado al inicio (con el asomo del
   // celu la pista termina antes): su parada es el final de la pista.
-  let paradas = [];
+  let paradas = [], anchoMedido = 0;
   function medirPista() {
+    anchoMedido = pista.clientWidth;
     const max = pista.scrollWidth - pista.clientWidth;
     const base = details[0].offsetLeft;
     paradas = details.map((d) => Math.min(d.offsetLeft - base, max));
@@ -676,6 +677,9 @@ function initCancha(section) {
   let destino = -1, cuadro = 0, quieto = 0;
   function alScroll() {
     cuadro = 0;
+    // Cambió el ancho (rotar, cruzar 992 px) y todavía no se volvió a medir:
+    // el scroll de este cuadro es el reacomodo del navegador, no un gesto.
+    if (pista.clientWidth !== anchoMedido) return;
     const p = progreso();
     moverIndicador(p);
     if (destino < 0) marcar(Math.round(p));
@@ -684,6 +688,7 @@ function initCancha(section) {
   }
   function asentar() {
     clearTimeout(quieto);
+    if (pista.clientWidth !== anchoMedido) return;
     destino = -1;
     pista.classList.remove('arrastrando');
     const p = progreso();
@@ -721,7 +726,10 @@ function initCancha(section) {
   function ubicar() {
     medirPista();
     medirTabs();
-    pista.scrollTo({ left: paradas[actual], behavior: 'instant' });
+    if (Math.abs(pista.scrollLeft - paradas[actual]) >= 1) {
+      destino = actual; // el reacomodo no cambia de deporte
+      pista.scrollTo({ left: paradas[actual], behavior: 'instant' });
+    }
     moverIndicador(actual);
   }
   marcar(actual, true);

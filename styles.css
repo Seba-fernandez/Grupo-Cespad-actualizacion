@@ -5539,6 +5539,18 @@ button {
   }
 }
 
+/* Celu: la sección entera (título, tarjeta y tabs) entra en una pantalla de
+   390 x 844 al llegar desde el menú o desde un ícono del hero. */
+@media (max-width: 767px) {
+  .deportes {
+    padding-top: var(--space-64);
+  }
+
+  .deportes .section-header {
+    margin-bottom: var(--space-40);
+  }
+}
+
 /* Tablet: ícono y nombre en un renglón, el botón alineado con el texto. */
 @media (min-width: 600px) and (max-width: 991px) {
   .deportes-tab {
