@@ -1003,6 +1003,33 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
+   12c. PROYECTOS (oculta hasta tener fotos reales)
+   Con ?ver=proyectos en la dirección, la sección y su link del menú
+   se muestran sólo en esa visita: es la vista previa para Sebas.
+   proyectos.js (tiras + visor) se descarga cuando la sección está
+   a 600 px de entrar; mientras siga oculta no se descarga nada.
+   ------------------------------------------------------------ */
+(function initProyectos() {
+  const seccion = $('#proyectos');
+  if (!seccion) return;
+  if (new URLSearchParams(window.location.search).get('ver') === 'proyectos') {
+    seccion.hidden = false;
+    const link = $('.nav-link[href="#proyectos"]');
+    if (link) link.hidden = false;
+  }
+  if (seccion.hidden || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    const s = document.createElement('script');
+    s.src = 'proyectos.js';
+    s.onload = () => window.Proyectos && window.Proyectos.crear(seccion);
+    document.head.append(s);
+  }, { rootMargin: '600px 0px' });
+  io.observe(seccion);
+})();
+
+/* ------------------------------------------------------------
    12b. NUBES DE PARQUIZACIÓN (Bloque 24)
    nubes.js se descarga cuando Parquización está a 600 px de entrar.
    Con ahorro de datos no se descarga y queda el fondo de siempre;

@@ -2080,30 +2080,234 @@ button {
 }
 
 /* ============================================================
-   15. PROYECTOS
+   15. PROYECTOS — tiras que corren (Simple Marquee, ver proyectos.js)
+   Sin JS (o con "reducir movimiento") cada tira es una fila que se
+   desliza a mano. proyectos.js le pone .is-vivas a .tiras, clona los
+   grupos y mueve cada .tira-pista con un solo transform por cuadro.
    ============================================================ */
+:root {
+  --foto-zoom: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --visor-dur: 500ms;
+  --visor-curva: cubic-bezier(0.65, 0, 0.35, 1);
+  --visor-fundido: 180ms;
+  --visor-velo: rgba(8, 12, 9, 0.36);
+}
+
 .proyectos {
   padding-block: var(--space-112);
+  background-color: var(--color-bg);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.proyectos .section-header {
+  margin-bottom: var(--space-48);
+}
+
+.tiras {
+  display: flex;
+  flex-direction: column;
+  /* separación entre tiras del demo: 8, 12 y 16 px según el ancho */
+  gap: clamp(var(--space-8), 1.1vw, var(--space-16));
+  /* fundido lateral: las fotos entran y salen sin un corte seco */
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+          mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+}
+
+.tira {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* aire arriba y abajo para el micro zoom (5 %) del hover */
+  padding-block: var(--space-8);
+}
+
+.tira::-webkit-scrollbar {
+  display: none;
+}
+
+.tira-pista,
+.tira-grupo {
+  display: flex;
+  width: max-content;
+}
+
+.tira-grupo {
+  flex-shrink: 0;
+}
+
+.tira-foto {
+  flex-shrink: 0;
+  width: clamp(10rem, 20vw, 18rem);
+  aspect-ratio: 3 / 2;
+  margin-inline: clamp(var(--space-8), 1.1vw, var(--space-16));
+  padding: 0;
+  overflow: hidden;
   background-color: var(--color-surface);
-}
-
-.masonry {
-  column-count: 1;
-  column-gap: var(--space-16);
-}
-
-.masonry img {
-  width: 100%;
-  margin-bottom: var(--space-16);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  break-inside: avoid;
-  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  cursor: pointer;
+  transition: transform var(--foto-zoom);
 }
 
-.masonry img:hover {
-  transform: scale(1.02);
-  box-shadow: var(--shadow-lg);
+.tira-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-select: none;
+          user-select: none;
+  -webkit-user-drag: none;
+}
+
+.tira-foto:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* La foto que se abrió en el visor deja su lugar vacío mientras está arriba. */
+.tira-foto.is-afuera {
+  visibility: hidden;
+}
+
+/* Con proyectos.js andando: la fila deja de deslizarse a mano (la mueve el
+   bucle) y el dedo arrastra sólo de costado; el scroll vertical sigue siendo
+   de la página. clip y no hidden: un contenedor hidden igual se puede
+   desplazar por código y el foco con Tab lo correría. */
+.tiras.is-vivas .tira {
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y;
+}
+
+.tiras.is-corriendo .tira-pista {
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .tira-foto:hover {
+    transform: scale(1.05);
+  }
+}
+
+.tiras-pie {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-16);
+}
+
+.tiras-pausa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--tap);
+  padding-inline: var(--space-16);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.tiras-pausa:hover {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+
+.tiras-pausa:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.tiras-pausa svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: currentColor;
+}
+
+/* --- Visor: la foto grande sobre un velo borroso ---
+   Lo crea proyectos.js como hijo de <body>: dentro de la sección no podría,
+   porque content-visibility (cv-auto) la vuelve el bloque contenedor de lo
+   fixed. Se anima sólo transform, clip-path y opacity. */
+.visor {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+}
+
+.visor[hidden] {
+  display: none;
+}
+
+.visor-velo {
+  position: absolute;
+  inset: 0;
+  background-color: var(--visor-velo);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+          backdrop-filter: blur(10px) saturate(1.1);
+  opacity: 0;
+}
+
+.visor-marco {
+  position: absolute;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  cursor: zoom-out;
+  transform-origin: 50% 50%;
+}
+
+.visor-marco img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.visor-alta {
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.visor-alta.is-lista {
+  opacity: 1;
+}
+
+.visor-cerrar {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: var(--space-12);
+  color: var(--color-white);
+  background-color: var(--visor-velo);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.visor-cerrar:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tira-foto {
+    transition: none;
+  }
+
+  .tira-foto:hover {
+    transform: none;
+  }
 }
 
 /* ============================================================
@@ -2475,10 +2679,6 @@ button {
      visibles (ver sección 12), para que ocultar una no deje hueco. */
   .testimonios-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .masonry {
-    column-count: 2;
   }
 
   .proceso-steps {
@@ -2986,10 +3186,6 @@ button {
 
   .contacto-inner {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .masonry {
-    column-count: 3;
   }
 
   .whatsapp-fab {
