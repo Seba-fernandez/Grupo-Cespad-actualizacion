@@ -9,6 +9,8 @@
    02. Header (scroll)
    03. Scroll effects (reveal + contadores) — un solo observer
    03b. Llegada a un ancla (fotos del destino) + esqueletos de foto
+   03c. Navegación suave a un ancla (llega exacto) + link marcado
+   03d. Cartas: la sección siguiente se apoya sobre la anterior
    04. Marquee (duplica el track)
    05. Menú mobile
    06. Deportes (tabs + swatches + deep-link desde el hero)
@@ -372,6 +374,174 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
 })();
 
 /* ------------------------------------------------------------
+   03c. NAVEGACIÓN SUAVE A UN ANCLA (ronda 8, DECISIONES §2.33)
+   Cualquier link interno (menú, botones, flecha del hero, footer) y los
+   íconos del hero bajan con un solo deslizamiento propio en vez del
+   smooth del navegador. Por qué: el del navegador calcula el final una
+   sola vez al arrancar; si en el camino algo cambia de alto (una foto,
+   un título que se parte) frena antes o se pasa. Acá el final se vuelve
+   a medir en cada cuadro, con la posición de layout (offsetTop, que no
+   ve los transform de las cartas que se hunden), así que llega exacto.
+   - Duración según la distancia (de 0,45 s a 1,3 s) con la curva del
+     sistema para recorridos (--ir-curva, ease-in-out cúbica).
+   - La rueda, el dedo o una tecla cortan el viaje: nunca pelea con la mano.
+   - Con "reducir movimiento" salta directo.
+   - Al llegar, el foco va al destino (para teclado y lector de pantalla).
+   - Sin JS queda el smooth de CSS de siempre.
+   ------------------------------------------------------------ */
+const irA = (() => {
+  const raiz = document.documentElement;
+  let viaje = null;
+  // Posición de layout: suma offsetTop sin mirar transform.
+  const topeDe = (el) => {
+    let y = 0;
+    for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
+    return y;
+  };
+  const destinoY = (el) => {
+    const margen = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    const max = raiz.scrollHeight - window.innerHeight;
+    return Math.max(0, Math.min(max, topeDe(el) - margen));
+  };
+  // easeInOutCubic: la misma forma que --ir-curva (cubic-bezier(0.65, 0, 0.35, 1)).
+  const curva = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const CORTAN = ['wheel', 'touchstart', 'keydown'];
+  const cortar = () => {
+    if (!viaje) return;
+    cancelAnimationFrame(viaje.raf);
+    CORTAN.forEach((ev) => window.removeEventListener(ev, cortar, { passive: true }));
+    viaje = null;
+    raiz.style.scrollBehavior = '';
+  };
+  // Si el foco ya está adentro (los íconos del hero lo dejan en el tab), no se toca.
+  const enfocar = (el) => {
+    if (el.contains(document.activeElement)) return;
+    if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+  };
+
+  return (el) => {
+    if (!el) return;
+    cortar();
+    const y0 = window.scrollY;
+    const d = Math.abs(destinoY(el) - y0);
+    if (REDUCED_MOTION || d < 2) {
+      raiz.style.scrollBehavior = 'auto';
+      window.scrollTo(0, destinoY(el));
+      raiz.style.scrollBehavior = '';
+      enfocar(el);
+      return;
+    }
+    const dur = Math.min(1300, 450 + 260 * Math.sqrt(d / window.innerHeight));
+    // El smooth de CSS convertiría cada scrollTo en otro deslizamiento.
+    raiz.style.scrollBehavior = 'auto';
+    CORTAN.forEach((ev) => window.addEventListener(ev, cortar, { passive: true }));
+    const paso = (ahora) => {
+      if (!viaje) return;
+      if (viaje.t0 === null) viaje.t0 = ahora;
+      const t = Math.min(1, (ahora - viaje.t0) / dur);
+      window.scrollTo(0, y0 + (destinoY(el) - y0) * curva(t));
+      if (t < 1) { viaje.raf = requestAnimationFrame(paso); return; }
+      cortar();
+      enfocar(el);
+    };
+    viaje = { t0: null, raf: requestAnimationFrame(paso) };
+  };
+})();
+
+(function initNavegacion() {
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || a.classList.contains('skip-link')) return;
+    const id = a.getAttribute('href').slice(1);
+    let destino = null;
+    try { destino = id && document.getElementById(decodeURIComponent(id)); } catch (_) { /* ancla rara */ }
+    if (!destino || destino.closest('[hidden]')) return;
+    e.preventDefault();
+    if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+    irA(destino);
+  });
+
+  // El link del menú de la sección que ocupa el medio de la pantalla queda
+  // marcado (raya lima debajo). Un solo observador, sin cálculos al scrollear.
+  const links = $$('.nav-link[href^="#"]');
+  const secciones = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  if (!secciones.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entradas) => {
+    entradas.forEach((en) => {
+      const link = links.find((a) => a.getAttribute('href') === '#' + en.target.id);
+      if (link) link.classList.toggle('is-actual', en.isIntersecting);
+    });
+  }, { rootMargin: '-50% 0px -49% 0px' });
+  secciones.forEach((s) => io.observe(s));
+})();
+
+/* ------------------------------------------------------------
+   03d. CARTAS (ronda 8, DECISIONES §2.33)
+   Cada sección es una carta: la siguiente sube por encima con sus
+   esquinas redondeadas y su sombra, y la anterior se hunde (baja un poco
+   más lento, se achica apenas y se apaga). Todo lo hace el CSS con
+   animation-timeline: view() (bloque 23 de styles.css), en el hilo del
+   compositor. Acá sólo se agrega el velo que apaga cada carta y, donde el
+   navegador no tiene animation-timeline (Firefox, Safari < 26), se hace lo
+   mismo a mano: un cálculo por cuadro con alturas medidas de antemano
+   (sólo escribe transform y opacity, nunca lee layout al scrollear).
+   Con "reducir movimiento" no se hunde nada.
+   ------------------------------------------------------------ */
+(function initCartas() {
+  if (REDUCED_MOTION) return;
+  const cartas = $$('.hero, .nosotros, .deportes, .parquizacion, .por-que, .comparativa, .proceso, .insumos, .proyectos, .testimonios, .cierre');
+  if (!cartas.length) return;
+  const velos = cartas.map((c) => {
+    const v = document.createElement('span');
+    v.className = 'carta-velo';
+    v.setAttribute('aria-hidden', 'true');
+    c.append(v);
+    return v;
+  });
+  if (window.CSS && CSS.supports('animation-timeline: view()')) return;
+
+  // Respaldo a mano, con los mismos tokens que el CSS.
+  const raiz = document.documentElement;
+  let datos = [];
+  let hundir = 0, escala = 1, velo = 0, vh = window.innerHeight;
+  const topeDe = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+  const medir = () => {
+    const cs = getComputedStyle(raiz);
+    vh = window.innerHeight;
+    hundir = parseFloat(cs.getPropertyValue('--carta-hundir')) / 100 * vh || 0;
+    escala = parseFloat(cs.getPropertyValue('--carta-escala')) || 1;
+    velo = parseFloat(cs.getPropertyValue('--carta-velo')) || 0;
+    datos = cartas.map((el, i) => ({ el, v: velos[i], fin: topeDe(el) + el.offsetHeight, alto: el.offsetHeight, p: -1 }));
+    dibujar();
+  };
+  const dibujar = () => {
+    const y = window.scrollY;
+    datos.forEach((d) => {
+      if (!d.alto) return;
+      const p = Math.max(0, Math.min(1, (y + vh - d.fin) / vh));
+      const q = Math.round(p * 1000) / 1000;
+      if (q === d.p) return;
+      d.p = q;
+      d.el.style.transform = q ? `translate3d(0, ${(q * hundir).toFixed(1)}px, 0) scale(${(1 - q * (1 - escala)).toFixed(4)})` : '';
+      d.v.style.opacity = String(q * velo);
+    });
+  };
+  let pedido = false;
+  window.addEventListener('scroll', () => {
+    if (pedido) return;
+    pedido = true;
+    requestAnimationFrame(() => { pedido = false; dibujar(); });
+  }, { passive: true });
+  window.addEventListener('resize', medir, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(medir).observe(document.body);
+  if (document.readyState === 'complete') medir();
+  else window.addEventListener('load', medir, { once: true });
+  medir();
+})();
+
+/* ------------------------------------------------------------
    04. CINTA — la copia para el loop ya está en el HTML (aria-hidden)
    El JS sólo la pone en marcha y activa el botón de pausa (WCAG 2.2.2).
    Sin JS queda quieta y legible, sin botón que no funcione.
@@ -700,7 +870,7 @@ function initCancha(section) {
     const btn = e.target.closest('[data-sport-goto]');
     if (!btn) return;
     if (activate(btn.dataset.sportGoto)) {
-      section.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
+      irA(section); // 03c: el mismo viaje que los links del menú
     }
   });
 

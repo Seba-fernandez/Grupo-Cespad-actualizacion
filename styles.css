@@ -24,6 +24,7 @@
    20. Media queries
    21. Movimiento reducido
    22. Bloque 13: pantalla completa y movimiento
+   23. Ronda 8: cartas, viaje a las anclas y microinteracciones (al final)
    ============================================================ */
 
 /* ============================================================
@@ -249,9 +250,11 @@ button {
   display: none !important;
 }
 
-/* Los anclas no quedan tapadas por el header fijo */
+/* Los anclas no quedan tapadas por el header fijo. Ronda 8 (§2.33): la
+   carta llega pegada al borde del header, sin el renglón de 16 px de la
+   anterior asomando arriba. */
 :where(section, main)[id] {
-  scroll-margin-top: calc(var(--header-h) + 1rem);
+  scroll-margin-top: var(--header-h);
 }
 
 :focus-visible {
@@ -5549,4 +5552,96 @@ button {
 
 .parquizacion-desc {
   color: var(--color-text);
+}
+
+/* ============================================================
+   23. RONDA 8: INMERSIÓN (DECISIONES §2.33)
+   1. Cartas: cada sección se apoya sobre la anterior.
+   2. Microinteracciones: nada que se toque cambia de golpe.
+   Sólo transform y opacity en lo que se mueve; los colores cambian con
+   transición corta. Con "reducir movimiento" no se hunde ni se corre
+   nada: quedan los fundidos.
+   ============================================================ */
+:root {
+  --carta-radio: clamp(1rem, 1.8vw, 1.5rem);
+  --carta-sombra: 0 -1.25rem 2.5rem -1rem rgba(4, 8, 5, 0.7);
+  --carta-filo: rgba(235, 235, 229, 0.08);
+  --carta-hundir: 16vh;
+  --carta-escala: 0.94;
+  --carta-velo: 0.55;
+  --micro-dur: 240ms;
+  --foco-dur: 180ms;
+  --menu-dur: 320ms;
+  --menu-paso: 40ms;
+  --campo-hover: rgba(239, 237, 228, 0.42);
+  --apretar-dur: 120ms;
+}
+
+/* --- 1. Cartas ---
+   Todas en el mismo piso (z-index 0): pinta arriba la que viene después
+   en el HTML, así la siguiente tapa a la anterior. Todas tienen fondo
+   propio (ninguna es transparente). */
+:is(.hero, .marquee-specs, .nosotros, .deportes, .parquizacion, .por-que,
+    .comparativa, .proceso, .insumos, .proyectos, .testimonios, .cierre, .contacto) {
+  position: relative;
+  z-index: 0;
+}
+
+/* La que sube: esquinas de arriba redondeadas, filo de luz y sombra hacia
+   arriba (cae sobre la anterior). Quieto, sin animar: no cuesta nada al
+   scrollear. overflow: clip recorta fondos y canvas a las esquinas sin
+   crear una caja con scroll (el pie pegado del formulario sigue andando).
+   Nosotros no lleva: va pegada a la cinta, que es el borde de su carta. */
+:is(.marquee-specs, .deportes, .parquizacion, .por-que, .comparativa, .proceso,
+    .insumos, .proyectos, .testimonios, .cierre, .contacto) {
+  overflow: clip;
+  border-radius: var(--carta-radio) var(--carta-radio) 0 0;
+  box-shadow: var(--carta-sombra), inset 0 1px 0 var(--carta-filo);
+}
+
+/* La que se hunde: mientras la siguiente la tapa (rango "exit" de su
+   propia vista, o sea desde que su borde de abajo toca el de la pantalla
+   hasta que sale por arriba) baja un 16 % de pantalla más lento, se achica
+   al 94 % desde abajo y un velo del verde noche la apaga al 55 %. Como
+   toda carta mide al menos una pantalla, al llegar a una sección por el
+   menú su "exit" todavía no empezó: la sección destino nunca está corrida.
+   Contacto no se hunde (abajo sólo viene el footer). */
+.carta-velo {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--color-bg);
+  opacity: 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.hero, .nosotros, .deportes, .parquizacion, .por-que, .comparativa,
+        .proceso, .insumos, .proyectos, .testimonios, .cierre) {
+      transform-origin: 50% 100%;
+      animation: carta-hunde linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    .carta-velo {
+      animation: carta-velo linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes carta-hunde {
+  to { transform: translate3d(0, var(--carta-hundir), 0) scale(var(--carta-escala)); }
+}
+
+@keyframes carta-velo {
+  to { opacity: var(--carta-velo); }
+}
+
+/* La sección destino recibe el foco al llegar (main.js 03c): sin aro. */
+main > [tabindex="-1"]:focus {
+  outline: none;
 }

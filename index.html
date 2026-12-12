@@ -265,6 +265,20 @@
       --esq-ciclo: 2.4s;
       --esq-demora: 0.3s;
       --esq-fundido: 0.35s;
+
+      /* Inmersión (ronda 8): mismos valores que styles.css (bloque 23). */
+      --carta-radio: clamp(1rem, 1.8vw, 1.5rem);
+      --carta-sombra: 0 -1.25rem 2.5rem -1rem rgba(4, 8, 5, 0.7);
+      --carta-filo: rgba(235, 235, 229, 0.08);
+      --carta-hundir: 16vh;
+      --carta-escala: 0.94;
+      --carta-velo: 0.55;
+      --micro-dur: 240ms;
+      --foco-dur: 180ms;
+      --menu-dur: 320ms;
+      --menu-paso: 40ms;
+      --campo-hover: rgba(239, 237, 228, 0.42);
+      --apretar-dur: 120ms;
     }
 
     /* Ronda 7 (DECISIONES §2.26). Lo que no es el hero queda invisible
@@ -1365,8 +1379,11 @@
 
     <!-- ============================================================
          MARQUEE
+         Sin data-reveal (ronda 8, §2.33): es el borde de arriba de la
+         carta de Nosotros y sube tapando al hero; si se fundiera, el hero
+         se vería a través.
          ============================================================ -->
-    <div class="marquee-specs" data-reveal role="group" aria-label="Cinta animada">
+    <div class="marquee-specs" role="group" aria-label="Cinta animada">
       <button type="button" class="cinta-pausa" aria-label="Pausar cinta" hidden></button>
       <!-- Decorativa: las frases ya están en la página, así que los lectores de pantalla se la saltan (aria-hidden). El botón queda afuera de las listas. -->
       <div class="marquee-track" aria-hidden="true">
