@@ -927,10 +927,37 @@ function initCancha(section) {
   if (REDUCED_MOTION) return;
   const marca = $('.hero .hero-brand');
   if (!marca) return;
-  const arrancar = () => {
-    if (window.scrollY > window.innerHeight / 2) return;
-    marca.addEventListener('animationend', () => marca.classList.remove('dia'), { once: true });
+  // Ronda 5b: una sola pasada de 1,6 s al cargar no se llegaba a ver
+  // (Sebas no la notó). Ahora vuelve a pasar cada 8 s mientras el hero
+  // está en pantalla y la pestaña visible, y al pasar el mouse por la marca.
+  const PAUSA = 8000;
+  let corriendo = false;
+  let visible = true;
+  let reloj = 0;
+  const barrer = () => {
+    if (corriendo || !visible || document.hidden) return;
+    corriendo = true;
+    marca.addEventListener('animationend', () => {
+      marca.classList.remove('dia');
+      corriendo = false;
+    }, { once: true });
     marca.classList.add('dia');
+  };
+  const programar = () => {
+    clearInterval(reloj);
+    reloj = setInterval(barrer, PAUSA);
+  };
+  const arrancar = () => {
+    if (window.scrollY <= window.innerHeight / 2) barrer();
+    programar();
+    marca.addEventListener('pointerenter', () => { barrer(); programar(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => {
+        const antes = visible;
+        visible = es[0].isIntersecting;
+        if (visible && !antes) { barrer(); programar(); }
+      }).observe(marca);
+    }
   };
   if (document.fonts) document.fonts.ready.then(arrancar);
   else arrancar();
