@@ -553,6 +553,75 @@ texturita que usaste en el 'tu cancha, lista para jugar'".
   navegador local); los números de arriba son del navegador remoto, sirven
   para comparar entre sí, no con los 58,7 de §2.21.
 
+### 2.24 Ronda 6: Proyectos como Simple Marquee, todavía oculta (2026-12-12, rama `r6-proyectos`)
+
+Pedido de Sebas: la sección oculta de Proyectos "tiene que ser idéntica" al
+[Simple Marquee de Fancy Components](https://www.fancycomponents.dev/docs/components/blocks/simple-marquee),
+adaptada a la web, "con la misma fluidez de animación y reactividad": al pasar
+el mouse las fotos se hacen lentas con micro zoom, y con un clic la foto aparece
+en alta definición por encima, sobre un velo borroso apenas opaco, con
+ease-in-out al abrir y al cerrar.
+
+- **Qué se copió del original.** Licencia MIT (Daniel Petho, 2024, verificada en
+  el LICENSE del repo `danielpetho/fancy`); el crédito está en la cabecera de
+  `proyectos.js`. Se portó el modelo, no el código de React/Motion: posición en %
+  del ancho de un grupo con `wrap(0, -100)`, grupo repetido 4 veces, y por cuadro
+  `mover = dirección * 8 * (delta / 1000) * hover`, después
+  `mover += dirección * mover * factorScroll`. Los números son los del demo:
+  `baseVelocity` 8, `slowDownFactor` 0,1 con resorte 300/60, velocidad de scroll
+  suavizada con resorte 400/50 y llevada de [0, 1000] px/s a [0, 5] sin tope,
+  dirección que sigue al scroll, tres tiras izquierda/derecha/izquierda, micro zoom
+  `scale(1.05)` de 300 ms con el ease-in-out de Tailwind (`--foto-zoom`).
+  Los resortes son reales (masa 1, sub pasos de 4 ms), no curvas fijas.
+- **A propósito distinto del original.** (1) Los decaimientos por cuadro del
+  arrastre (0,9 y 0,96) se corrigen por el tiempo del cuadro: a 120 Hz se siente
+  igual que a 60. (2) El arrastre es sólo táctil (`touch-action: pan-y`, el scroll
+  vertical sigue siendo de la página); con mouse queda el freno y el clic, como en
+  el demo. (3) Botón "Pausar las fotos" y freno a 0 con foco de teclado: lo que se
+  mueve solo más de 5 s se tiene que poder parar (WCAG 2.2.2). Con Tab, la foto
+  enfocada se corre a la vista; las copias son `aria-hidden` y salen del Tab.
+- **Visor.** Lo crea `proyectos.js` en `<body>` (dentro de la sección no puede:
+  `content-visibility` la vuelve bloque contenedor de lo `fixed`). La foto crece
+  desde su lugar en la tira hasta el centro con FLIP: `transform` + `clip-path`
+  con el mismo recorte que hace `object-fit: cover` en la tira, así no se deforma
+  aunque la foto sea vertical; al cerrar hace el camino inverso (también si se
+  cierra a mitad de la apertura). 500 ms, easeInOutCubic (`--visor-dur`,
+  `--visor-curva`). Velo `--visor-velo` (verde noche al 28 %) con `blur(10px)`.
+  Cierra con clic en cualquier lado, con la foto, con el botón y con Esc; foco
+  atrapado en el botón de cerrar y devuelto a la foto original; `role="dialog"`,
+  `aria-modal`; scroll bloqueado con `scrollbar-gutter: stable` (sin salto de
+  ancho); las tiras se detienen mientras está abierto. La versión de la tira
+  hace de base y el original aparece encima cuando está decodificado; el original
+  se precarga al pasar el mouse, al tocar o al enfocar.
+- **Peso.** `proyectos.js` (unos 22 KB sin comprimir, la mitad comentarios) se descarga a 600 px de la
+  sección, igual que `nubes.js`; las fotos llevan `loading="lazy"`, `srcset`
+  con dos tamaños (`-s` cubre 320x214, `-m` 576x384, los arma
+  `herramientas/fotos/recortes_proyectos.py`) y la sección es `cv-auto`. Con la
+  sección oculta no se descarga nada. El bucle de `requestAnimationFrame` corre
+  sólo con las tiras en pantalla.
+- **Costo por cuadro (razonado, no medido con GPU).** Una lectura de `scrollY`,
+  dos resortes por tira y un `transform: translate3d` por tira (3 escrituras, y
+  sólo si cambió el valor redondeado a 0,001 %). Ninguna lectura de layout en el
+  bucle: las medidas se toman al enfocar o al abrir el visor. `will-change:
+  transform` sólo en las 3 pistas y sólo mientras corren. El fundido lateral es
+  una `mask-image` sobre el contenedor quieto.
+- **"Reducir movimiento":** sin bucle ni copias, cada tira es una fila que se
+  desliza a mano, sin zoom; el visor aparece con un fundido de 180 ms.
+- **Vista previa: `?ver=proyectos` y no una página aparte.** Es más fiel (mismo
+  header, mismas fuentes, mismo CSS crítico, el scroll real de la página que
+  alimenta la velocidad) y no duplica el HTML de la sección, que se desfasaría.
+  `main.js` (12c) le saca el `hidden` a la sección y al link del menú sólo con ese
+  parámetro; sin JS no se ve, y no hace falta script inline (CSP intacta). Que
+  la dirección exista en producción no cambia el SEO: el canonical es la raíz y
+  nada enlaza al parámetro.
+- **Fotos de prueba.** Las 12 de `img/proyectos/` se ven como predios de terceros
+  (algunas tienen carteles con marcas): Sebas tiene que confirmar cuáles son obras
+  reales y sus alt. Los alt de ahora describen lo que se ve, sin nombres ni
+  lugares. El título y la bajada son los que ya estaban.
+- **No verificado:** fps reales con GPU, la sensación del arrastre con el dedo y
+  la inercia del scroll en un celular de verdad (el navegador remoto no tiene
+  táctil), Safari.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

@@ -2107,8 +2107,6 @@ button {
 .tiras {
   display: flex;
   flex-direction: column;
-  /* separación entre tiras del demo: 8, 12 y 16 px según el ancho */
-  gap: clamp(var(--space-8), 1.1vw, var(--space-16));
   /* fundido lateral: las fotos entran y salen sin un corte seco */
   -webkit-mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
           mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
@@ -2118,8 +2116,9 @@ button {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  /* aire arriba y abajo para el micro zoom (5 %) del hover */
-  padding-block: var(--space-8);
+  /* Aire arriba y abajo para el micro zoom (5 %) y el anillo de foco; entre
+     dos tiras suma 8 a 16 px, la separación del demo (space-y-2 a 4). */
+  padding-block: clamp(var(--space-4), 0.55vw, var(--space-8));
 }
 
 .tira::-webkit-scrollbar {
@@ -2163,7 +2162,7 @@ button {
 
 .tira-foto:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 /* La foto que se abrió en el visor deja su lugar vacío mientras está arriba. */
