@@ -1316,16 +1316,6 @@ function initCancha(section) {
     });
     marca.replaceChildren(dia);
     mostrar();
-    // TEMPORAL (ronda 8, se borra en el commit siguiente): ?dia-cuadro=0.4
-    // congela el barrido en ese punto (0 a 1) para sacar capturas.
-    const cuadro = parseFloat(new URLSearchParams(location.search).get('dia-cuadro'));
-    if (cuadro >= 0) {
-      const dur = parseFloat(getComputedStyle(marca).getPropertyValue('--dia-dur'));
-      [color, real, letras].forEach((el) => {
-        el.style.animationPlayState = 'paused';
-        el.style.animationDelay = `${-cuadro * dur}s`;
-      });
-    }
   };
 
   const fuente = document.fonts

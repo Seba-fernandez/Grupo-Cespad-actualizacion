@@ -672,6 +672,17 @@ Pedido de Sebas: "En mobile el formulario está lindo pero podría acomodarse a 
 
 **No verificado:** teclado virtual real en iOS y Android (el ajuste con `visualViewport` está razonado, no probado en un teléfono), lector de pantalla real, 375 a 390 px (el navegador remoto no baja de 500; a 375 x 667 el paso 2 mide más que `100svh` de Safari y la tarjeta crece, con el botón igual pegado abajo), y el movimiento del cambio de paso con "reducir movimiento" (no se puede emular en el navegador remoto).
 
+### 2.28 Ronda 8: el título del hero, igual a la demo de DiaTextReveal (2026-12-12, rama `r8-titulo`)
+
+Pedido de Sebas: que la aparición de "GRUPO CESPAD" se vea como el componente en magicui.design, no como su descripción; la de la ronda 6 "se ve medio largo el color [...] como si estuviera pintándose".
+
+- **Qué hace al original (visto en la demo y en su código):** la banda es ancha, 34% del texto, y es un **degradé continuo** entre sus colores (no bloques ni capas que se funden por tramos), recortado a las letras con `background-clip: text`. Bordes duros sólo en los extremos: atrás el texto final, adelante nada. Sin desenfoque ni filtros: lo "fino y distorsionado" es el degradé pastel corriendo rápido en el medio de la curva (easeInOutCubic, 1,5 s). La demo de arriba de la página no usa la paleta por defecto sino `#A97CF8`, `#F38CB8`, `#FDCC92` (violeta, rosa, durazno pastel). Lo nuestro de la ronda 6 era una banda de 10% con verde macizo y lima y azul fundidos encima, con sombra: se leía como un pincel.
+- **Qué se hizo:** dos capas. La marca real sigue entrando con su ventana por `transform` (letras quietas, avanza el borde) y termina idéntica, con su sombra; la copia de color (aria-hidden) tiene el texto transparente y el degradé de los tres colores en `background-clip: text`, de ancho `--dia-banda` y sin repetir, y se anima su `background-position-x` con la misma curva y los mismos extremos que el borde de la marca (pegados en cada cuadro; la marca se adelanta 2 px encima para que no haya costura). Esa capa se repinta durante 1,5 s, una vez, como la original (que arma el degradé en cada cuadro); no hay layout. Sin soporte de `background-clip: text` la copia no se muestra y queda la ventana sola. Todo es relativo al ancho del texto: 1440, 820 y 500 dan el mismo cuadro (capturas).
+- **Colores:** los de la demo, tal cual. Se probó un pastel de marca (celeste, menta, lima pálido) en render: también es suave, pero el pedido fue "como el original" y el violeta/rosa/durazno es lo que da el brillo tipo Dia; dura 1,5 s y la marca termina en tiza. Si Sebas lo quiere en colores de marca es cambiar `--dia-1..3`.
+- Tokens: `dia-1` `#a97cf8`, `dia-2` `#f38cb8`, `dia-3` `#fdcc92`, `dia-banda` `0.34` (número: se usa en `calc` para la ventana y el degradé). Comparación lado a lado: `cespad-ronda8/titulo-comparacion-original-vs-nuestro.png`.
+
+**Verificado en la vista previa (Chrome remoto):** cuadros congelados (parámetro temporal, ya borrado) a 0,2, 0,35, 0,5 y 0,7 en 1440, 820 y 500; cuadro real cerca del final y estado final (texto plano con su sombra, sin restos). **No verificado:** Safari y Firefox reales, 390 px, fps con herramienta.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
