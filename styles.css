@@ -5458,6 +5458,7 @@ button {
 
   .deportes-card {
     grid-row: 1;
+    background: none;
   }
 
   .deportes-tabs {
