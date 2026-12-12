@@ -4774,6 +4774,15 @@ button {
   background-color: transparent;
 }
 
+/* Sin WebGL (o mientras carga) quedan nubes quietas hechas con
+   degradados del mismo verde campo, así la sección nunca es un hueco. */
+.parquizacion {
+  background-image:
+    radial-gradient(60% 45% at 20% 30%, color-mix(in srgb, var(--color-campo) 55%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 80% 70%, color-mix(in srgb, var(--color-campo) 45%, transparent), transparent 70%),
+    radial-gradient(40% 35% at 60% 15%, color-mix(in srgb, var(--color-campo) 30%, transparent), transparent 70%);
+}
+
 .parquizacion .nubes {
   position: absolute;
   inset: 0;

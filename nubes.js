@@ -16,8 +16,10 @@
    - Equipos de 2 núcleos o 2 GB, o "reducir movimiento": dibuja un
      solo cuadro y queda quieto (una imagen fija de nubes).
    - Sin WebGL queda el fondo de siempre.
-   Contraste: la luz más alta de las nubes ronda luminancia 0,05;
-   el texto tiza queda arriba de 9:1.
+   Contraste: la luz más alta de las nubes ronda luminancia 0,07;
+   el título tiza queda arriba de 7:1 y el texto chico lleva sombra.
+   Ronda 5b: en la primera vista las nubes casi no se notaban, se
+   subió el verde y la luz para que el movimiento se lea.
    ============================================================ */
 (function () {
   'use strict';
@@ -45,10 +47,10 @@
     '  vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - t));',
     '  float n = fbm(p + 2.0 * q + vec2(t * 1.5, t * 0.6));',
     '  vec3 base = vec3(0.055, 0.078, 0.063);',          // verde noche #0e1410
-    '  vec3 hondo = vec3(0.055, 0.176, 0.083);',         // campo #1a5226 apagado
-    '  vec3 luz = vec3(0.92, 0.92, 0.90);',              // tiza
-    '  vec3 col = mix(base, hondo, smoothstep(0.2, 0.75, n));',
-    '  col = mix(col, luz, smoothstep(0.45, 0.9, n) * 0.14);',
+    '  vec3 hondo = vec3(0.10, 0.32, 0.15);',            // campo #1a5226
+    '  vec3 luz = vec3(0.78, 0.86, 0.72);',              // tiza verdosa
+    '  vec3 col = mix(base, hondo, smoothstep(0.25, 0.8, n));',
+    '  col = mix(col, luz, smoothstep(0.55, 0.95, n) * 0.16);',
     '  float v = smoothstep(1.15, 0.25, length(uv - 0.5));',
     '  col *= mix(0.72, 1.0, v);',
     '  gl_FragColor = vec4(col, 1.0);',
