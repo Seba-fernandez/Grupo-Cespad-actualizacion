@@ -41,7 +41,7 @@
   const ir0 = (y) => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, y); document.documentElement.style.scrollBehavior = ''; };
   const max = () => document.documentElement.scrollHeight - innerHeight;
 
-  mk('anclas', async () => {
+  const anclas = async () => {
     out.textContent = 'H=' + H() + ' vh=' + innerHeight + '\n';
     const links = [...document.querySelectorAll('a[href^="#"]')].filter((a) => a.offsetParent && !a.classList.contains('skip-link'));
     const casos = [['#nosotros', 'nav'], ['#deportes', 'nav'], ['#parquizacion', 'nav'], ['#contacto', 'nav'], ['#hero', 'logo']];
@@ -73,9 +73,11 @@
       const rr = await medirViaje(() => a.click());
       log(`${sel} -> ${a.getAttribute('href')}: err=${(el.getBoundingClientRect().top - H()).toFixed(1)} dur=${rr.dur} gap=${rr.gap}`);
     }
-  });
+    log('FIN-ANCLAS');
+  };
+  mk('anclas', anclas);
 
-  mk('cartas', () => {
+  const cartas = () => {
     out.textContent = 'y=' + Math.round(scrollY) + ' vh=' + innerHeight + '\n';
     document.querySelectorAll('main > *:not([hidden])').forEach((s) => {
       const r = s.getBoundingClientRect();
@@ -83,7 +85,10 @@
       const v = s.querySelector(':scope > .carta-velo');
       log(`${s.className.split(' ')[0]}: top=${Math.round(r.top)} h=${Math.round(s.offsetHeight)} tf=${getComputedStyle(s).transform.replace('matrix', 'm')} velo=${v ? (+getComputedStyle(v).opacity).toFixed(2) : '-'}`);
     });
-  });
+    log('hdr=' + getComputedStyle(document.querySelector('.site-header')).backgroundColor + ' cls=' + document.querySelector('.site-header').className);
+    log('FIN-CARTAS');
+  };
+  mk('cartas', cartas);
 
   // Ubicar el borde de arriba de una sección en una fracción de la pantalla.
   const ubicar = (sel, f) => {
@@ -96,8 +101,12 @@
   });
   if (q.get('ubicar')) {
     const [s, f] = q.get('ubicar').split(':');
-    const correr = () => setTimeout(() => ubicar('.' + s, parseFloat(f)), 600);
+    const correr = () => setTimeout(() => { ubicar('.' + s, parseFloat(f)); setTimeout(cartas, 400); }, 600);
     if (document.readyState === 'complete') correr(); else window.addEventListener('load', correr);
+  }
+  if (q.get('correr') === 'anclas') {
+    const go = () => setTimeout(anclas, 1500);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
   }
   mk('tope', () => ir0(0));
   mk('fin', () => ir0(max()));
