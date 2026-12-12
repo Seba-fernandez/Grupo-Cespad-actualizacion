@@ -201,6 +201,11 @@ html {
   color-scheme: dark;
 }
 
+/* Ronda 7: al cargar en un ancla, salto directo (antes deslizaba desde el
+   hero por toda la página). main.js pone .scroll-suave al terminar la
+   carga y los clics del menú vuelven a deslizar. Igual en el crítico. */
+html:has(:target):not(.scroll-suave) { scroll-behavior: auto; }
+
 body {
   font-family: var(--font-body);
   background-color: var(--color-bg);
@@ -363,7 +368,9 @@ button {
 /* --- Fondo de textura de pasto compartido (deportes + por qué) --- */
 .bg-pasto {
   position: relative;
-  background-color: #0d130c;
+  /* El color promedio de la textura (ronda 7): mientras el mosaico no
+     llegó, el tono es el mismo y al llegar sólo aparece el detalle. */
+  background-color: #142111;
   background-image:
     linear-gradient(var(--pasto-veil-a, rgba(10, 15, 8, 0.60)), var(--pasto-veil-b, rgba(10, 15, 8, 0.88))),
     url('img/textura-pasto-tile.webp');
@@ -382,9 +389,87 @@ button {
 }
 
 /* --- Saltea render de secciones lejanas al viewport --- */
+/* Ronda 7 (DECISIONES §2.26): sólo queda en las secciones ocultas
+   (Insumos, Testimonios). En las visibles se sacó: con 800 px estimados
+   (la Comparativa mide 2319 en celu) el menú frenaba antes de Contacto y
+   cargar en #contacto dejaba el título cortado arriba. */
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 800px;
+}
+
+/* --- Esqueletos (Ronda 7, DECISIONES §2.26) ---
+   1. Antes de styles.css: el crítico deja todo lo que no es el hero en
+      visibility: var(--hoja-vis, hidden). Acá --hoja-vis vale visible, así
+      nunca se ve la página sin estilos (pasaba al cargar en un ancla). Si
+      esta hoja no llega, el crítico la muestra sola a los --hoja-espera.
+   2. Foto que tarda: main.js (03b) pone una placa .esq encima de la foto
+      que falta, con el marco de la foto (mismo lugar, radio y proporción:
+      cero CLS), del color de superficie, con un filo de luz y un brillo
+      lento que pasa recién a los --esq-demora (si la foto llega antes, no
+      se ve ni el brillo). Al llegar la foto la placa se funde. Sin JS no
+      hay placa: queda el fondo de superficie de siempre. */
+:root {
+  --hoja-vis: visible;
+  --hoja-espera: 3s;
+  --esq-luz: rgba(235, 235, 229, 0.035);
+  --esq-brillo: rgba(235, 235, 229, 0.06);
+  --esq-ciclo: 2.4s;
+  --esq-demora: 0.3s;
+  --esq-fundido: 0.35s;
+}
+
+[data-esq] { position: relative; }
+
+.esq {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--esq-luz), transparent 70%),
+    var(--color-surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: opacity var(--esq-fundido) var(--ease-out);
+}
+
+.esq::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, var(--esq-brillo) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: esq-brillo var(--esq-ciclo) ease-in-out var(--esq-demora) infinite;
+}
+
+.esq.is-lista { opacity: 0; }
+
+/* La foto de Nosotros tiene el radio en el <img>, no en el figure. */
+.nosotros-img-wrap > .esq { border-radius: var(--radius-lg); }
+
+/* Deportes en compu: el marco de la foto se disuelve (display: contents) y
+   la foto ocupa la primera columna del detalle; la placa va a la misma celda. */
+@media (min-width: 992px) {
+  .deporte-detail-hero > .esq {
+    grid-column: 1 / 2;
+    grid-row: 1 / 3;
+    border-radius: var(--radius-md);
+  }
+}
+
+/* El marco del carrusel tiene superficie propia: la foto que falta no deja
+   ver el cielo por un instante antes de que aparezca la placa. */
+.parq-viewport { background-color: var(--color-surface-2); }
+
+@keyframes esq-brillo {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esq::after { animation: none; opacity: 0; }
 }
 
 /* ============================================================
@@ -2229,9 +2314,9 @@ button {
 }
 
 /* --- Visor: la foto grande sobre un velo borroso ---
-   Lo crea proyectos.js como hijo de <body>: dentro de la sección no podría,
-   porque content-visibility (cv-auto) la vuelve el bloque contenedor de lo
-   fixed. Se anima sólo transform, clip-path y opacity. */
+   Lo crea proyectos.js como hijo de <body>: dentro de la sección no podía,
+   porque content-visibility (cv-auto, sacado en la ronda 7) la volvía el
+   bloque contenedor de lo fixed. Se anima sólo transform, clip-path y opacity. */
 .visor {
   position: fixed;
   inset: 0;

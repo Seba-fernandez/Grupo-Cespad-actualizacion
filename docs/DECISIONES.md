@@ -632,6 +632,32 @@ Pedido de Sebas: título "más sutil, precisa y fina", que aparezca de cero letr
 
 **No verificado:** fps, LCP y CLS con herramienta; el cielo en movimiento en un equipo con GPU (en el navegador remoto WebGL pinta negro, se vio el respaldo); táctil real; 390 px (el navegador remoto no baja de 500).
 
+### 2.26 Ronda 7: esqueletos y llegada inmediata a cualquier sección (2026-12-12, rama `r7-esqueleto`)
+
+Pedido de Sebas: "Evita que las secciones tengan un pantallazo inicial tosco, todo que mantenga un esqueleto previo en caso de que no cargue, con formas muy elegantes de la estructura, en cada sección, pero que cargue de manera inmediata sin importar donde me situe."
+
+**Diagnóstico (medido, no supuesto).** Un registro temporal cuadro a cuadro (`diag.js`, sólo con `?diag`, ya borrado) en la vista previa de Vercel, cargando directo en anclas y saltando con el menú, a 1440 y 500 px:
+
+1. **Cargar en un ancla deslizaba por toda la página.** `scroll-behavior: smooth` del `html` también se aplica al salto del navegador al ancla: en `#deportes` se veía el hero y la página bajaba 1872 px en 0,66 s; en `#contacto`, 7705 px en 1,25 s. Ése era el "pantallazo".
+2. **`content-visibility` (`.cv-auto`, 800 px estimados) hacía errar el destino.** Las secciones medían otra cosa (en 500 px: Comparativa 2319, Proceso 1299, Por qué 1001). Al cargar en `#contacto` (1440) el formulario quedaba 172 px cortado arriba, con un salto hacia atrás en el medio; con el menú en 500 px el deslizamiento **frenaba 1468 px antes de Contacto**.
+3. **Las apariciones escondían lo que ya estaba en pantalla.** `main.js` ponía `opacity: 0` a todo `[data-reveal]` y partía los títulos al arrancar; lo que quedaba en pantalla al llegar al ancla aparecía 0,7 s después (en `#contacto`, el formulario recién a los 1,8 s).
+4. **Fotos y fondos.** Las fotos lazy del destino se pedían recién al llegar; el fondo de pasto antes de la textura era `#0d130c` y la textura promedia `#142111`. Los canvas (nubes y cancha viva) ya tenían respaldo CSS y fundido: no eran parte del problema. Fuentes: un corrimiento de 0,008 en la cinta al cargar en `#nosotros` (Anybody/Tourney llegan después); no se tocó.
+5. Sin riesgo medido pero posible en redes lentas: `styles.css` es diferido y el crítico sólo cubre header y hero; cargar en un ancla antes de que llegue mostraría la sección sin estilos.
+
+**Qué se hizo.**
+- **Salto directo al cargar en un ancla:** `html:has(:target):not(.scroll-suave) { scroll-behavior: auto }` (crítico y `styles.css`); `main.js` pone `.scroll-suave` al terminar la carga, así los clics del menú siguen deslizando. Sin `:has` queda como antes.
+- **`content-visibility` fuera** de Parquización, Por qué, Comparativa, Proceso y Proyectos (queda en Insumos y Testimonios, ocultas). Las secciones son livianas (unos 100 nodos cada una); el estimado erróneo costaba más que lo que ahorraba, y Safari no tiene scroll anchoring para compensar.
+- **Apariciones sin esconder lo visible** (`main.js` 03): nada se esconde al arrancar. Se reparte recién con la página ubicada (al `load` si hay ancla, recarga o atrás/adelante): lo que está en pantalla o arriba queda visible; sólo lo de abajo se esconde. Al entrar: si se lo detecta ya dentro del 70 % de arriba de la pantalla (se llegó de golpe) aparece sin animación; si entra desde abajo al scrollear, se anima como siempre. Un salto de más de media pantalla (barra, Inicio/Fin) muestra lo que quedó en pantalla en el mismo cuadro, y un link interno (menú, botones, íconos del hero) deja listo todo hasta el destino y su vecina antes de que llegue el scroll.
+- **Fotos del destino ya** (`main.js` 03b): al cargar con ancla y al tocar un link interno, las fotos lazy del destino y sus vecinas pasan a `eager` (las de tabs ocultos no). `nubes.js`, `cancha-viva.js` y `proyectos.js` se piden a pantalla y media (antes 600 px).
+- **Esqueleto de foto** (Nosotros, foto de Deportes, carrusel de Parquización, marcados con `data-esq`): si la foto falta cuando corre `main.js`, va una placa `.esq` encima con el marco exacto de la foto (mismo lugar, radio y proporción: cero CLS), superficie `--color-surface-2`, filo de luz arriba (`--esq-luz`), borde `--hairline` y una banda de brillo (`--esq-brillo`) que cruza en 1,4 s cada 2,4 s y arranca recién a los 0,3 s (si la foto llega antes, no se ve). Con la foto decodificada la placa se funde en 0,35 s. Si la foto ya estaba, no hay placa; sin JS tampoco (queda la superficie de siempre); con reducir movimiento, sin brillo. El texto de la foto de Deportes y la tarjeta de Nosotros quedan por encima. El marco del carrusel tiene superficie propia para no mostrar cielo antes de la placa. No se aplicó a las tiras de Proyectos: `proyectos.js` clona las tiras y clonaría las placas.
+- **Antes de `styles.css`:** el crítico deja lo que no es el hero en `visibility: var(--hoja-vis, hidden)` y `styles.css` define `--hoja-vis: visible`; si la hoja no llega, una animación en `html` la muestra a los `--hoja-espera` (3 s). Sin JS la hoja bloquea (noscript) y no cambia nada.
+- **Fondo de pasto:** `#142111`, el promedio de `textura-pasto-tile.webp`: mientras carga, el tono ya es el mismo.
+- Tokens nuevos en los dos `:root` y en `tokens.json`: `hoja-espera`, `esq-luz`, `esq-brillo`, `esq-ciclo`, `esq-demora`, `esq-fundido`; `hoja-vis` sólo en `styles.css` (excepción documentada). `verificar.py --estricto` OK.
+
+**Verificado en la vista previa (navegador remoto, mismo registro):** cargar en `#contacto` (1440): un solo salto a los 307 ms con el formulario a 96 px del borde (el margen del header), cero bloques escondidos, primer pintado ya en Contacto. Menú a Contacto (1440): llega exacto (96 px), nada escondido en el camino. Salto de 7362 px en 500 px: en el primer cuadro después del salto, cero bloques y títulos escondidos. Cargar en `#deportes`: salto directo, foto pedida al instante. Placas forzadas (sólo en la vista previa) en Nosotros y Deportes, 1440 y 500: capturas en la carpeta del proyecto `cespad-ronda7/esqueleto-*.png`.
+
+**No verificado:** LCP y CLS con herramienta (no hay navegador local); una red lenta real (el navegador remoto carga rápido: las placas se vieron forzadas, no esperando una foto de verdad); Safari; táctil; sin JS (el remoto no lo apaga: se razonó con el `noscript`).
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

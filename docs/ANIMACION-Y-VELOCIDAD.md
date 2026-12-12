@@ -17,6 +17,8 @@ motivo al lado para que no se deshaga sin querer.
 - Un solo oyente de `pointermove` por efecto y como máximo un cálculo por cuadro (`requestAnimationFrame`).
 - Las animaciones atadas al scroll en CSS (`animation-timeline: view()`) van dentro de `@supports`, con un camino quieto para el resto. Safari iOS las tiene recién desde la 26.
 - `prefers-reduced-motion`: sin movimiento, todo visible y usable. El JS de `initMovimiento` ni siquiera arranca.
+- Una aparición nunca esconde lo que ya está en pantalla (ronda 7, `DECISIONES.md` §2.26). Se esconde sólo lo de abajo, recién con la página ubicada (ancla, recarga); lo que llega de golpe (menú, salto, subir) aparece directo. Porque al cargar en un ancla el contenido desaparecía y volvía a entrar.
+- Nada de `content-visibility` en secciones visibles: con el alto estimado, el menú y las anclas erraban el destino (hasta 1468 px en celu).
 - Si tocás el hero o el header en `styles.css`, tocá también el CSS crítico de `index.html`. Si no coinciden, el hero se acomoda de golpe cuando llega `styles.css` (eso era el CLS de 0,06 que tenía `main`).
 
 ## 2. Qué se mueve y cómo (Bloque 13)

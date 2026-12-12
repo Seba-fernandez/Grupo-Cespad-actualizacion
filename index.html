@@ -105,6 +105,9 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html { font-size: 100%; scroll-behavior: smooth; overflow-x: hidden; color-scheme: dark; }
+    /* Al cargar en un ancla, salto directo; main.js pone .scroll-suave al
+       terminar la carga (ronda 7, igual que styles.css). */
+    html:has(:target):not(.scroll-suave) { scroll-behavior: auto; }
 
     /* Sin estos dos, el CTA/logo se ven subrayados y el botón de
        hamburguesa se ve como un bloque sólido hasta que carga styles.css. */
@@ -253,7 +256,25 @@
       --transition-normal: 0.4s ease;
       --transition-slow: 0.7s var(--ease-out);
       --reveal-delay: 0ms;
+
+      /* Esqueletos (ronda 7): mismos valores que styles.css. --hoja-vis
+         NO va acá a propósito: es la señal de que llegó styles.css. */
+      --hoja-espera: 3s;
+      --esq-luz: rgba(235, 235, 229, 0.035);
+      --esq-brillo: rgba(235, 235, 229, 0.06);
+      --esq-ciclo: 2.4s;
+      --esq-demora: 0.3s;
+      --esq-fundido: 0.35s;
     }
+
+    /* Ronda 7 (DECISIONES §2.26). Lo que no es el hero queda invisible
+       hasta que llega styles.css (su :root define --hoja-vis: visible):
+       al cargar en un ancla ya no se ve la página sin estilos. Si
+       styles.css no llega, se muestra igual a los --hoja-espera. Sin JS
+       styles.css bloquea (noscript), así que no cambia nada. */
+    main > :not(.hero), .site-footer, .whatsapp-fab { visibility: var(--hoja-vis, hidden); }
+    html { animation: hoja-respaldo 0s linear var(--hoja-espera) both; }
+    @keyframes hoja-respaldo { to { --hoja-vis: visible; } }
 
     /* Dependencia de .header-inner */
     .container {
@@ -1363,7 +1384,7 @@
           </p>
         </div>
         
-        <figure class="nosotros-img-wrap" data-reveal="der">
+        <figure class="nosotros-img-wrap" data-reveal="der" data-esq>
           <img class="nosotros-img" src="img/nosotrosfoto.webp" alt="Palas y pelotas de pádel sobre césped sintético con líneas blancas"
             width="1200" height="1400" loading="lazy" decoding="async" />
           <figcaption class="nosotros-float-card">
@@ -1439,7 +1460,7 @@
             <!-- PÁDEL -->
             <div class="deporte-detail" data-detail="padel" role="tabpanel" id="panel-padel"
               aria-labelledby="tab-padel">
-              <div class="deporte-detail-hero">
+              <div class="deporte-detail-hero" data-esq>
                 <img class="deporte-detail-img" src="img/canchas/padel-verde.webp" alt="Cancha de pádel panorámica con césped verde, vidrios y luminarias"
                   width="1200" height="900" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
@@ -1485,7 +1506,7 @@
             <!-- TENIS -->
             <div class="deporte-detail" data-detail="tenis" role="tabpanel" id="panel-tenis"
               aria-labelledby="tab-tenis" hidden>
-              <div class="deporte-detail-hero">
+              <div class="deporte-detail-hero" data-esq>
                 <img class="deporte-detail-img" src="img/canchas/tenis-verde.webp" alt="Cancha de tenis con césped verde, vista aérea"
                   width="1200" height="617" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
@@ -1526,7 +1547,7 @@
             <!-- FÚTBOL -->
             <div class="deporte-detail" data-detail="futbol" role="tabpanel" id="panel-futbol"
               aria-labelledby="tab-futbol" hidden>
-              <div class="deporte-detail-hero">
+              <div class="deporte-detail-hero" data-esq>
                 <img class="deporte-detail-img" src="img/aereo-futbol-horizontal.webp" alt="Cancha de fútbol con césped verde, vista aérea"
                   width="1200" height="858" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
@@ -1551,7 +1572,7 @@
             <!-- RUGBY -->
             <div class="deporte-detail" data-detail="rugby" role="tabpanel" id="panel-rugby"
               aria-labelledby="tab-rugby" hidden>
-              <div class="deporte-detail-hero">
+              <div class="deporte-detail-hero" data-esq>
                 <img class="deporte-detail-img" src="img/aereo-rugby-horizontal.webp" alt="Cancha de rugby con césped verde, vista aérea"
                   width="1416" height="758" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
@@ -1576,7 +1597,7 @@
             <!-- HOCKEY -->
             <div class="deporte-detail" data-detail="hockey" role="tabpanel" id="panel-hockey"
               aria-labelledby="tab-hockey" hidden>
-              <div class="deporte-detail-hero">
+              <div class="deporte-detail-hero" data-esq>
                 <img class="deporte-detail-img" src="img/aereo-hockey-horizontal.webp" alt="Cancha de hockey con césped azul, vista aérea"
                   width="1200" height="758" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
@@ -1610,11 +1631,11 @@
          ANTES de "Por qué elegirnos" / "Proceso", que aplican a las dos
          líneas. Si querés sacarla, borrá esta section y el link del nav.
          ============================================================ -->
-    <section class="parquizacion cv-auto" id="parquizacion" aria-label="Parquización y espacios verdes">
+    <section class="parquizacion" id="parquizacion" aria-label="Parquización y espacios verdes">
       <div class="container parquizacion-inner">
 
         <!-- Carrusel de obras (Bloque 3).
-             Para sumar una foto: un <li class="parq-slide"> más, nada de JS.
+             Para sumar una foto: un <li class="parq-slide" data-esq> más, nada de JS.
              Los dots y el contador los arma main.js según la cantidad de slides.
              Con una sola slide el JS hace early-return y los controles no
              aparecen: la sección vuelve sola a ser una foto fija. -->
@@ -1623,12 +1644,12 @@
 
           <div class="parq-viewport">
             <ul class="parq-track" data-carrusel-track>
-              <li class="parq-slide">
+              <li class="parq-slide" data-esq>
                 <img class="parq-slide-img" src="img/parquizacion.webp"
                   alt="Terraza de uso comercial con césped sintético y mobiliario fijo"
                   width="1200" height="722" loading="lazy" decoding="async" />
               </li>
-              <li class="parq-slide">
+              <li class="parq-slide" data-esq>
                 <img class="parq-slide-img" src="img/parquizacion-2.webp"
                   alt="Patio institucional con césped sintético y sectores de juego delimitados"
                   width="1200" height="900" loading="lazy" decoding="async" />
@@ -1667,7 +1688,7 @@
     <!-- ============================================================
          POR QUÉ ELEGIRNOS
          ============================================================ -->
-    <section class="por-que bg-pasto cv-auto" aria-label="Por qué elegirnos">
+    <section class="por-que bg-pasto" aria-label="Por qué elegirnos">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title section-title--sm" data-reveal>Por qué elegirnos</h2>
@@ -1710,7 +1731,7 @@
     <!-- ============================================================
          COMPARATIVA
          ============================================================ -->
-    <section class="comparativa vs cv-auto" aria-labelledby="comparativa-titulo">
+    <section class="comparativa vs" aria-labelledby="comparativa-titulo">
       <div class="vs-fondo" aria-hidden="true"><i class="vs-f vs-f--e"></i><i class="vs-f vs-f--c"></i></div>
       <div class="vs-cancha">
         <h2 class="vs-titulo" id="comparativa-titulo" data-reveal><span class="vs-t vs-t--e">Cancha estándar</span> <span class="vs-x">vs</span> <span class="vs-t vs-t--c">cancha CESPAD</span></h2>
@@ -1765,7 +1786,7 @@
     <!-- ============================================================
          PROCESO
          ============================================================ -->
-    <section class="proceso cv-auto" aria-label="Nuestro proceso de trabajo">
+    <section class="proceso" aria-label="Nuestro proceso de trabajo">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title section-title--sm" data-reveal>De la consulta al&nbsp;primer partido</h2>
@@ -1919,7 +1940,7 @@
                        4) borrá la palabra hidden de la sección y del
                           link "Proyectos" del menú.
          ============================================================ -->
-    <section class="proyectos cv-auto" id="proyectos" aria-labelledby="proyectos-titulo" hidden>
+    <section class="proyectos" id="proyectos" aria-labelledby="proyectos-titulo" hidden>
       <div class="container">
         <div class="section-header">
           <h2 class="section-title" id="proyectos-titulo" data-reveal>Canchas instaladas en toda Argentina</h2>
