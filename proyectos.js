@@ -153,7 +153,9 @@
       var boton = e.target.closest('.tira-foto');
       if (!boton || !esFocoVisible(boton)) return;
       t.enfocada = true;
-      t.llevarAVista(boton);
+      // Al volver del visor la foto ya está donde el usuario la dejó: no se
+      // corre la tira (sería un salto justo después de la animación).
+      if (!t.control.devolviendo) t.llevarAVista(boton);
     });
     el.addEventListener('focusout', function (e) {
       if (!el.contains(e.relatedTarget)) t.enfocada = false;
@@ -414,9 +416,7 @@
     this.cerrarBtn.style.opacity = '';
     this.desbloquearScroll();
     this.estado = 'cerrado';
-    // El foco vuelve a la foto original (no a una copia aria-hidden).
-    this.foco.focus({ preventScroll: true });
-    this.alCerrar();
+    this.alCerrar(this.foco);
   };
 
   /* Sin saltos: el hueco de la barra de scroll se conserva con
@@ -495,9 +495,16 @@
       scroll.v = 0;
     }
 
-    var visor = new Visor(detener, arrancar);
+    var visor = new Visor(detener, function (foco) {
+      // El foco vuelve a la foto original (no a una copia aria-hidden).
+      control.devolviendo = true;
+      foco.focus({ preventScroll: true });
+      control.devolviendo = false;
+      arrancar();
+    });
 
     var control = {
+      devolviendo: false,
       abrir: function (boton, tira) {
         var foco = boton;
         if (boton.tabIndex === -1 && tira) {
