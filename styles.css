@@ -5550,3 +5550,53 @@ button {
 .parquizacion-desc {
   color: var(--color-text);
 }
+
+/* 8. Por qué elegirnos sobre césped real (ronda 8, DECISIONES §2.31).
+   Antes iba el mosaico de .bg-pasto (textura-pasto-tile.webp, hecho con IA:
+   fibras blancas rayadas que no se leen como pasto). Ahora es el mismo
+   lenguaje que la mitad CESPAD de la Comparativa, que está justo abajo:
+   campo verde de cancha, franjas de corte y la foto real de césped
+   sintético en soft-light. La foto es textura-cesped.webp hecha mosaico
+   sin costuras (textura-cesped-tile.webp: media baldosa corrida con la
+   cruz de costura tapada por la foto original, y la luz aplanada para que
+   las manchas no se repitan en grilla). Deportes sigue con .bg-pasto.
+   Capas: color campo y franjas (fondo), foto (::before, soft-light) y velo
+   (::after) que arriba empieza en verde noche, donde termina el cielo de
+   Parquización, y abajo oscurece para el corte con la Comparativa. Las
+   franjas arrancan en el medio de la pantalla, como las de la Comparativa,
+   así en compu siguen la misma línea al pasar de una sección a la otra. */
+:root {
+  --franja-luz: rgba(255, 255, 255, 0.045);
+  --franja-sombra: rgba(0, 0, 0, 0.06);
+  --porque-velo: rgba(14, 20, 16, 0.4);
+  --porque-velo-pie: rgba(14, 20, 16, 0.8);
+}
+
+.por-que {
+  --franja: 5rem;
+  isolation: isolate;
+  background-color: var(--color-campo);
+  background-image: linear-gradient(90deg, var(--franja-luz) 50%, var(--franja-sombra) 50%);
+  background-size: calc(var(--franja) * 2) 100%;
+  background-position: calc(50% + var(--franja)) 0;
+  background-repeat: repeat-x;
+}
+
+.por-que::before,
+.por-que::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.por-que::before {
+  background: url('img/textura-cesped-tile.webp') center / 460px 377px repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.6;
+}
+
+.por-que::after {
+  background: linear-gradient(var(--color-bg), var(--porque-velo) 24%, var(--porque-velo) 72%, var(--porque-velo-pie));
+}
