@@ -696,11 +696,19 @@ function initCancha(section) {
       atras.disabled = actual === 0;
     };
 
-    // Alinea la tarjeta debajo del header si no lo está.
+    // Alinea la tarjeta debajo del header si no lo está. Mientras dura ese
+    // scroll suave no se corrige nada por el teclado (cortaría el scroll a
+    // mitad de camino); al terminar se revisa una vez el campo con foco.
+    let quietoHasta = 0;
+    let revision = 0;
     const alinear = () => {
       const objetivo = headerH() + 12;
       const delta = form.getBoundingClientRect().top - objetivo;
-      if (Math.abs(delta) > 2) window.scrollBy({ top: delta, behavior: SCROLL_BEHAVIOR });
+      if (Math.abs(delta) <= 2) return;
+      window.scrollBy({ top: delta, behavior: SCROLL_BEHAVIOR });
+      quietoHasta = performance.now() + 600;
+      clearTimeout(revision);
+      revision = setTimeout(() => asegurarVisible(document.activeElement), 650);
     };
 
     const ir = (i, { foco = true } = {}) => {
@@ -721,8 +729,9 @@ function initCancha(section) {
     const avanzar = () => {
       const invalido = validar(requeridosDe(fieldsets[actual]));
       if (invalido) {
+        // La tarjeta mide una pantalla: alineada, se ven el campo y su mensaje.
+        alinear();
         invalido.focus({ preventScroll: true });
-        asegurarVisible(invalido);
         return;
       }
       ir(actual + 1);
@@ -751,8 +760,9 @@ function initCancha(section) {
     // debajo del pie con el botón. Sólo se mueve si hace falta.
     const vv = window.visualViewport;
     function asegurarVisible(el) {
-      if (!activo || !el) return;
-      const r = el.getBoundingClientRect();
+      if (!activo || !el || !form.contains(el) || !el.matches(CAMPOS) || performance.now() < quietoHasta) return;
+      // El grupo entero: rótulo, campo y mensaje de error.
+      const r = (el.closest('.form-group') || el).getBoundingClientRect();
       const arriba = (vv ? vv.offsetTop : 0) + headerH() + 8;
       let abajo = vv ? vv.offsetTop + vv.height : innerHeight;
       const pie = acciones?.getBoundingClientRect();
