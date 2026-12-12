@@ -206,6 +206,21 @@
         inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
         inset 0 -1.5px 1px rgba(0, 0, 0, 0.45);
 
+      /* Vidrio flotante (Bloque 24): mismos valores que styles.css. */
+      --vf-cuerpo: rgba(14, 20, 16, 0.42);
+      --vf-luz: rgba(235, 235, 229, 0.14);
+      --vf-filo: rgba(235, 235, 229, 0.36);
+      --vf-anillo: rgba(235, 235, 229, 0.08);
+      --vf-hondo: rgba(4, 8, 5, 0.4);
+      --vf-contacto: rgba(4, 8, 5, 0.55);
+      --vf-caida: rgba(4, 8, 5, 0.6);
+      --vf-brillo: rgba(235, 235, 229, 0.34);
+      --vf-macizo: rgb(14, 20, 16);
+      --soltar: cubic-bezier(0.34, 1.12, 0.64, 1);
+      --soltar-dur: 460ms;
+      --ease-tab: cubic-bezier(0.22, 1, 0.36, 1);
+      --tab-dur: 450ms;
+
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --transition-fast: 0.2s ease;
       --transition-normal: 0.4s ease;
@@ -468,65 +483,54 @@
       padding-bottom: clamp(var(--space-32), 9vh, var(--space-112));
     }
 
-    /* 4B.2 cristal. Espejo de styles.css: si tocás uno, tocá el otro. */
+    /* Vidrio flotante (Bloque 24). Espejo de styles.css: si tocás uno,
+       tocá el otro. Sin esto el hero se pintaba con el vidrio viejo hasta
+       que llegaba styles.css. */
     .sport-panel-icon {
       position: relative;
       width: clamp(var(--tap), 11vw, 4rem);
       height: clamp(var(--tap), 11vw, 4rem);
       padding: var(--space-12);
+      border: 0;
       border-radius: 50%;
-      background:
-        var(--glass-sheen),
-        linear-gradient(165deg, rgba(8, 12, 6, 0.14), rgba(8, 12, 6, 0.32));
-      color: var(--color-accent);
+      background-color: var(--vf-cuerpo);
+      background-image: linear-gradient(180deg, var(--vf-luz), transparent 55%);
+      color: var(--color-white);
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: auto;
-      backdrop-filter: blur(8px) saturate(2) contrast(1.3) brightness(0.88);
-      -webkit-backdrop-filter: blur(8px) saturate(2) contrast(1.3) brightness(0.88);
-      box-shadow: var(--glass-bevel), 0 6px 18px rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: var(--lente,) blur(10px) saturate(1.25) brightness(0.9);
+      backdrop-filter: var(--lente,) blur(10px) saturate(1.25) brightness(0.9);
+      box-shadow:
+        inset 0 1px 0 var(--vf-filo),
+        inset 0 0 0 1px var(--vf-anillo),
+        inset 0 -10px 14px -10px var(--vf-hondo),
+        0 1px 2px var(--vf-contacto),
+        0 12px 24px -14px var(--vf-caida);
+      translate: var(--fx, 0px) var(--fy, 0px);
       transition:
-        transform var(--transition-normal),
-        background-color var(--transition-normal),
-        box-shadow var(--transition-normal);
+        background-color var(--tab-dur) var(--ease-tab),
+        box-shadow var(--tab-dur) var(--ease-tab),
+        color var(--tab-dur) var(--ease-tab),
+        transform var(--soltar-dur) var(--soltar);
     }
 
-    /* El canto: aro de 1.5px con degradé, recortado por máscara. */
-    .sport-panel-icon::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1.5px;
-      background: var(--glass-rim);
-      -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-      mask-composite: exclude;
-      pointer-events: none;
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .sport-panel-icon { background-color: var(--vf-macizo); }
     }
 
-    @supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-      .sport-panel-icon { border: 1.5px solid rgba(255, 255, 255, 0.22); }
-      .sport-panel-icon::before { display: none; }
+    .sport-panel:hover .sport-panel-icon,
+    .sport-panel:focus-within .sport-panel-icon {
+      color: var(--color-accent);
     }
 
     .sport-panel-icon:hover,
     .sport-panel-icon:focus-visible {
-      background: linear-gradient(var(--color-accent), var(--color-accent));
-      color: #0a0a0a;
-      transform: translateY(-4px) scale(1.05);
-      box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.35);
-    }
-
-    .sport-panel-icon:hover::before,
-    .sport-panel-icon:focus-visible::before {
-      background: linear-gradient(var(--color-accent), var(--color-accent));
+      background-color: var(--color-accent);
+      background-image: none;
+      color: var(--vf-macizo);
+      transform: scale(1.04);
     }
 
     .sport-panel-label {
@@ -810,32 +814,36 @@
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="i-padel" viewBox="0 0 24 24">
-        <rect x="5.3" y="2.4" width="13.4" height="13.4" rx="5.2" />
-        <rect x="10.8" y="15.6" width="2.4" height="6.4" rx="1.2" />
-        <path d="M9.5 6.4h.01M14.5 6.4h.01M12 9.1h.01M9.5 11.8h.01M14.5 11.8h.01" stroke-width="2.3" />
+        <path d="M12 2.6c3.6 0 6 2.4 6 5.9 0 3.3-2.2 6.1-4.4 7.1l-.5 2.3h-2.2l-.5-2.3C8.2 14.6 6 11.8 6 8.5 6 5 8.4 2.6 12 2.6Z" />
+        <path d="M10.9 17.9h2.2l-.2 3.6h-1.8z" />
+        <path d="M10 6.4h.01M14 6.4h.01M12 8.6h.01M10 10.8h.01M14 10.8h.01" stroke-width="1.9" />
       </symbol>
 
       <symbol id="i-tenis" viewBox="0 0 24 24">
-        <ellipse cx="12" cy="8.4" rx="5.4" ry="7.4" />
-        <path d="M9.8 3.4v10M14.2 3.4v10M7.6 8.4h8.8" />
-        <path d="M12 15.8v5.4" />
-        <path d="M10.8 21.2h2.4" />
+        <ellipse cx="9.6" cy="9.4" rx="5.3" ry="6.4" transform="rotate(-40 9.6 9.4)" />
+        <path d="M4.57 7.61L10.49 14.66 M6.06 5.19L13.14 13.61 M8.71 4.14L14.63 11.19 M4.66 9.10L10.16 4.49 M6.23 12.23L12.97 6.57 M9.04 14.31L14.54 9.70" stroke-width=".9" />
+        <path d="M13.71 14.30L17.70 19.05" stroke-width="2.2" />
+        <circle cx="18.9" cy="5.1" r="2.3" />
+        <path d="M16.8 4.1c1.1.2 1.9 1 2.1 2.1M18.7 2.8c.2 1.2 1 2 2.2 2.2" stroke-width="1" />
       </symbol>
 
       <symbol id="i-futbol" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="8.75" />
-        <path d="M12 8 15.8 10.76 14.35 15.24 9.65 15.24 8.2 10.76Z" />
-        <path d="M12 8V3.25M15.8 10.76 20.32 9.3M14.35 15.24 17.14 19.08M9.65 15.24 6.86 19.08M8.2 10.76 3.68 9.3" />
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.6l4.2 3-1.6 4.9H9.4l-1.6-4.9z" fill="currentColor" />
+        <path d="M12 7.6V3M16.2 10.6l4.3-1.4M14.6 15.5l2.7 3.7M9.4 15.5l-2.7 3.7M7.8 10.6 3.5 9.2" />
       </symbol>
 
       <symbol id="i-rugby" viewBox="0 0 24 24">
-        <path d="M3.8 12C4.9 8.9 7.6 6.6 12 6.6 16.4 6.6 19.1 8.9 20.2 12 19.1 15.1 16.4 17.4 12 17.4 7.6 17.4 4.9 15.1 3.8 12Z" />
-        <path d="M9.6 10.6v2.8M12 10.6v2.8M14.4 10.6v2.8" />
+        <path d="M5.4 18.6C3.6 16.8 4 12 7.9 8.1s8.7-4.4 10.5-2.6.9 6.6-2.9 10.5-8.3 4.4-10.1 2.6Z" />
+        <path d="M7.9 16.1 16 8" />
+        <path d="M10.2 12.4l1.4 1.4M11.6 11l1.4 1.4M13 9.6l1.4 1.4" />
       </symbol>
 
       <symbol id="i-hockey" viewBox="0 0 24 24">
-        <path d="M18.2 3.2 16.4 13.6C15.8 17.2 13.4 18.8 10.4 18.8 8.6 18.8 8.2 17.8 8.6 16.8" />
-        <circle cx="4.4" cy="17.4" r="1.9" />
+        <path d="M16.2 2.6 11 15.6" />
+        <path d="M14.6 6.6l1.4.6M14 8.1l1.4.6" stroke-width="1" />
+        <path d="M11 15.6c-.8 2.4-2.6 3.8-4.8 3.8-1.6 0-2.6-.9-2.3-2.1.3-.9 1.2-1.3 2.1-.9" stroke-width="2.2" />
+        <circle cx="17.2" cy="18.6" r="2.1" />
       </symbol>
 
       <symbol id="i-flecha-abajo" viewBox="0 0 24 24">
@@ -1842,6 +1850,7 @@
   <script src="vendor/gsap/gsap.min.js" defer></script>
   <script src="vendor/gsap/SplitText.min.js" defer></script>
   <script src="main.js" defer></script>
+  <script src="vidrio.js" defer></script>
 
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
