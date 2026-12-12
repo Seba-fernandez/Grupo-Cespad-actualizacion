@@ -89,6 +89,14 @@ const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
+// Apariciones con GSAP (vendor/gsap, defer antes de main.js). Sin GSAP o con
+// "reducir movimiento" no se oculta ni se anima nada: todo queda visible.
+const GSAP_OK = !REDUCED_MOTION && !!(window.gsap && window.SplitText);
+if (GSAP_OK) gsap.registerPlugin(SplitText);
+// Las piezas con transition en CSS pelean con GSAP cuadro a cuadro: se apaga
+// mientras corre y se devuelve al terminar (clearProps deja el CSS original).
+const sinTransicion = (els) => els.forEach((e) => { e.style.transition = 'none'; });
+const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
 
 /* ------------------------------------------------------------
    02. HEADER — fondo al scrollear
@@ -121,8 +129,44 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
    separado. Ahora hay 1 con delegación por dataset.
    ------------------------------------------------------------ */
 (function initScrollEffects() {
-  const targets = $$('[data-reveal], [data-count]');
+  // Títulos de sección: GSAP los parte en renglones con máscara y suben al entrar.
+  const titulos = new Map();
+  if (GSAP_OK) {
+    $$('.section-title').filter((t) =>
+      !t.closest('[hidden]') && t.children.length === 0 && t.textContent.trim())
+      .forEach((t) => titulos.set(t, { entro: false, tw: null }));
+  }
+  const targets = [...new Set([...$$('[data-reveal], [data-count]'), ...titulos.keys()])];
   if (!targets.length) return;
+
+  // Texto y tarjetas: 10 px de subida y fundido; izq/der entran desde su lado.
+  const DESDE = { izq: { x: -14 }, der: { x: 14 } };
+  const reveals = GSAP_OK ? targets.filter((el) => 'reveal' in el.dataset && !titulos.has(el)) : [];
+  reveals.forEach((el) => {
+    sinTransicion([el]);
+    gsap.set(el, { opacity: 0, ...(DESDE[el.dataset.reveal] || { y: 10 }) });
+  });
+  const aparecer = (el) => gsap.to(el, {
+    opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out',
+    delay: Number(el.dataset.revealDelay || 0) * 0.08,
+    clearProps: 'transform,opacity',
+    onComplete: () => conTransicion([el]),
+  });
+
+  titulos.forEach((estado, t) => {
+    SplitText.create(t, {
+      type: 'lines', mask: 'lines', autoSplit: true, maskClass: 'sp-mask',
+      onSplit(self) {
+        // Si el título todavía no entró queda en pausa: se oculta en el primer cuadro.
+        estado.tw = gsap.from(self.lines, {
+          yPercent: 110, duration: 0.6, ease: 'power3.out', stagger: 0.08,
+          paused: !estado.entro,
+          onComplete: () => self.revert(),
+        });
+        return estado.tw;
+      },
+    });
+  });
 
   const countUp = (el) => {
     const target = Number(el.dataset.count);
@@ -149,6 +193,8 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
   const activate = (el) => {
     if ('reveal' in el.dataset) el.classList.add('is-visible');
     if ('count' in el.dataset) countUp(el);
+    if (titulos.has(el)) { const e = titulos.get(el); e.entro = true; e.tw?.play(); }
+    else if (GSAP_OK && 'reveal' in el.dataset) aparecer(el);
   };
 
   // Fallback: sin IntersectionObserver mostramos todo de una.
@@ -663,97 +709,14 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 
 /* ------------------------------------------------------------
    11. MOVIMIENTO DEL BLOQUE 13
-   Tres efectos chicos, cada uno con early-return si no aplica:
-   títulos palabra por palabra, imán en los botones y luz que sigue
-   al cursor en las tarjetas. Nada de esto se carga con movimiento
+   Dos efectos de mouse, cada uno con early-return si no aplica:
+   imán en los botones y luz que sigue al cursor en las tarjetas. Nada de esto se carga con movimiento
    reducido, y sin JS el sitio se ve igual que antes.
    ------------------------------------------------------------ */
 (function initMovimiento() {
   if (REDUCED_MOTION) return;
 
-  // --- Marca del hero: ola letra por letra ---
-  // Se parte recién cuando la fuente de títulos cargó (si se parte antes, el cambio de
-  // fuente mueve cada letra y eso suma CLS). Si la fuente tarda más de 4 s
-  // o la persona ya bajó, no se anima. Al terminar, la marca vuelve a ser
-  // texto plano: no quedan 12 spans colgando en el DOM.
-  const marca = $('.hero-brand');
-  if (marca && document.fonts && marca.children.length === 0) {
-    // Dos frames de espera: que el cambio de fuente se pinte primero y
-    // recién después aparezcan las letras, para que no caigan en el mismo
-    // cuadro que el cambio de fuente.
-    const despuesDelCambio = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
-    // Ojo: document.fonts.load() responde al toque si la hoja de Google
-    // Fonts todavía no llegó (no hay ninguna fuente de títulos registrada). Por eso se
-    // espera a que haya una fuente de títulos con estado "loaded" de verdad.
-    const titulosLista = () => {
-      try {
-        return [...document.fonts].some((f) =>
-          f.family.replace(/["']/g, '') === 'Sofia Sans Extra Condensed' && f.status === 'loaded');
-      } catch { return false; }
-    };
-    const esperarTitulos = () => new Promise((listo) => {
-      if (titulosLista()) { listo(); return; }
-      const alCargar = () => {
-        if (!titulosLista()) return;
-        document.fonts.removeEventListener('loadingdone', alCargar);
-        listo();
-      };
-      document.fonts.addEventListener('loadingdone', alCargar);
-    });
-    esperarTitulos().then(() => despuesDelCambio(() => {
-      if (performance.now() > 4000 || window.scrollY > window.innerHeight / 2) return;
-      const texto = marca.textContent;
-      const lector = document.createElement('span');
-      lector.textContent = texto;
-      lector.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
-      const letras = document.createElement('span');
-      letras.setAttribute('aria-hidden', 'true');
-      let i = 0;
-      for (const ch of texto) {
-        if (ch === ' ') { letras.append(' '); continue; }
-        const c = document.createElement('span');
-        c.className = 'hb-c';
-        c.style.setProperty('--i', i++);
-        c.textContent = ch;
-        letras.append(c);
-      }
-      marca.replaceChildren(lector, letras);
-      letras.lastElementChild?.addEventListener('animationend', () => {
-        marca.textContent = texto;
-      }, { once: true });
-    })).catch(() => {});
-  }
-
-  // --- Títulos: se parten en palabras y suben al entrar en pantalla ---
-  if ('IntersectionObserver' in window) {
-    const titulos = $$('.section-title').filter((t) =>
-      !t.closest('[hidden]') && t.children.length === 0 && t.textContent.trim());
-
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-in');
-        io.unobserve(entry.target);
-      }
-    }, { threshold: 0, rootMargin: '0px 0px -60px 0px' });
-
-    titulos.forEach((t) => {
-      const palabras = t.textContent.trim().split(/\s+/);
-      t.textContent = '';
-      palabras.forEach((palabra, i) => {
-        const caja = document.createElement('span');
-        caja.className = 'tw';
-        const interior = document.createElement('span');
-        interior.className = 'tw-i';
-        interior.style.setProperty('--wi', i);
-        interior.textContent = palabra;
-        caja.append(interior);
-        t.append(caja, i < palabras.length - 1 ? ' ' : '');
-      });
-      t.classList.add('is-split');
-      io.observe(t);
-    });
-  }
+  // (La marca del hero y los títulos ahora los anima GSAP: ver 11b.)
 
   // Lo que sigue es sólo para mouse: en el celular no hay cursor que seguir.
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -792,6 +755,44 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
       pendiente = null;
     });
   }, { passive: true });
+})();
+
+/* ------------------------------------------------------------
+   11b. HERO — aparición con GSAP + SplitText
+   El texto ya está en el HTML y se ve (LCP). Recién con las fuentes
+   listas se parte y se oculta en el mismo cuadro en que arranca la
+   animación. Marca y kicker letra por letra desde la izquierda,
+   bajada por palabras desde la derecha, botón e íconos al final.
+   Sólo transform y opacity; al terminar se revierte a texto plano.
+   ------------------------------------------------------------ */
+(function initHeroAnim() {
+  if (!GSAP_OK || !document.fonts) return;
+  const hero = $('.hero-content');
+  if (!hero) return;
+  const partir = (el, type, desde, delay, stagger, duration) => {
+    if (!el) return;
+    SplitText.create(el, {
+      type, autoSplit: true,
+      onSplit(self) {
+        return gsap.from(type === 'words' ? self.words : self.chars, {
+          ...desde, opacity: 0, duration, stagger, delay, ease: 'expo.out',
+          onComplete: () => self.revert(),
+        });
+      },
+    });
+  };
+  document.fonts.ready.then(() => {
+    if (window.scrollY > window.innerHeight / 2) return;
+    partir($('.hero-brand', hero), 'chars', { x: -40 }, 0, 0.03, 0.9);
+    partir($('.hero-kicker', hero), 'words,chars', { x: -28 }, 0.3, 0.014, 0.8);
+    partir($('.hero-subtitle', hero), 'words', { x: 36 }, 0.65, 0.07, 0.8);
+    const resto = [$('.btn', hero), ...$$('.hero .sport-panel-content')].filter(Boolean);
+    sinTransicion(resto);
+    gsap.from(resto, {
+      opacity: 0, y: 10, duration: 0.7, delay: 1.1, ease: 'power2.out', stagger: 0.05,
+      clearProps: 'transform,opacity', onComplete: () => conTransicion(resto),
+    });
+  });
 })();
 
 /* ------------------------------------------------------------

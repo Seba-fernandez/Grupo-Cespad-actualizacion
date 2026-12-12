@@ -24,6 +24,8 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
   `DECISIONES.md` §2.17.
 - **Fase 4, bloque B (2026-12-11, sin commitear):** foco y flechas en los colores de césped, títulos de pieza a 1,1, Proceso 2 x 2 en tablet, áreas táctiles de 44 px, WhatsApp que no tapa tabs ni colores, etiquetas a 14 px. Ver `DECISIONES.md` §2.18.
 - **Cinta (2026-12-12, sin commitear, `DECISIONES.md` §2.21):** la cinta bajo el hero pasa de la ficha técnica a la línea de cal (franja tiza, marca y frases de la web, `aria-hidden`, botón de pausa aparte). Tokens `color-cal`, `cinta-frase`, `cinta-marca`.
+- **Animaciones de aparición con GSAP (2026-12-12, sin commitear, `DECISIONES.md` §2.21 "Aplicado (animaciones)"):** `vendor/gsap` (gsap + SplitText, `defer` antes de `main.js`). Hero letra por letra (izquierda) y bajada por palabras (derecha); títulos por renglón con máscara; bloques 10 px + fundido o desde su lado (`data-reveal="izq|der"`). El CSS ya no oculta nada: sin GSAP/JS o con reducir movimiento todo se ve (`GSAP_OK` en `main.js`).
+- **Cancha pintada de fondo en Deportes (2026-12-12, `DECISIONES.md` §2.21 "No aplicado (cancha)"):** construida y medida, NO aplicada: en 1440 con CPU 4x cae a 54,2 fps (59,0 sin cancha) por el desvanecido; en 390 mantiene 59. Código listo en `docs/fase-4/cancha-pintada/`. Decide Sebas.
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.

@@ -359,25 +359,6 @@ button {
   }
 }
 
-/* --- Reveal on scroll --- */
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(2.5rem);
-  transition:
-    opacity var(--transition-slow) var(--reveal-delay),
-    transform var(--transition-slow) var(--reveal-delay);
-}
-
-[data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* Escalón de 80ms. Para sumar un nivel nuevo: una línea más. */
-[data-reveal-delay="1"] { --reveal-delay: 80ms; }
-[data-reveal-delay="2"] { --reveal-delay: 160ms; }
-[data-reveal-delay="3"] { --reveal-delay: 240ms; }
-[data-reveal-delay="4"] { --reveal-delay: 320ms; }
 
 /* --- Fondo de textura de pasto compartido (deportes + por qué) --- */
 .bg-pasto {
@@ -2967,15 +2948,6 @@ button {
 
 .hero-brand { white-space: nowrap; }
 
-.hb-c {
-  display: inline-block;
-  animation: hb-ola 0.9s var(--ease-out);
-  animation-delay: calc(var(--i) * 45ms);
-}
-
-@keyframes hb-ola {
-  35% { transform: translateY(-0.14em) skewY(-4deg); }
-}
 
 /* --- Secciones a pantalla completa ---
    100vh en compu y tablet, 100dvh en celu (con 100vh antes como respaldo
@@ -3087,32 +3059,19 @@ button {
   transition-duration: var(--transition-fast), var(--transition-fast), var(--transition-fast), 0.12s;
 }
 
-/* --- Títulos palabra por palabra ---
-   main.js parte el título en palabras (.tw) sólo si hay JS y no hay
-   movimiento reducido. Cada palabra sube desde atrás de su propio borde. */
-.section-title.is-split[data-reveal] {
-  opacity: 1;
-  transform: none;
-  transition: none;
-}
+/* --- Apariciones con GSAP (main.js, módulo 03 y 11b) ---
+   El CSS no oculta nada: GSAP oculta y anima desde JS, así sin JS o con
+   "reducir movimiento" todo se ve. La máscara de renglón de los títulos
+   deja respirar la cursiva y los descendentes que el recorte se comería. */
+/* Escalón de 80ms: lo usa la línea que une los pasos del Proceso. */
+[data-reveal-delay="1"] { --reveal-delay: 80ms; }
+[data-reveal-delay="2"] { --reveal-delay: 160ms; }
+[data-reveal-delay="3"] { --reveal-delay: 240ms; }
+[data-reveal-delay="4"] { --reveal-delay: 320ms; }
 
-.tw {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-
-.tw-i {
-  display: inline-block;
-  transform: translate3d(0, 105%, 0);
-  transition: transform 0.9s var(--ease-out);
-  transition-delay: calc(var(--wi) * 70ms);
-}
-
-.section-title.is-in .tw-i {
-  transform: none;
+.sp-mask {
+  padding: 0.04em 0.12em 0.1em;
+  margin: -0.04em -0.12em -0.1em;
 }
 
 /* --- Por qué elegirnos: luz que sigue al cursor (la Comparativa tiene la suya, bloque 22) --- */

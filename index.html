@@ -1083,7 +1083,7 @@
     <!-- ============================================================
          MARQUEE
          ============================================================ -->
-    <div class="marquee-specs" role="group" aria-label="Cinta animada">
+    <div class="marquee-specs" data-reveal role="group" aria-label="Cinta animada">
       <button type="button" class="cinta-pausa" aria-label="Pausar cinta" hidden></button>
       <!-- Decorativa: las frases ya están en la página, así que los lectores de pantalla se la saltan (aria-hidden). El botón queda afuera de las listas. -->
       <div class="marquee-track" aria-hidden="true">
@@ -1110,7 +1110,7 @@
     <section class="nosotros" id="nosotros" aria-label="Acerca de nosotros">
       <div class="container nosotros-inner">
 
-        <div class="nosotros-text" data-reveal data-reveal-delay="1">
+        <div class="nosotros-text" data-reveal="izq" data-reveal-delay="1">
           <h2 class="section-title section-title--sm">El detalle es lo que dura.</h2>
           <p class="nosotros-desc">
             En Grupo CESPAD hacemos canchas deportivas de alto nivel y proyectos de
@@ -1123,7 +1123,7 @@
           </p>
         </div>
         
-        <figure class="nosotros-img-wrap" data-reveal>
+        <figure class="nosotros-img-wrap" data-reveal="der">
           <img class="nosotros-img" src="img/nosotrosfoto.webp" alt="Palas y pelotas de pádel sobre césped sintético con líneas blancas"
             width="1200" height="1400" loading="lazy" decoding="async" />
           <figcaption class="nosotros-float-card">
@@ -1374,7 +1374,7 @@
              Con una sola slide el JS hace early-return y los controles no
              aparecen: la sección vuelve sola a ser una foto fija. -->
         <div class="parq-carrusel" role="group" aria-roledescription="carrusel"
-          aria-label="Obras de parquización" data-carrusel data-reveal>
+          aria-label="Obras de parquización" data-carrusel data-reveal="izq">
 
           <div class="parq-viewport">
             <ul class="parq-track" data-carrusel-track>
@@ -1403,7 +1403,7 @@
           <div class="parq-dots" data-carrusel-dots></div>
         </div>
 
-        <div class="parquizacion-text" data-reveal data-reveal-delay="1">
+        <div class="parquizacion-text" data-reveal="der" data-reveal-delay="1">
           <h2 class="section-title">Parquización para tu casa</h2>
           <p class="parquizacion-desc">
             La misma superficie que pisan los clubes, adaptada a la escala de cada espacio.
@@ -1468,12 +1468,12 @@
     <section class="comparativa vs cv-auto" aria-labelledby="comparativa-titulo">
       <div class="vs-fondo" aria-hidden="true"><i class="vs-f vs-f--e"></i><i class="vs-f vs-f--c"></i></div>
       <div class="vs-cancha">
-        <h2 class="vs-titulo" id="comparativa-titulo"><span class="vs-t vs-t--e">Cancha estándar</span> <span class="vs-x">vs</span> <span class="vs-t vs-t--c">cancha CESPAD</span></h2>
+        <h2 class="vs-titulo" id="comparativa-titulo" data-reveal><span class="vs-t vs-t--e">Cancha estándar</span> <span class="vs-x">vs</span> <span class="vs-t vs-t--c">cancha CESPAD</span></h2>
         <p class="vs-bajada">
           El precio inicial no siempre refleja el costo real. Comparalo con lo que recibís
           cuando trabajás con nosotros.
         </p>
-        <div class="vs-lado vs-lado--e comparativa-col">
+        <div class="vs-lado vs-lado--e comparativa-col" data-reveal="izq">
           <h3 class="vs-sr">Cancha estándar</h3>
             <ul class="vs-lista" role="list">
               <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span><span class="vs-rot">Uniones</span><p class="vs-txt"><span class="vs-tach">Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p></li>
@@ -1486,7 +1486,7 @@
               <li class="vs-item" hidden><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span><span class="vs-rot">Desgaste</span><p class="vs-txt"><span class="vs-tach">Relleno sin control: la cancha se aplasta y se pone dura.</span></p></li>
             </ul>
         </div>
-        <div class="vs-lado vs-lado--c comparativa-col">
+        <div class="vs-lado vs-lado--c comparativa-col" data-reveal="der">
           <h3 class="vs-sr">Cancha CESPAD</h3>
             <ul class="vs-lista" role="list">
               <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span><span class="vs-rot">Uniones</span><p class="vs-txt">Equipos técnicos capacitados y control de calidad en cada etapa.</p></li>
@@ -1559,7 +1559,7 @@
     <section class="insumos bg-pasto cv-auto" id="insumos" aria-label="Insumos y materiales" hidden>
       <div class="container insumos-inner">
 
-        <div class="insumos-intro" data-reveal>
+        <div class="insumos-intro" data-reveal="izq">
           <h2 class="section-title section-title--sm">Insumos, sin instalación</h2>
           <p class="insumos-desc">
             Para constructores, contratistas y clientes que ya tienen quién instale.
@@ -1580,7 +1580,7 @@
           </a>
         </div>
 
-        <div class="insumos-panel" data-reveal data-reveal-delay="1">
+        <div class="insumos-panel" data-reveal="der" data-reveal-delay="1">
           <div class="insumos-panel-head">
             <span class="insumos-panel-titulo">Lista de consulta</span>
             <span class="insumos-panel-estado" data-insumos-estado aria-live="polite">Nada marcado</span>
@@ -1694,7 +1694,7 @@
     <section class="contacto" id="contacto" aria-label="Formulario de contacto">
       <div class="container contacto-inner">
 
-        <div data-reveal>
+        <div data-reveal="izq">
           <h2 class="section-title">Pedí tu presupuesto sin&nbsp;cargo</h2>
           <p class="contacto-desc">
             Completá el formulario y te respondemos por <strong>WhatsApp</strong>, con una
@@ -1725,7 +1725,7 @@
           </ul>
         </div>
 
-        <form class="form" id="contact-form" novalidate data-reveal data-reveal-delay="1">
+        <form class="form" id="contact-form" novalidate data-reveal="der" data-reveal-delay="1">
           <div class="form-group">
             <label class="form-label" for="nombre">
               Nombre completo <span class="required-mark" aria-hidden="true">*</span>
@@ -1839,6 +1839,8 @@
     <svg class="icon icon--fill" width="28" height="28"><use href="#i-whatsapp" /></svg>
   </a>
 
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/SplitText.min.js" defer></script>
   <script src="main.js" defer></script>
 
 <script defer src="/_vercel/insights/script.js"></script>

@@ -416,6 +416,23 @@ igual (512 px), sin desborde. Celu y tablet: 0 píxeles de diferencia (375, 390,
   la meta arriba, en blanco opaco, en los bordes de toda la sección Deportes,
   sea cual sea el color de césped. Al cambiar de deporte, las anteriores se
   desvanecen breve y suave y las nuevas se pintan de arriba hacia abajo.
+  **No aplicado (cancha, 2026-12-12), por la condición de velocidad.** Se
+  construyó y se midió (CPU 4x, 4 cambios de deporte, 3 a 5 tandas): en 390
+  px 59,0 fps con y sin cancha, peor cuadro 17-33 ms, cero tareas largas; en
+  1440 px **54,2 fps** con cancha (52-57) contra 59,0 sin, peor cuadro 50 ms
+  (33 sin). Criterio: mediana >= 58. El costo es el desvanecido de la cancha
+  anterior (cada cuadro mezcla una capa del tamaño de la sección: sin
+  desvanecido 58,7); el pintado por `stroke-dashoffset` sólo suma ~0,4 fps.
+  Probado sin éxito: un solo `<svg>` con grupos, un `<svg>` por deporte
+  dentro de `<div>`, trazos finos en vez de un contorno único, `will-change`
+  (permanente y durante el pintado), `contain`, `steps()` y 0,2-0,3 s en el
+  desvanecido, sin `backdrop-filter`. Quedó afuera del sitio; el código está
+  en `docs/fase-4/cancha-pintada/` (bloques de `main.js`, `index.html` y
+  `styles.css`, más 2 líneas en `activate()`: `const cancha =
+  initCancha(section)` y `cancha?.mostrar(sport)`). Hoja:
+  `docs/fase-4/aplicado-cancha.webp`. Decide Sebas: aplicarla igual (cae a
+  ~54 fps en 1440 con CPU 4x, sin tareas largas), o con cambio de deporte
+  sin desvanecido (58,7 fps, la anterior desaparece al instante).
 - **Alto natural:** sólo Por qué elegirnos y Proceso; hero y cierre a
   pantalla completa (ya estaba así).
 - **Nombre del deporte en compu:** grande (ya aplicado).
@@ -423,6 +440,22 @@ igual (512 px), sin desborde. Celu y tablet: 0 píxeles de diferencia (375, 390,
   por letra desde la izquierda con frenada suave, párrafo por palabras desde
   la derecha, el resto más sutil. Sin empeorar el LCP del hero, con "reducir
   movimiento" quieto y todo visible sin JavaScript.
+  **Aplicado (animaciones, 2026-12-12):** GSAP 3.15.1 + SplitText alojados
+  (`vendor/gsap`, `defer` antes de `main.js`, CSP intacta). Hero: marca letra por
+  letra desde la izquierda (`x` -40, `expo.out`, 0,9 s, 0,03 s), kicker por letras
+  y bajada por palabras desde la derecha, botón e íconos al final; texto visible
+  en el HTML y partido/ocultado recién con `document.fonts.ready`, `autoSplit`,
+  y se revierte a texto plano al terminar. Resto: títulos por renglón con máscara
+  (0,6 s, `power3.out`), bloques y tarjetas 10 px + fundido o 14 px desde su lado
+  (`data-reveal="izq|der"`), Comparativa y cinta con fundido, mismo
+  IntersectionObserver, sin ScrollTrigger. Sin GSAP, sin JS o con reducir
+  movimiento no se oculta nada (el CSS ya no oculta). Borrado el CSS/JS de
+  `[data-reveal]`, `.tw` y `hb-ola`. Peso extra: 81,3 KB crudo, 32 KB gzip
+  (gsap 73.357 + SplitText 7.955 B). LCP (elemento: imagen del hero, no el texto):
+  antes 232 / 268 ms (390 / 1440), después 300 / 232 en la misma sesión, main
+  308 / 304; con scripts bloqueados vs. cargados +~30 ms en 390 (dos pedidos
+  más), dentro del ruido. CLS 0; fps 60 con CPU 4x; `pruebas.py` OK. Hoja:
+  `docs/fase-4/aplicado-animaciones.webp`.
 
 **Aplicado (Comparativa V2, 2026-12-12).** Misma estructura V1; lado estándar en gris frío
 (`#191c1f`, texto `#bcc2c8`, rótulos `#9ba2aa`), aro de íconos en óxido apagado

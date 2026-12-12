@@ -1,0 +1,42 @@
+/* --- Cancha pintada de fondo (§2.21) ---
+   Un <svg> por deporte detrás de todo el contenido. main.js fija en cada uno --sw
+   (trazo de 3-4 px en unidades de la cancha) y el viewBox. Se anima sólo opacity
+   (el compositor) y stroke-dashoffset. */
+.deportes-cancha {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.deportes-cancha > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease-out; /* se desvanece al salir */
+}
+
+.deportes-cancha > div.is-on {
+  opacity: 1;
+  transition: none; /* al entrar aparece ya: la pintura la hace el JS */
+}
+
+.deportes-cancha svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-white);
+  stroke-width: var(--sw, 0.06);
+  stroke-linecap: square; /* las esquinas cierran sin muesca */
+}
+
+.deportes-cancha path:not(.ra) {
+  stroke-dasharray: 1;
+}
+
+.deportes-cancha .pt {
+  stroke-width: calc(var(--sw, 0.06) * 2.6);
+  stroke-linecap: round;
+}
+
