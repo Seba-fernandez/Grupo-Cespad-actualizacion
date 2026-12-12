@@ -8,6 +8,7 @@
    01. CONFIG + helpers
    02. Header (scroll)
    03. Scroll effects (reveal + contadores) — un solo observer
+   03b. Llegada a un ancla (fotos del destino) + esqueletos de foto
    04. Marquee (duplica el track)
    05. Menú mobile
    06. Deportes (tabs + swatches + deep-link desde el hero)
@@ -125,8 +126,13 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
 
 /* ------------------------------------------------------------
    03. SCROLL EFFECTS — reveal + contadores en un solo observer
-   Antes había 2 IntersectionObserver recorriendo el DOM por
-   separado. Ahora hay 1 con delegación por dataset.
+   Ronda 7 (esqueletos, DECISIONES §2.26): nada se esconde de entrada.
+   Se esconde sólo lo que está por DEBAJO de la pantalla, y recién
+   cuando el navegador terminó de ubicar la página (ancla, recarga,
+   atrás/adelante): así lo que se ve al cargar nunca desaparece para
+   volver a entrar. Lo que aparece de golpe (salto con el menú, scroll
+   muy rápido, subir) se muestra directo; sólo lo que entra desde
+   abajo al scrollear se anima.
    ------------------------------------------------------------ */
 (function initScrollEffects() {
   // Títulos de sección: GSAP los parte en renglones con máscara y suben al entrar.
@@ -141,32 +147,30 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
 
   // Texto y tarjetas: 10 px de subida y fundido; izq/der entran desde su lado.
   const DESDE = { izq: { x: -14 }, der: { x: 14 } };
-  const reveals = GSAP_OK ? targets.filter((el) => 'reveal' in el.dataset && !titulos.has(el)) : [];
-  reveals.forEach((el) => {
-    sinTransicion([el]);
-    gsap.set(el, { opacity: 0, ...(DESDE[el.dataset.reveal] || { y: 10 }) });
-  });
-  const aparecer = (el) => gsap.to(el, {
-    opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out',
-    delay: Number(el.dataset.revealDelay || 0) * 0.08,
-    clearProps: 'transform,opacity',
-    onComplete: () => conTransicion([el]),
-  });
+  const conGsap = (el) => GSAP_OK && 'reveal' in el.dataset && !titulos.has(el);
+  const pendientes = new Set(); // escondidos, esperando entrar
 
-  titulos.forEach((estado, t) => {
-    SplitText.create(t, {
-      type: 'lines', mask: 'lines', autoSplit: true, maskClass: 'sp-mask',
-      onSplit(self) {
-        // Si el título todavía no entró queda en pausa: se oculta en el primer cuadro.
-        estado.tw = gsap.from(self.lines, {
-          yPercent: 110, duration: 0.6, ease: 'power3.out', stagger: 0.08,
-          paused: !estado.entro,
-          onComplete: () => self.revert(),
-        });
-        return estado.tw;
-      },
-    });
-  });
+  const esconder = (el) => {
+    pendientes.add(el);
+    if (titulos.has(el)) {
+      const estado = titulos.get(el);
+      SplitText.create(el, {
+        type: 'lines', mask: 'lines', autoSplit: true, maskClass: 'sp-mask',
+        onSplit(self) {
+          // Si el título todavía no entró queda en pausa: se oculta en el primer cuadro.
+          estado.tw = gsap.from(self.lines, {
+            yPercent: 110, duration: 0.6, ease: 'power3.out', stagger: 0.08,
+            paused: !estado.entro,
+            onComplete: () => self.revert(),
+          });
+          return estado.tw;
+        },
+      });
+    } else if (conGsap(el)) {
+      sinTransicion([el]);
+      gsap.set(el, { opacity: 0, ...(DESDE[el.dataset.reveal] || { y: 10 }) });
+    }
+  };
 
   const countUp = (el) => {
     const target = Number(el.dataset.count);
@@ -190,31 +194,179 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
     requestAnimationFrame(tick);
   };
 
-  const activate = (el) => {
+  // Entra animado (scroll normal, desde abajo) o directo (llegó de golpe).
+  const activar = (el, animado) => {
+    pendientes.delete(el);
     if ('reveal' in el.dataset) el.classList.add('is-visible');
     if ('count' in el.dataset) countUp(el);
-    if (titulos.has(el)) { const e = titulos.get(el); e.entro = true; e.tw?.play(); }
-    else if (GSAP_OK && 'reveal' in el.dataset) aparecer(el);
+    const estado = titulos.get(el);
+    if (estado) {
+      estado.entro = true;
+      if (estado.tw) animado ? estado.tw.play() : estado.tw.progress(1);
+    } else if (conGsap(el)) {
+      gsap.killTweensOf(el);
+      if (animado) {
+        gsap.to(el, {
+          opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out',
+          delay: Number(el.dataset.revealDelay || 0) * 0.08,
+          clearProps: 'transform,opacity',
+          onComplete: () => conTransicion([el]),
+        });
+      } else {
+        gsap.set(el, { clearProps: 'transform,opacity' });
+        conTransicion([el]);
+      }
+    }
   };
 
   // Fallback: sin IntersectionObserver mostramos todo de una.
   if (!('IntersectionObserver' in window)) {
-    targets.forEach(activate);
+    targets.forEach((el) => activar(el, false));
     return;
   }
 
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      activate(entry.target);
       io.unobserve(entry.target); // cada elemento se anima una sola vez
+      if (!pendientes.has(entry.target)) continue;
+      // Si cuando se lo detecta ya está bien adentro de la pantalla (o arriba)
+      // es que se llegó de golpe: aparece sin animación.
+      const r = entry.boundingClientRect;
+      activar(entry.target, r.top > window.innerHeight * 0.7);
     }
   // threshold 0: se activa apenas asoma. Con 0.2 un bloque alto (el panel
   // de Deportes con la letra agrandada del celular) tardaba en aparecer al
   // bajar rápido, y si medía más de 5 pantallas no aparecía nunca.
   }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
 
-  targets.forEach((el) => io.observe(el));
+  // Reparto: lo que está en pantalla o ya quedó arriba se queda como está
+  // (visible); lo de abajo se esconde y espera. Lo que no ocupa lugar
+  // (secciones ocultas) no se toca.
+  const repartir = () => {
+    const vh = window.innerHeight;
+    targets.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      if (r.top < vh) { activar(el, false); return; }
+      esconder(el);
+      io.observe(el);
+    });
+  };
+
+  // Con ancla, recarga o atrás/adelante el navegador mueve la página
+  // después de este script: se reparte recién con la página ubicada.
+  const nav = performance.getEntriesByType?.('navigation')[0];
+  const seMueve = !!location.hash || (nav && nav.type !== 'navigate');
+  if (seMueve && document.readyState !== 'complete') {
+    window.addEventListener('load', () => requestAnimationFrame(repartir), { once: true });
+  } else {
+    repartir();
+  }
+
+  // Salto (arrastrar la barra, Inicio/Fin, rueda muy rápida): lo que quedó en
+  // pantalla se muestra en el mismo cuadro, antes de pintarse vacío.
+  let ultimoY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const salto = Math.abs(y - ultimoY) > window.innerHeight * 0.5;
+    ultimoY = y;
+    if (!salto || !pendientes.size) return;
+    const vh = window.innerHeight;
+    pendientes.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < vh && r.bottom > 0) activar(el, false);
+    });
+  }, { passive: true });
+
+  // Navegación a un ancla (menú, botones, íconos del hero): todo lo que hay
+  // hasta el destino y su vecina queda listo antes de que llegue el scroll.
+  document.addEventListener('cespad:destino', (e) => {
+    const fin = e.detail.fin;
+    pendientes.forEach((el) => {
+      if (fin.contains(el) || (el.compareDocumentPosition(fin) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        activar(el, false);
+      }
+    });
+  });
+})();
+
+/* ------------------------------------------------------------
+   03b. LLEGADA A UN ANCLA Y ESQUELETOS (Ronda 7, DECISIONES §2.26)
+   - Al cargar en un ancla el CSS salta directo (sin deslizar por toda
+     la página); después de la carga, html.scroll-suave devuelve el
+     deslizamiento a los clics del menú.
+   - La sección destino y sus vecinas piden sus fotos ya (eager), al
+     cargar con ancla y al tocar un link interno.
+   - Esqueleto de foto: mientras una foto no llegó, una placa del color
+     de superficie con el mismo marco y un brillo lento la reemplaza; al
+     llegar se funde. Sólo existe con JS y sólo si la foto falta: sin JS
+     no hay placa, y si la foto ya estaba no se ve nada.
+   ------------------------------------------------------------ */
+(function initLlegada() {
+  const raiz = document.documentElement;
+  const suave = () => raiz.classList.add('scroll-suave');
+  if (document.readyState === 'complete') suave();
+  else window.addEventListener('load', suave, { once: true });
+
+  // La sección del destino y sus vecinas. fin = la última de las tres.
+  const zonaDe = (destino) => {
+    const sec = destino.closest('main > *, footer') || destino;
+    const zona = [sec.previousElementSibling, sec, sec.nextElementSibling]
+      .filter((s) => s && !s.hidden && s.tagName !== 'SCRIPT');
+    return { zona, fin: zona[zona.length - 1] || sec };
+  };
+  const pedirFotos = (zona) => zona.forEach((s) => {
+    $$('img[loading="lazy"]', s).forEach((img) => { img.loading = 'eager'; });
+  });
+  const preparar = (destino) => {
+    if (!destino) return;
+    const { zona, fin } = zonaDe(destino);
+    pedirFotos(zona);
+    document.dispatchEvent(new CustomEvent('cespad:destino', { detail: { fin } }));
+  };
+
+  // Al cargar con ancla: las fotos del destino salen ya, sin esperar al lazy.
+  if (location.hash.length > 1) {
+    try { preparar(document.getElementById(decodeURIComponent(location.hash.slice(1)))); } catch (_) { /* ancla rara */ }
+  }
+
+  // Al tocar un link interno o un ícono del hero (lleva a Deportes). En captura:
+  // corre antes de que el navegador o el módulo de Deportes empiecen a scrollear.
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-sport-goto]')) { preparar($('#deportes')); return; }
+    const a = e.target.closest('a[href^="#"]');
+    const id = a && a.getAttribute('href').slice(1);
+    if (id) preparar(document.getElementById(id));
+  }, { capture: true });
+
+  // --- Esqueletos de foto ---
+  const fotos = $$('[data-esq]').map((marco) => [marco, $('img', marco)]).filter(([, img]) => img);
+  fotos.forEach(([marco, img]) => {
+    if (img.complete && img.naturalWidth) return; // ya está: no hay placa
+    const placa = document.createElement('span');
+    placa.className = 'esq';
+    placa.setAttribute('aria-hidden', 'true');
+    img.after(placa); // antes del texto que va encima de la foto: el texto queda arriba
+    const listo = () => {
+      img.removeEventListener('load', listo);
+      img.removeEventListener('error', listo);
+      // decode(): la foto se pinta entera antes de que la placa se vaya.
+      const decodificada = img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+      decodificada.then(() => {
+        placa.classList.add('is-lista');
+        placa.addEventListener('transitionend', () => placa.remove(), { once: true });
+        setTimeout(() => placa.remove(), 1000); // por si no hubo transición
+      });
+    };
+    // Una foto lazy que todavía no se pidió puede figurar como "complete"
+    // sin tamaño: se espera su load. Una eager rota ya no avisa: se cierra acá.
+    if (img.complete && img.loading !== 'lazy') listo();
+    else {
+      img.addEventListener('load', listo);
+      img.addEventListener('error', listo);
+    }
+  });
 })();
 
 /* ------------------------------------------------------------
@@ -1007,7 +1159,7 @@ function initCancha(section) {
    Con ?ver=proyectos en la dirección, la sección y su link del menú
    se muestran sólo en esa visita: es la vista previa para Sebas.
    proyectos.js (tiras + visor) se descarga cuando la sección está
-   a 600 px de entrar; mientras siga oculta no se descarga nada.
+   a pantalla y media de entrar; mientras siga oculta no se descarga nada.
    ------------------------------------------------------------ */
 (function initProyectos() {
   const seccion = $('#proyectos');
@@ -1025,13 +1177,13 @@ function initCancha(section) {
     s.src = 'proyectos.js';
     s.onload = () => window.Proyectos && window.Proyectos.crear(seccion);
     document.head.append(s);
-  }, { rootMargin: '600px 0px' });
+  }, { rootMargin: '150% 0px' }); // pantalla y media antes (ronda 7: antes 600 px)
   io.observe(seccion);
 })();
 
 /* ------------------------------------------------------------
    12b. NUBES DE PARQUIZACIÓN (Bloque 24)
-   nubes.js se descarga cuando Parquización está a 600 px de entrar.
+   nubes.js se descarga cuando Parquización está a pantalla y media de entrar.
    Con ahorro de datos no se descarga y queda el fondo de siempre;
    con "reducir movimiento" o en equipos chicos dibuja una imagen fija.
    ------------------------------------------------------------ */
@@ -1046,15 +1198,15 @@ function initCancha(section) {
     s.src = 'nubes.js';
     s.onload = () => window.Nubes && window.Nubes.crear(seccion);
     document.head.append(s);
-  }, { rootMargin: '600px 0px' });
+  }, { rootMargin: '150% 0px' }); // pantalla y media antes (ronda 7: antes 600 px)
   io.observe(seccion);
 })();
 
 /* ------------------------------------------------------------
    12. CANCHA VIVA (Bloque 14)
    El fondo animado de fibras de césped vive en cancha-viva.js y se
-   descarga recién cuando la franja de cierre está a 600px de entrar
-   en pantalla: la carga inicial no paga nada. Con movimiento reducido
+   descarga recién cuando la franja de cierre está a pantalla y media de
+   entrar: la carga inicial no paga nada. Con movimiento reducido
    o con ahorro de datos no se descarga.
    ------------------------------------------------------------ */
 (function initCanchaViva() {
@@ -1090,7 +1242,7 @@ function initCancha(section) {
         .then(() => window.CanchaViva && window.CanchaViva.crear(entry.target, nombre))
         .catch(() => {});
     }
-  }, { rootMargin: '600px 0px' });
+  }, { rootMargin: '150% 0px' }); // pantalla y media antes (ronda 7: antes 600 px)
 
   objetivos.forEach(([el, nombre]) => {
     el.dataset.cancha = nombre;
