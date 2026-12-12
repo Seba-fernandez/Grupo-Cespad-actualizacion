@@ -124,6 +124,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Igual que styles.css (ronda 8): clip no convierte al body en una caja
+       con scroll, así view() y sticky usan la página. */
+    @supports (overflow-x: clip) {
+      body { overflow-x: clip; }
+    }
+
     :root {
       --color-bg: #0e1410;
       --color-surface: #141b16;

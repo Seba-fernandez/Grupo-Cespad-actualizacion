@@ -216,6 +216,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Ronda 8 (DECISIONES §2.33): clip en vez de hidden en todos los anchos.
+   Con html y body en hidden, el body pasa a ser una caja con scroll propio
+   que nunca scrollea: las animaciones atadas al scroll (view()) tomaban esa
+   caja y quedaban quietas en compu (las cartas, las franjas de Deportes y
+   la entrada de la Comparativa), y position: sticky no se pegaba a nada.
+   clip recorta igual sin crear esa caja. Sin soporte (Safari < 16) queda
+   hidden, como antes. */
+@supports (overflow-x: clip) {
+  body {
+    overflow-x: clip;
+  }
+}
+
 img,
 svg,
 video {
