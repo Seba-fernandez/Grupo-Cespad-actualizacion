@@ -746,7 +746,7 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
   // --- Luz que sigue al cursor en tarjetas (un solo oyente delegado) ---
   let pendiente = null;
   document.addEventListener('pointermove', (e) => {
-    const card = e.target.closest?.('.por-que-item, .comparativa-col');
+    const card = e.target.closest?.('.por-que-item');
     if (!card || pendiente) return;
     pendiente = requestAnimationFrame(() => {
       const r = card.getBoundingClientRect();

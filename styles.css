@@ -4164,49 +4164,32 @@ button {
   letter-spacing: -0.02em;
   color: var(--color-white);
 }
-.vs-t, .vs-x, .vs-sr, .vs-rot { line-height: 1; }
+.vs-t, .vs-x, .vs-rot { line-height: 1; }
 .vs-bajada { max-width: 34rem; margin: var(--space-24) auto 0; padding-inline: var(--container-pad); font-size: var(--text-lg); color: var(--color-text); text-align: center; text-wrap: pretty; }
 .vs-pie { position: relative; isolation: isolate; margin: 0; padding: 0 var(--container-pad) var(--space-48); background: var(--campo); text-align: center; font-size: var(--text-md); color: var(--color-text); }
 .vs-pie a { color: var(--color-accent); font-weight: 600; }
 
-/* Mitades (celu): estándar arriba en gris, CESPAD abajo en verde */
-.vs-lado { position: relative; isolation: isolate; padding: var(--space-48) var(--container-pad); }
-.vs-lado--e { margin-top: var(--space-48); }
-.vs-lado--c { background: var(--campo); border-top: 4px solid var(--color-accent); }
-.vs-lado--c::after, .vs-pie::after { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/img/textura-cesped.webp') center / 460px 377px repeat; mix-blend-mode: soft-light; opacity: 0.45; }
-.vs-pie::after { opacity: 0.2; }  /* link de 16 px: menos grano detrás para llegar a 4,5:1 */
-.vs-lista { display: grid; gap: var(--space-32); list-style: none; margin: 0; padding: 0; }
-/* en celu cada mitad lleva su nombre visible */
-.vs-sr { margin: 0 0 var(--space-32); font-family: var(--font-display); font-size: var(--text-3xl); font-style: italic; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
-.vs-lado--e .vs-sr { color: var(--color-gris-tit); }
-.vs-lado--c .vs-sr { color: var(--color-accent); }
-
-/* Filas */
-.vs-item { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "i r" "i t"; gap: var(--space-4) var(--space-20); align-items: start; }
-.vs-ico { grid-area: i; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 3px solid var(--color-tiza); border-radius: 50%; color: var(--color-white); }
-.vs-ico .icon { width: 1.5rem; height: 1.5rem; }
-.vs-rot { grid-area: r; padding-top: 0.1em; font-family: var(--font-display); font-size: var(--text-xl); font-style: italic; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-white); }
-.vs-txt { grid-area: t; margin: 0; font-size: var(--text-lg); color: var(--color-text); text-wrap: pretty; }
-/* lado estándar: aro cortado y gris, todo apagado */
-.vs-lado--e .vs-ico { border-style: dashed; border-color: var(--color-oxido); color: var(--color-gris-tit); }
-.vs-item[hidden] { display: none; }
-/* problema tachado con trazo de tiza óxido, un trazo por renglón, sobre el texto legible */
-.vs-tach { background: url('/img/linea/linea-h-oxido.webp') 0 56% / 100% 5px no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.vs-lado--e .vs-rot { color: var(--color-gris-tit); }
-.vs-lado--e .vs-txt { color: var(--color-gris-txt); }
-
-/* Luz que sigue al cursor (el oyente de main.js setea --mx/--my en .comparativa-col) */
-.vs .comparativa-col::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 50%), rgba(246, 246, 241, 0.07), transparent 65%);
-  opacity: 0;
-  transition: opacity var(--transition-normal);
-  pointer-events: none;
-}
-.vs .comparativa-col:hover::before { opacity: 1; }
+/* Filas (Bloque 24): una fila por aspecto, con las dos canchas una al
+   lado de la otra en compu y una debajo de la otra en celu, siempre
+   dentro de la misma fila (la comparación no se parte). Sin tachado:
+   el rechazo lo marcan el gris frío, el aro cortado en óxido y la cruz
+   óxido; la solución, el verde con franjas y el check lima. */
+.vs-filas { display: grid; gap: var(--space-16); list-style: none; margin: var(--space-48) 0 0; padding: 0 var(--container-pad); }
+.vs-fila { display: grid; overflow: hidden; border-radius: var(--radius-md); background: var(--color-surface); }
+.vs-fila[hidden] { display: none; }
+.vs-rot { display: flex; align-items: center; gap: var(--space-12); margin: 0; padding: var(--space-16) var(--space-20); font-family: var(--font-display); font-size: var(--text-xl); font-style: italic; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-white); }
+.vs-ico { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 3px solid var(--color-tiza); border-radius: 50%; color: var(--color-white); }
+.vs-ico .icon { width: 1.4rem; height: 1.4rem; }
+.vs-celda { display: flex; align-items: flex-start; gap: var(--space-12); margin: 0; padding: var(--space-16) var(--space-20); font-size: var(--text-lg); text-wrap: pretty; }
+.vs-celda--e { background: var(--color-gris); color: var(--color-gris-txt); }
+.vs-celda--c { position: relative; isolation: isolate; background: var(--campo); color: var(--color-white); box-shadow: inset 4px 0 0 var(--color-accent); }
+.vs-marca { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.2em; stroke-width: 2.4; }
+.vs-celda--e .vs-marca { color: var(--color-oxido); }
+.vs-celda--c .vs-marca { color: var(--color-accent); }
+.vs-quien { display: block; margin-bottom: var(--space-4); font-family: var(--font-display); font-size: var(--text-sm); font-style: italic; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.vs-celda--e .vs-quien { color: var(--color-gris-tit); }
+.vs-celda--c .vs-quien { color: var(--color-accent); }
+.vs-pie { margin-top: var(--space-32); padding: 0 var(--container-pad) var(--space-48); background: none; }
 
 @media (min-width: 992px) {
   .vs { --franja: 7.5rem; --vs-t: clamp(3.5rem, 6.4vw, 6.75rem); padding-bottom: var(--space-112); }
@@ -4245,25 +4228,24 @@ button {
   /* la bajada va en el corte de la línea, debajo del círculo (alto fijo: --hb) */
   .vs-bajada { grid-column: 1 / -1; grid-row: 2; height: var(--hb); max-width: 36rem; margin: 0 auto; padding: var(--space-24) 0 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
 
-  .vs-lado { grid-row: 3 / span 5; display: grid; grid-template-rows: subgrid; margin: var(--space-32) 0 0; padding: 0; }
-  .vs-lado--c { grid-column: 3; background: none; border: 0; }
-  .vs-lado--e { grid-column: 1; }
-  .vs-lado--c::after, .vs-pie::after { content: none; }
-  .vs-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .vs-lista { grid-row: 1 / -1; grid-template-rows: subgrid; gap: 0; }
-  .vs-item { padding-block: var(--space-24); align-content: center; }
-  /* espejo: los íconos miran a la línea de mitad */
-  .vs-lado--e .vs-item { grid-template-columns: 1fr auto; grid-template-areas: "r i" "t i"; text-align: right; }
-  .vs-txt { max-width: 26rem; }
-  .vs-lado--e .vs-txt { justify-self: end; }
-  .vs-pie { grid-column: 3; grid-row: 8; margin: var(--space-32) 0 0; padding: 0; background: none; text-align: left; }
+  .vs-cancha { grid-template-rows: auto auto auto auto; }
+  .vs-filas { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: subgrid; gap: 0; margin: var(--space-32) 0 0; padding: 0; }
+  .vs-fila { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-areas: "e r c"; align-items: center; overflow: visible; border-radius: 0; background: none; padding-block: var(--space-24); }
+  .vs-rot { grid-area: r; flex-direction: column; justify-self: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--color-bg); font-size: var(--text-lg); text-align: center; }
+  .vs-ico { width: 3.25rem; height: 3.25rem; }
+  .vs-ico .icon { width: 1.5rem; height: 1.5rem; }
+  .vs-celda { max-width: 26rem; padding: 0; background: none; box-shadow: none; }
+  .vs-celda--e { grid-area: e; justify-self: end; flex-direction: row-reverse; text-align: right; }
+  .vs-celda--c { grid-area: c; justify-self: start; }
+  .vs-quien { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vs-pie { grid-column: 3; grid-row: 4; margin: var(--space-32) 0 0; padding: 0; background: none; text-align: left; }
 }
 
 /* Entrada: las dos mitades chocan contra la línea. Sólo con scroll-driven y sin "reducir movimiento". */
 @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .vs-lado--e, .vs-t--e { animation: vs-izq linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
-    .vs-lado--c, .vs-t--c { animation: vs-der linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    .vs-celda--e, .vs-t--e { animation: vs-izq linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    .vs-celda--c, .vs-t--c { animation: vs-der linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
     .vs-x { animation: vs-golpe linear both; animation-timeline: view(); animation-range: entry 20% cover 35%; }
     @keyframes vs-izq { from { transform: translateX(-8%); opacity: 0.2; } }
     @keyframes vs-der { from { transform: translateX(8%); opacity: 0.2; } }
