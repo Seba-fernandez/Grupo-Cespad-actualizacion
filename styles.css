@@ -5645,3 +5645,248 @@ button {
 main > [tabindex="-1"]:focus {
   outline: none;
 }
+
+/* --- 2. Microinteracciones --- */
+
+/* Foco de teclado: el aro crece en vez de aparecer de golpe. La flecha
+   del hero no: su latido también es una animación. */
+:focus-visible:not(.scroll-arrow) {
+  animation: foco-entra var(--foco-dur) var(--ease-out);
+}
+
+@keyframes foco-entra {
+  from { outline-width: 0; outline-color: transparent; }
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* Logo del header y del footer: el isotipo se asoma apenas. */
+.logo-mark {
+  transition: transform var(--soltar-dur) var(--soltar);
+}
+
+:is(.logo, .footer-brand):hover .logo-mark,
+:is(.logo, .footer-brand):focus-visible .logo-mark {
+  transform: translate3d(0, -1px, 0) scale(1.06);
+}
+
+:is(.logo, .footer-brand):active .logo-mark {
+  transform: scale(0.96);
+  transition: transform var(--apretar);
+}
+
+/* Menú de compu: raya lima que entra desde la izquierda al pasar el
+   mouse y se va hacia la derecha; queda puesta en la sección que se ve. */
+@media (min-width: 992px) {
+  .nav-link {
+    position: relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: var(--space-20);
+    right: var(--space-20);
+    bottom: 0;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform var(--tab-dur) var(--ease-tab);
+    pointer-events: none;
+  }
+
+  .nav-link:is(:hover, :focus-visible, .is-actual)::after {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+
+  .nav-cta {
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast),
+      transform var(--soltar-dur) var(--soltar);
+  }
+
+  .nav-cta:is(:hover, :focus-visible) {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .nav-cta:active {
+    transform: scale(0.97);
+    transition-duration: var(--transition-fast), var(--transition-fast), var(--apretar-dur);
+  }
+}
+
+/* Menú del celu: el panel baja y se funde, los links entran de a uno.
+   Donde no hay @starting-style se abre como antes, de golpe. */
+@media (max-width: 991px) {
+  .nav {
+    opacity: 0;
+    transform: translate3d(0, calc(-1 * var(--space-8)), 0);
+    transition:
+      opacity var(--menu-dur) var(--ease-out),
+      transform var(--menu-dur) var(--ease-out),
+      display var(--menu-dur) allow-discrete;
+  }
+
+  .nav.is-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .nav.is-open {
+      opacity: 0;
+      transform: translate3d(0, calc(-1 * var(--space-8)), 0);
+    }
+  }
+
+  .nav.is-open > * {
+    animation: menu-link var(--menu-dur) var(--ease-out) both;
+  }
+
+  .nav.is-open > :nth-child(2) { animation-delay: var(--menu-paso); }
+  .nav.is-open > :nth-child(3) { animation-delay: calc(var(--menu-paso) * 2); }
+  .nav.is-open > :nth-child(4) { animation-delay: calc(var(--menu-paso) * 3); }
+  .nav.is-open > :nth-child(5) { animation-delay: calc(var(--menu-paso) * 4); }
+  .nav.is-open > :nth-child(6) { animation-delay: calc(var(--menu-paso) * 5); }
+
+  .nav-link.is-actual {
+    color: var(--color-accent);
+  }
+
+  .nav-link:active,
+  .nav-cta:active {
+    opacity: 0.7;
+  }
+}
+
+@keyframes menu-link {
+  from { opacity: 0; transform: translate3d(0, var(--space-8), 0); }
+}
+
+/* Flecha del hero: crece apenas al pasar el mouse y se hunde al tocarla
+   (scale aparte del transform del latido). */
+.scroll-arrow {
+  transition: opacity var(--transition-fast), scale var(--soltar-dur) var(--soltar);
+}
+
+.scroll-arrow:is(:hover, :focus-visible) {
+  scale: 1.12;
+}
+
+.scroll-arrow:active {
+  scale: 0.92;
+  transition-duration: var(--transition-fast), var(--apretar-dur);
+}
+
+/* Pausa de la cinta: el dibujo crece al pasar el mouse y se hunde al tocar. */
+.cinta-pausa::after {
+  transition: scale var(--soltar-dur) var(--soltar);
+}
+
+.cinta-pausa:is(:hover, :focus-visible)::after {
+  scale: 1.15;
+}
+
+.cinta-pausa:active::after {
+  scale: 0.88;
+  transition: scale var(--apretar);
+}
+
+/* Puntos del carrusel: el que no está elegido se aclara al pasar. */
+.parq-dot:hover:not([aria-current="true"])::before {
+  background-color: var(--color-text-muted);
+}
+
+/* Links de texto: el subrayado se enciende y se separa un poco. */
+:is(.vs-pie a, .contact-info a) {
+  transition:
+    color var(--micro-dur) var(--ease-out),
+    text-decoration-color var(--micro-dur) var(--ease-out),
+    text-underline-offset var(--micro-dur) var(--ease-out);
+}
+
+:is(.vs-pie a, .contact-info a):is(:hover, :focus-visible) {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.28em;
+}
+
+/* Formulario: el campo responde al mouse, el rótulo acompaña al foco y
+   el error entra deslizándose en vez de aparecer. */
+.form-label {
+  transition: color var(--micro-dur) var(--ease-out);
+}
+
+.form-group:focus-within > .form-label {
+  color: var(--color-accent);
+}
+
+.form-input:hover:not(:focus, .is-invalid) {
+  border-bottom-color: var(--campo-hover);
+}
+
+.form-error:not(:empty) {
+  animation: error-entra var(--micro-dur) var(--ease-out);
+}
+
+@keyframes error-entra {
+  from { opacity: 0; transform: translate3d(0, calc(-1 * var(--space-4)), 0); }
+}
+
+.form-atras {
+  transition: color var(--transition-fast), transform var(--soltar-dur) var(--soltar);
+}
+
+.form-atras:active {
+  transform: translate3d(calc(-1 * var(--space-4)), 0, 0);
+  transition-duration: var(--transition-fast), var(--apretar-dur);
+}
+
+/* Instagram del footer y botón de WhatsApp: se hunden al tocarlos y
+   vuelven con el rebote mínimo de siempre. */
+.social-link {
+  transition: color var(--transition-fast), transform var(--soltar-dur) var(--soltar);
+}
+
+.social-link:active {
+  transform: scale(0.92);
+  transition-duration: var(--transition-fast), var(--apretar-dur);
+}
+
+.whatsapp-fab:not(.is-oculto):active {
+  transform: scale(0.94);
+}
+
+/* Con "reducir movimiento": sin desplazamientos ni escalas en lo nuevo;
+   quedan los fundidos y los cambios de color. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark,
+  .nav-link::after,
+  .nav-cta,
+  .scroll-arrow,
+  .cinta-pausa::after,
+  .form-atras,
+  .social-link {
+    transition-property: opacity, color, background-color;
+  }
+
+  .nav,
+  .nav.is-open,
+  .nav.is-open > * {
+    transform: none;
+  }
+
+  @keyframes menu-link {
+    from { opacity: 0; }
+  }
+
+  @keyframes error-entra {
+    from { opacity: 0; }
+  }
+}
