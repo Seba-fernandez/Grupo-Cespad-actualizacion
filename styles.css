@@ -4616,7 +4616,8 @@ button {
     position: relative;
     grid-template-columns: minmax(0, 1fr) var(--circ) minmax(0, 1fr);
     grid-template-rows: auto auto var(--space-32) repeat(7, auto) auto;
-    column-gap: clamp(var(--space-32), 4vw, var(--space-64));
+    --vs-gap: clamp(var(--space-32), 4vw, var(--space-64));
+    column-gap: var(--vs-gap);
     max-width: calc(var(--container-max) + 10rem);
     margin-inline: auto;
     padding-inline: var(--container-pad);
@@ -4660,7 +4661,8 @@ button {
   .vs-celda { grid-row: 1; max-width: 26rem; }
   .vs-celda--e { grid-column: 1; justify-self: end; flex-direction: row-reverse; text-align: right; }
   .vs-celda--c { grid-column: 3; justify-self: start; }
-  .vs-pie { grid-column: 3; grid-row: 8; margin: var(--space-32) 0 0; text-align: left; }
+  /* el pie no es celda: arranca donde la columna CESPAD, sin el medio gap que suma el subgrid */
+  .vs-pie { grid-column: 3; grid-row: 8; margin: var(--space-32) 0 0 calc(var(--vs-gap) / 2); text-align: left; }
 }
 
 /* Entrada: las dos mitades chocan contra la línea. Sólo con scroll-driven y sin "reducir movimiento". */
