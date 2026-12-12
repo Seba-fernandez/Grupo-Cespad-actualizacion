@@ -4709,6 +4709,8 @@ button {
   overflow: hidden;
   opacity: 0.55;
   pointer-events: none;
+  /* Textura de cal: borde irregular y grano (filtro #tiza del sprite). */
+  filter: url('#tiza');
 }
 
 .deportes-cancha > div {
@@ -4726,7 +4728,7 @@ button {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: var(--color-white);
+  stroke: var(--color-text);
   stroke-width: var(--sw, 0.06);
   stroke-linecap: square;
 }
@@ -4736,7 +4738,7 @@ button {
 }
 
 .deportes-cancha .pt {
-  stroke-width: calc(var(--sw, 0.06) * 2.6);
+  stroke-width: calc(var(--sw, 0.06) * 1.75);
   stroke-linecap: round;
 }
 

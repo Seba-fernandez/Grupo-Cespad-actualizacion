@@ -339,7 +339,7 @@ function initCancha(section) {
     capa.append(div);
   }
 
-  // Escala: el ancho de la sección = el ancho de la cancha; trazo de 3 px en celu y 4 en compu.
+  // Escala: el ancho de la sección = el ancho de la cancha; trazo de 6 px, el ancho de las tiras de cal del cierre.
   // Las líneas esquivan el texto: la cancha arranca debajo del título y la bajada.
   const cabeza = $('.section-header', section);
   function medir() {
@@ -350,7 +350,7 @@ function initCancha(section) {
     const w = section.clientWidth;
     if (!w || w === ancho) return;
     ancho = w;
-    const px = w < 768 ? 3 : 4, m = px + 1;
+    const px = 6, m = px + 2;
     for (const [id, c] of Object.entries(CANCHAS)) {
       const k = (w - 2 * m) / c.a, svg = $(`[data-cancha="${id}"] svg`, capa);   // k: px por metro
       svg.style.setProperty('--sw', f4(px / k));
