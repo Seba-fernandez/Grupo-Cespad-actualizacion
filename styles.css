@@ -449,6 +449,16 @@ button {
 /* La foto de Nosotros tiene el radio en el <img>, no en el figure. */
 .nosotros-img-wrap > .esq { border-radius: var(--radius-lg); }
 
+/* Deportes en compu: el marco de la foto se disuelve (display: contents) y
+   la foto ocupa la primera columna del detalle; la placa va a la misma celda. */
+@media (min-width: 992px) {
+  .deporte-detail-hero > .esq {
+    grid-column: 1 / 2;
+    grid-row: 1 / 3;
+    border-radius: var(--radius-md);
+  }
+}
+
 /* El marco del carrusel tiene superficie propia: la foto que falta no deja
    ver el cielo por un instante antes de que aparezca la placa. */
 .parq-viewport { background-color: var(--color-surface-2); }
