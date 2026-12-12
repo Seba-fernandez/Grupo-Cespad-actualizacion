@@ -594,8 +594,6 @@ function initCancha(section) {
   // ni lector de pantalla, como el hidden de antes) pero se pueden deslizar.
   details.forEach((d) => { d.hidden = false; });
   section.classList.add('con-pista');
-  const variante = new URLSearchParams(location.search).get('dep'); // TEMPORAL: comparar variantes
-  if (variante) section.dataset.var = variante;
 
   let actual = Math.max(0, tabs.findIndex((t) => t.classList.contains('is-active')));
 

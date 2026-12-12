@@ -1274,25 +1274,6 @@ button {
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-/* Separadores verticales del control segmentado: sólo hasta tablet.
-   En desktop el ::after pasa a ser el número de orden del tab. */
-@media (max-width: 991px) {
-  .deportes-tab:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: 20%;
-    width: 1px;
-    height: 60%;
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .deportes-tab.is-active::after,
-  .deportes-tab.is-active + .deportes-tab::after {
-    opacity: 0;
-  }
-}
-
 .deportes-tab-icon {
   width: 1.75rem;
   height: 1.75rem;
@@ -5466,11 +5447,13 @@ button {
   }
 
   /* Asomo: la pista sale hasta el borde de la pantalla y cada tarjeta deja
-     ver un filo de la siguiente. */
+     ver un filo de la siguiente (--asomo). El espacio entre tarjetas es el
+     margen del contenedor: la anterior queda justo afuera, el borde
+     izquierdo siempre limpio. */
   .con-pista .deportes-card {
     --asomo: clamp(2.25rem, 8vw, 4rem);
     grid-auto-columns: calc(100% - var(--asomo));
-    gap: var(--space-12);
+    gap: var(--container-pad);
     margin-inline: calc(var(--container-pad) * -1);
     padding-inline: var(--container-pad);
     scroll-padding-inline: var(--container-pad);
@@ -5494,7 +5477,8 @@ button {
     padding: calc(var(--tap) + var(--space-32)) var(--space-20) var(--space-20);
     background: linear-gradient(to top,
       var(--color-surface) 0%,
-      color-mix(in srgb, var(--color-surface) 80%, transparent) 30%,
+      var(--color-surface) 8%,
+      color-mix(in srgb, var(--color-surface) 80%, transparent) 32%,
       color-mix(in srgb, var(--color-surface) 35%, transparent) 62%,
       transparent 100%);
   }
@@ -5518,8 +5502,8 @@ button {
     background: none;
   }
 
-  .deportes-tab::before,
-  .deportes-tab:not(:last-child)::after {
+  /* Sin la foto del tab (Bloque 13) ni separadores. */
+  .deportes-tab::before {
     content: none;
   }
 
@@ -5577,36 +5561,6 @@ button {
 
   .con-pista .deporte-detail-img {
     cursor: grab;
-  }
-}
-
-/* Variantes para comparar (TEMPORAL, ?dep=a|c en la URL; la elegida queda
-   arriba y estas se borran). */
-@media (max-width: 991px) {
-  /* A: misma caja de siempre, los tabs con foto pasan abajo, sin asomo. */
-  [data-var="a"] .deportes-panel {
-    gap: 0;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-  }
-  [data-var="a"].con-pista .deportes-card {
-    grid-auto-columns: 100%;
-    gap: 0;
-    margin-inline: 0;
-    padding-inline: 0;
-    scroll-padding-inline: 0;
-  }
-  [data-var="a"] .deporte-detail { border-radius: 0; }
-  [data-var="a"] .deportes-tabs { padding: 0; border-radius: 0; }
-  [data-var="a"] .deportes-tab { border-radius: 0; padding-block: var(--space-20); }
-  [data-var="a"] .deportes-tab::before { content: ''; }
-  [data-var="a"] .deportes-tabs-indicator { z-index: 2; border-radius: 0; background: none; box-shadow: inset 0 3px 0 var(--color-accent); }
-
-  /* C: tarjeta a todo el ancho del contenedor, sin asomo. */
-  [data-var="c"].con-pista .deportes-card {
-    grid-auto-columns: 100%;
-    gap: var(--space-16);
   }
 }
 
