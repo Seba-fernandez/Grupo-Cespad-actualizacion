@@ -5442,6 +5442,19 @@ button {
     background: none;
   }
 
+  /* La cancha pintada del fondo se disuelve en 32 px al acercarse a la
+     tarjeta y los tabs (main.js mide --hueco-a y --hueco-b): sin líneas
+     cruzando el hueco entre las dos piezas ni pegadas a sus bordes. */
+  .deportes-cancha {
+    --veta: linear-gradient(to bottom,
+      black calc(var(--hueco-a, 100%) - var(--space-32)),
+      transparent var(--hueco-a, 100%),
+      transparent var(--hueco-b, 100%),
+      black calc(var(--hueco-b, 100%) + var(--space-32)));
+    -webkit-mask-image: var(--veta);
+    mask-image: var(--veta);
+  }
+
   .deportes-tabs {
     grid-row: 2;
   }

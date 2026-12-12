@@ -515,10 +515,20 @@ function initCancha(section) {
   // Escala: el ancho de la sección = el ancho de la cancha; trazo de 6 px, el ancho de las tiras de cal del cierre.
   // Las líneas esquivan el texto: la cancha arranca debajo del título y la bajada.
   const cabeza = $('.section-header', section);
+  const panel = $('.deportes-panel', section);
   function medir() {
+    const s = section.getBoundingClientRect();
+    let top = 0;
     if (cabeza) {
-      const top = cabeza.getBoundingClientRect().bottom - section.getBoundingClientRect().top;
-      capa.style.setProperty('--cancha-top', `${Math.round(top + 16)}px`);
+      top = Math.round(cabeza.getBoundingClientRect().bottom - s.top + 16);
+      capa.style.setProperty('--cancha-top', `${top}px`);
+    }
+    // Celu y tablet (§2.32): las líneas se disuelven al llegar a la tarjeta y
+    // los tabs, así ninguna pasa como una raya por el hueco entre los dos.
+    if (panel) {
+      const r = panel.getBoundingClientRect();
+      capa.style.setProperty('--hueco-a', `${Math.round(r.top - s.top - top)}px`);
+      capa.style.setProperty('--hueco-b', `${Math.round(r.bottom - s.top - top)}px`);
     }
     const w = section.clientWidth;
     if (!w || w === ancho) return;
