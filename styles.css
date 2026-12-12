@@ -4415,7 +4415,7 @@ button {
   --dia-3: #3d6bff;
   --dia-dur: 1.5s;
   --dia-banda: 10%;
-  --dia-margen: calc(0.1em + 1.75rem);
+  --dia-margen: calc(0.1em + 0.75rem);
   --dia-espera: 3s;
   --dia-curva: cubic-bezier(0.65, 0, 0.35, 1);
   --apretar: 120ms cubic-bezier(0.4, 0, 0.6, 1);
