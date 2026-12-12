@@ -1083,27 +1083,26 @@
     <!-- ============================================================
          MARQUEE
          ============================================================ -->
-    <section class="marquee-specs" aria-label="Medidas reglamentarias por deporte">
+    <div class="marquee-specs" role="group" aria-label="Cinta animada">
       <button type="button" class="cinta-pausa" aria-label="Pausar cinta" hidden></button>
-      <div class="marquee-track">
+      <!-- Decorativa: las frases ya están en la página, así que los lectores de pantalla se la saltan (aria-hidden). El botón queda afuera de las listas. -->
+      <div class="marquee-track" aria-hidden="true">
           <ul class="marquee-content" role="list">
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-padel"/></svg><span class="ct-dep">Pádel</span><span class="ct-med">20 × 10 m</span><span class="ct-fuente">FIP</span></li>
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-tenis"/></svg><span class="ct-dep">Tenis</span><span class="ct-med">23,77 × 10,97 m</span><span class="ct-fuente">ITF</span></li>
-            <!-- Pendiente: Marcelo confirma si se usa la medida de fútbol 11 o la de fútbol 5 -->
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-futbol"/></svg><span class="ct-dep">Fútbol</span><span class="ct-med">105 × 68 m</span><span class="ct-fuente">FIFA</span></li>
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-hockey"/></svg><span class="ct-dep">Hockey</span><span class="ct-med">91,40 × 55 m</span><span class="ct-fuente">FIH</span></li>
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-rugby"/></svg><span class="ct-dep">Rugby</span><span class="ct-med">100 × 70 m</span><span class="ct-fuente">World Rugby</span></li>
+            <li class="ct-frase ct-frase--marca">Grupo CESPAD<svg class="icon ct-ico" aria-hidden="true"><use href="#i-padel"/></svg></li>
+            <li class="ct-frase">Del club profesional al patio de tu casa<svg class="icon ct-ico" aria-hidden="true"><use href="#i-futbol"/></svg></li>
+            <li class="ct-frase">El detalle es lo que dura<svg class="icon ct-ico" aria-hidden="true"><use href="#i-tenis"/></svg></li>
+            <li class="ct-frase ct-frase--marca">Grupo CESPAD<svg class="icon ct-ico" aria-hidden="true"><use href="#i-hockey"/></svg></li>
+            <li class="ct-frase">Tu cancha, lista para jugar<svg class="icon ct-ico" aria-hidden="true"><use href="#i-rugby"/></svg></li>
           </ul>
-        <!-- Copia para el loop infinito: sólo visual, los lectores de pantalla leen la primera. -->
-          <ul class="marquee-content" role="list" aria-hidden="true">
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-padel"/></svg><span class="ct-dep">Pádel</span><span class="ct-med">20 × 10 m</span><span class="ct-fuente">FIP</span></li>
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-tenis"/></svg><span class="ct-dep">Tenis</span><span class="ct-med">23,77 × 10,97 m</span><span class="ct-fuente">ITF</span></li>
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-futbol"/></svg><span class="ct-dep">Fútbol</span><span class="ct-med">105 × 68 m</span><span class="ct-fuente">FIFA</span></li>
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-hockey"/></svg><span class="ct-dep">Hockey</span><span class="ct-med">91,40 × 55 m</span><span class="ct-fuente">FIH</span></li>
-            <li class="ct-ficha"><svg class="icon ct-ico" aria-hidden="true"><use href="#i-rugby"/></svg><span class="ct-dep">Rugby</span><span class="ct-med">100 × 70 m</span><span class="ct-fuente">World Rugby</span></li>
+          <ul class="marquee-content" role="list">
+            <li class="ct-frase ct-frase--marca">Grupo CESPAD<svg class="icon ct-ico" aria-hidden="true"><use href="#i-padel"/></svg></li>
+            <li class="ct-frase">Del club profesional al patio de tu casa<svg class="icon ct-ico" aria-hidden="true"><use href="#i-futbol"/></svg></li>
+            <li class="ct-frase">El detalle es lo que dura<svg class="icon ct-ico" aria-hidden="true"><use href="#i-tenis"/></svg></li>
+            <li class="ct-frase ct-frase--marca">Grupo CESPAD<svg class="icon ct-ico" aria-hidden="true"><use href="#i-hockey"/></svg></li>
+            <li class="ct-frase">Tu cancha, lista para jugar<svg class="icon ct-ico" aria-hidden="true"><use href="#i-rugby"/></svg></li>
           </ul>
       </div>
-    </section>
+    </div>
 
     <!-- ============================================================
          NOSOTROS
@@ -1477,19 +1476,27 @@
         <div class="vs-lado vs-lado--e comparativa-col">
           <h3 class="vs-sr">Cancha estándar</h3>
             <ul class="vs-lista" role="list">
-              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span><span class="vs-rot">Estructura</span><p class="vs-txt">Estructuras de menor calibre que se deforman con el uso intensivo.</p></li>
-              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span><span class="vs-rot">Instalación</span><p class="vs-txt">Instalación sin control técnico: el resultado depende de quién la toque ese día.</p></li>
-              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span><span class="vs-rot">Iluminación</span><p class="vs-txt">Iluminación genérica que no cumple los lux mínimos para juego nocturno.</p></li>
-              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="vs-rot">Postventa</span><p class="vs-txt">Sin postventa. Ante un problema, quedás solo con el fabricante.</p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span><span class="vs-rot">Uniones</span><p class="vs-txt"><span class="vs-tach">Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span><span class="vs-rot">Base</span><p class="vs-txt"><span class="vs-tach">Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span><span class="vs-rot">Estructura</span><p class="vs-txt"><span class="vs-tach">Estructuras de menor calibre que se deforman con el uso intensivo.</span></p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span><span class="vs-rot">Iluminación</span><p class="vs-txt"><span class="vs-tach">Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="vs-rot">Postventa</span><p class="vs-txt"><span class="vs-tach">Ante un problema, te ofrecen un parche que se nota.</span></p></li>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar -->
+              <li class="vs-item" hidden><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span><span class="vs-rot">Tono y brillo</span><p class="vs-txt"><span class="vs-tach">Tramos de distinto tono o brillo, como parches.</span></p></li>
+              <li class="vs-item" hidden><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span><span class="vs-rot">Desgaste</span><p class="vs-txt"><span class="vs-tach">Relleno sin control: la cancha se aplasta y se pone dura.</span></p></li>
             </ul>
         </div>
         <div class="vs-lado vs-lado--c comparativa-col">
           <h3 class="vs-sr">Cancha CESPAD</h3>
             <ul class="vs-lista" role="list">
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span><span class="vs-rot">Uniones</span><p class="vs-txt">Equipos técnicos capacitados y control de calidad en cada etapa.</p></li>
+              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span><span class="vs-rot">Base</span><p class="vs-txt">Piso nivelado y perímetro alineado, en cada obra.</p></li>
               <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span><span class="vs-rot">Estructura</span><p class="vs-txt">Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</p></li>
-              <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span><span class="vs-rot">Instalación</span><p class="vs-txt">Instalación con equipos técnicos capacitados y control de calidad en cada etapa.</p></li>
               <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span><span class="vs-rot">Iluminación</span><p class="vs-txt">Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</p></li>
               <li class="vs-item"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="vs-rot">Postventa</span><p class="vs-txt">Postventa directa con nosotros y seguimiento después de entregada la obra.</p></li>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar -->
+              <li class="vs-item" hidden><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span><span class="vs-rot">Tono y brillo</span><p class="vs-txt">Mismo lote y sentido de fibra.</p></li>
+              <li class="vs-item" hidden><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span><span class="vs-rot">Desgaste</span><p class="vs-txt">Relleno controlado.</p></li>
             </ul>
         </div>
         <p class="vs-pie">

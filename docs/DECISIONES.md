@@ -382,6 +382,66 @@ igual (512 px), sin desborde. Celu y tablet: 0 píxeles de diferencia (375, 390,
 **Punto 3 (cancha dibujada): no aplicado en esta pasada**; Sebas lo redefine
 (media cancha en los bordes, pintada de arriba hacia abajo) como tarea aparte.
 
+### 2.21 Cambios de Sebas a §2.20 (2026-12-12, "Sí, aplicalos" + "Quise decir gsap")
+- **Cinta:** C, línea de cal (marca y frases de la web), en lugar de la A.
+  **Aplicado (cinta, 2026-12-12):** `.marquee-specs` es ahora la franja de cal
+  (`--color-cal` #e6e6df, grano de textura al 8 %, texto verde noche): "Grupo
+  CESPAD" en Anybody ancha (dos veces) y tres frases que ya están en la página
+  (Del club profesional al patio de tu casa, El detalle es lo que dura, Tu cancha,
+  lista para jugar), con los íconos de deporte del sprite. "Proyectos llave en
+  mano" de la maqueta se descartó: no está textual en la web. La cinta entera va
+  `aria-hidden` (repite texto de la página, WCAG 1.1.1/4.1.2: sin duplicar para
+  lectores); el botón de pausa quedó afuera de la lista, accesible y con
+  nombre ("Pausar/Reanudar cinta"), por 2.2.2. Botón: ícono verde noche sobre
+  tiza con fundido; foco anillo verde noche de 3 px hacia adentro (14:1 sobre
+  tiza). 42 px/s (57 s en compu, 44 s en celu), alto fijo 76/64 px (antes
+  88/76), sólo `transform`. Con "reducir movimiento": frases en renglones
+  centrados, sin íconos, sin botón. Tokens nuevos `color-cal`, `cinta-frase`,
+  `cinta-marca`; `verificar.py --estricto` OK, nada crudo subió; borrado el CSS
+  de la ficha. Jerarquía: la cinta arranca justo debajo de la primera pantalla
+  (y = 900 en 1440x900, 844 en 390x844): el botón lima del hero sigue siendo
+  lo único saturado, no hizo falta bajar el tono. Medido: CLS 0, LCP 300 ms
+  (main 268) y 280 (main 248), fps 60,1 con CPU 4x y la cinta a la vista (390 y
+  1440), sin desborde 375–1440, Tab llega al botón y Enter/Espacio pausan y
+  reanudan. Hoja: `docs/fase-4/aplicado-cinta-c.webp`.
+- **Comparativa:** se rediseña. Lado estándar con colores de rechazo (gris
+  frío, óxido apagado, tachado de tiza, estilo planilla observada) y
+  problemas reales del rubro contados en general, sin nombrar vendedores ni
+  inventar citas; lado CESPAD como la solución (detalle, atención, valor
+  agregado). Postventa en general: "ante un problema, te ofrecen un parche
+  que se nota", sin presentarlo como caso argentino. "Mismo lote y sentido
+  de fibra" y "relleno controlado" NO se publican hasta que Marcelo los
+  confirme.
+- **Cancha dibujada:** media cancha de cada deporte vista desde arriba, con
+  la meta arriba, en blanco opaco, en los bordes de toda la sección Deportes,
+  sea cual sea el color de césped. Al cambiar de deporte, las anteriores se
+  desvanecen breve y suave y las nuevas se pintan de arriba hacia abajo.
+- **Alto natural:** sólo Por qué elegirnos y Proceso; hero y cierre a
+  pantalla completa (ya estaba así).
+- **Nombre del deporte en compu:** grande (ya aplicado).
+- **Animaciones nuevas con GSAP** alojado en el sitio: título del hero letra
+  por letra desde la izquierda con frenada suave, párrafo por palabras desde
+  la derecha, el resto más sutil. Sin empeorar el LCP del hero, con "reducir
+  movimiento" quieto y todo visible sin JavaScript.
+
+**Aplicado (Comparativa V2, 2026-12-12).** Misma estructura V1; lado estándar en gris frío
+(`#191c1f`, texto `#bcc2c8`, rótulos `#9ba2aa`), aro de íconos en óxido apagado
+(`--color-oxido #b4673f`, token nuevo) y cada problema tachado con trazo de tiza óxido
+(`img/linea/linea-h-oxido.webp`, 1,2 KB, fondo por renglón sobre `.vs-tach`; sin animación nueva).
+Lado CESPAD igual. 5 filas visibles, sin ✕ ni rojo. Copy (estándar -> CESPAD):
+Uniones "Costuras mal cortadas: se ven o se levantan al poco tiempo." -> "Equipos técnicos capacitados y
+control de calidad en cada etapa."; Base "Pisos desparejos: desniveles, zonas que se hunden o se arrugan." ->
+"Piso nivelado y perímetro alineado, en cada obra."; Estructura y Iluminación, las de siempre;
+Postventa "Ante un problema, te ofrecen un parche que se nota." -> "Postventa directa con nosotros y
+seguimiento después de entregada la obra." "Tono y brillo" y "Desgaste" quedan con `hidden` y
+`<!-- A CONFIRMAR con Marcelo antes de mostrar -->`. Título y bajada sin cambios. Contraste sobre el
+peor píxel: texto estándar 5,11 (celu 5,19), texto CESPAD 4,56, rótulo estándar 3,56 (24 px negrita,
+pide 3), rótulo CESPAD 5,03. Trazo óxido contra fondo 4,04; texto contra trazo 2,36 (cruza el
+texto en 5 px; se lee por el contorno). Medido: CLS 0 (390 y 1440, mediana; una corrida suelta de
+0,21 con LCP 152 ms, coincidió con ediciones paralelas de la cinta), LCP 272 / 236 ms (main 240 / 248),
+fps 60, formulario/tabs/reducir movimiento OK, sin desborde 375-1440, títulos <= 2 renglones.
+Hoja: `docs/fase-4/aplicado-comparativa-v2.webp`.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

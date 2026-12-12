@@ -132,6 +132,9 @@
   --title-sm: clamp(1.9rem, 4.6vw, 3rem);     /* hasta 48px */
   /* Nombre del deporte en compu (>= 992px): momento display dentro de la columna de 18,5rem. */
   --display-deporte: clamp(4.5rem, 7.6vw, 7rem);   /* hasta 112px */
+  /* Cinta de cal: frase y marca (la marca va en Anybody ancha, más chica). */
+  --cinta-frase: clamp(1.75rem, 3vw, 2.4rem);      /* hasta 38px */
+  --cinta-marca: clamp(1.4rem, 2.4vw, 1.9rem);     /* hasta 30px */
 
   /* Espaciado */
   /* Escala de espaciado. Once escalones, nombrados por su valor en px: el
@@ -3452,11 +3455,13 @@ button {
   --color-ink: #0e1410;
   --hairline: rgba(239, 237, 228, 0.1);
   /* Comparativa (bloque 22): césped gastado (gris sin verde) y campo verde de cancha */
-  --color-gris: #1b1d1b;
-  --color-gris-txt: #b3b5ad;
-  --color-gris-tit: #8e918a;
+  --color-gris: #191c1f;
+  --color-gris-txt: #bcc2c8;
+  --color-gris-tit: #9ba2aa;
+  --color-oxido: #b4673f;  /* rechazo: tachado de tiza y aro de la mitad estándar */
   --color-campo: #1a5226;
   --color-tiza: rgba(235, 235, 229, 0.92);
+  --color-cal: #e6e6df; /* cinta: tiza un punto bajo el blanco, para no encandilar */
 }
 
 /* Botón principal: rectángulo de cancha, lima plano con la fibra del
@@ -4006,33 +4011,31 @@ button {
 }
 
 /* ============================================================
-   Cinta: ficha técnica con la medida reglamentaria (DECISIONES §2.20, punto 2)
-   Alto declarado (sin CLS), sólo transform, velocidad ~38 px/s (--dur por ancho de
-   la lista), pausa con botón (WCAG 2.2.2), y con el mouse encima.
+   Cinta: línea de cal (DECISIONES §2.21). Franja tiza con la marca y frases de la
+   propia web. Alto declarado (sin CLS), sólo transform, ~42 px/s (--dur por ancho de
+   la lista), pausa con botón (WCAG 2.2.2) y con el mouse encima.
    ============================================================ */
 .marquee-specs {
-  --dur: 52s; /* 1973 px de lista / 38 px/s */
+  --dur: 57s; /* 2403 px de lista / 42 px/s */
   position: relative;
   display: flex;
   align-items: center;
-  height: 5.5rem;
+  height: 4.75rem;
   overflow: hidden;
-  background: var(--color-bg);
+  background: var(--color-cal);
+  color: var(--color-bg);
 }
-/* las dos líneas de banda, con el mismo trazo de pintura del cierre */
-.marquee-specs::before,
+/* grano de pintura sobre la tiza */
 .marquee-specs::after {
   content: '';
   position: absolute;
-  left: 0; right: 0;
-  height: 6px;
-  background: url('img/linea/linea-h.webp') 0 0 / 200px 6px repeat-x;
-  opacity: 0.9;
+  inset: 0;
+  background: url('img/textura-cesped.webp') center / 460px 377px repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.08;
+  filter: grayscale(1);
   pointer-events: none;
-  z-index: 3; /* por encima del botón de pausa: la banda sigue entera */
 }
-.marquee-specs::before { top: 0; }
-.marquee-specs::after { bottom: 0; }
 
 .marquee-track {
   display: flex;
@@ -4060,58 +4063,35 @@ button {
   padding: 0;
   list-style: none;
 }
-.ct-ficha {
-  position: relative;
+.ct-frase {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-12);
-  padding-inline: var(--space-40);
+  align-items: center;
+  gap: var(--space-24);
+  padding-right: var(--space-24);
   white-space: nowrap;
-}
-/* separador: raya corta de tiza, como la marca del centro de una línea de saque */
-.ct-ficha::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 50%;
-  width: 3px; height: 1.6rem;
-  transform: translateY(-50%);
-  background: color-mix(in srgb, var(--color-text) 35%, transparent);
-}
-.ct-ico {
-  align-self: center;
-  flex: none;
-  width: 1.4rem;
-  height: 1.4rem;
-  color: var(--color-text-muted);
-}
-.ct-dep {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: var(--text-xl);
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  font-size: var(--cinta-frase);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-white);
 }
-.ct-med {
+.ct-frase--marca {
   font-family: var(--font-num);
-  font-style: italic;
-  font-stretch: 125%;
-  font-weight: 600;
-  font-size: var(--text-xl);
-  font-variant-numeric: tabular-nums;
+  font-stretch: 140%;
+  font-weight: 900;
   letter-spacing: -0.01em;
-  color: var(--color-text);
+  font-size: var(--cinta-marca);
 }
-.ct-fuente {
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+.ct-ico {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  opacity: 0.55;
 }
 
-/* Botón de pausa: ícono chico a la derecha, sobre fondo sólido y con un
-   fundido largo hacia la izquierda, para que ninguna medida quede a medias
+/* Botón de pausa: ícono oscuro a la derecha, sobre fondo tiza sólido y con un
+   fundido largo hacia la izquierda, para que ninguna frase quede a medias
    detrás. El nombre accesible va en aria-label (lo cambia main.js). */
 .cinta-pausa {
   position: absolute;
@@ -4121,8 +4101,8 @@ button {
   width: calc(var(--tap) + var(--space-8));
   height: 100%;
   padding: 0;
-  background: var(--color-bg);
-  color: var(--color-text-muted);
+  background: var(--color-cal);
+  color: var(--color-bg);
   cursor: pointer;
 }
 .cinta-pausa::before {
@@ -4132,7 +4112,7 @@ button {
   bottom: 0;
   right: 100%;
   width: var(--space-64);
-  background: linear-gradient(to right, transparent, var(--color-bg));
+  background: linear-gradient(to right, transparent, var(--color-cal));
   pointer-events: none;
 }
 /* Pausa: dos barras. Reanudar: triángulo. Dibujados con bordes, sin imagen. */
@@ -4153,13 +4133,11 @@ button {
   border-left: 0.75rem solid currentColor;
   transform: translateX(0.125rem);
 }
-.cinta-pausa:hover { color: var(--color-white); }
-.cinta-pausa:focus-visible { outline-offset: -3px; } /* hacia adentro: la cinta recorta (overflow) */
+/* foco hacia adentro (la cinta recorta) y en verde oscuro: la lima no se lee sobre tiza */
+.cinta-pausa:focus-visible { outline: 3px solid var(--color-bg); outline-offset: -6px; }
 
 @media (max-width: 767px) {
-  .marquee-specs { --dur: 40s; height: 4.75rem; } /* 1539 px / 38 px/s */
-  .ct-dep, .ct-med { font-size: var(--text-lg); }
-  .ct-ficha { padding-inline: var(--space-24); }
+  .marquee-specs { --dur: 44s; height: 4rem; } /* 1857 px / 42 px/s */
 }
 
 /* ============================================================
@@ -4251,7 +4229,10 @@ button {
 .vs-rot { grid-area: r; padding-top: 0.1em; font-family: var(--font-display); font-size: var(--text-xl); font-style: italic; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-white); }
 .vs-txt { grid-area: t; margin: 0; font-size: var(--text-lg); color: var(--color-text); text-wrap: pretty; }
 /* lado estándar: aro cortado y gris, todo apagado */
-.vs-lado--e .vs-ico { border-style: dashed; border-color: var(--color-gris-tit); color: var(--color-gris-tit); }
+.vs-lado--e .vs-ico { border-style: dashed; border-color: var(--color-oxido); color: var(--color-gris-tit); }
+.vs-item[hidden] { display: none; }
+/* problema tachado con trazo de tiza óxido, un trazo por renglón, sobre el texto legible */
+.vs-tach { background: url('/img/linea/linea-h-oxido.webp') 0 56% / 100% 5px no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .vs-lado--e .vs-rot { color: var(--color-gris-tit); }
 .vs-lado--e .vs-txt { color: var(--color-gris-txt); }
 
@@ -4277,7 +4258,7 @@ button {
   .vs-cancha {
     position: relative;
     grid-template-columns: minmax(0, 1fr) var(--circ) minmax(0, 1fr);
-    grid-template-rows: auto auto repeat(4, auto) auto;
+    grid-template-rows: auto auto repeat(5, auto) auto;
     column-gap: clamp(var(--space-32), 4vw, var(--space-64));
     max-width: calc(var(--container-max) + 10rem);
     margin-inline: auto;
@@ -4305,7 +4286,7 @@ button {
   /* la bajada va en el corte de la línea, debajo del círculo (alto fijo: --hb) */
   .vs-bajada { grid-column: 1 / -1; grid-row: 2; height: var(--hb); max-width: 36rem; margin: 0 auto; padding: var(--space-24) 0 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
 
-  .vs-lado { grid-row: 3 / span 4; display: grid; grid-template-rows: subgrid; margin: var(--space-32) 0 0; padding: 0; }
+  .vs-lado { grid-row: 3 / span 5; display: grid; grid-template-rows: subgrid; margin: var(--space-32) 0 0; padding: 0; }
   .vs-lado--c { grid-column: 3; background: none; border: 0; }
   .vs-lado--e { grid-column: 1; }
   .vs-lado--c::after, .vs-pie::after { content: none; }
@@ -4316,7 +4297,7 @@ button {
   .vs-lado--e .vs-item { grid-template-columns: 1fr auto; grid-template-areas: "r i" "t i"; text-align: right; }
   .vs-txt { max-width: 26rem; }
   .vs-lado--e .vs-txt { justify-self: end; }
-  .vs-pie { grid-column: 3; grid-row: 7; margin: var(--space-32) 0 0; padding: 0; background: none; text-align: left; }
+  .vs-pie { grid-column: 3; grid-row: 8; margin: var(--space-32) 0 0; padding: 0; background: none; text-align: left; }
 }
 
 /* Entrada: las dos mitades chocan contra la línea. Sólo con scroll-driven y sin "reducir movimiento". */
@@ -4366,13 +4347,15 @@ button {
     transform: none;
   }
 
-  /* Cinta quieta: sin botón, sin copia, las fichas en renglones centrados. */
+  /* Cinta quieta: sin botón, sin copia, las frases en renglones centrados. */
   .marquee-track.is-ready { animation: none; }
   .cinta-pausa,
-  .marquee-content[aria-hidden] { display: none; }
+  .marquee-content + .marquee-content { display: none; }
   .marquee-specs { height: auto; padding-block: var(--space-24); }
   .marquee-track { width: 100%; }
   .marquee-content { flex-shrink: 1; flex-wrap: wrap; justify-content: center; row-gap: var(--space-8); }
+  .ct-frase { white-space: normal; text-align: center; padding-inline: var(--space-16); }
+  .ct-ico { display: none; }
 
 
   .btn {

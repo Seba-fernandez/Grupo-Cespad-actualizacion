@@ -13,6 +13,7 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
   (tipografía), 2 (sin marcas de IA, bloques 17 a 18b) y 3 (color) hechas.
   Quedan 2 FAIL del inspector, explicados en `DECISIONES.md` §2.11.
 - **Deportes en compu (2026-12-11, `DECISIONES.md` §2.20 punto 5):** el nombre del deporte vuelve a ser display, `--display-deporte` (72 a 112 px) en la columna de 18,5 rem. La cancha dibujada (punto 3) queda pendiente, Sebas la redefine.
+- **Comparativa V2 (2026-12-12, `DECISIONES.md` §2.21 "Aplicado (Comparativa V2)"):** lado estándar en gris frío con óxido (`--color-oxido`), problemas tachados con trazo de tiza (`linea-h-oxido.webp`), 5 filas (Uniones, Base, Estructura, Iluminación, Postventa); "Tono y brillo" y "Desgaste" ocultas (`hidden`) hasta que Marcelo confirme.
 - **Fase 3, hecha (2026-12-10):** cierre en azul pleno con el área de una
   cancha pintada arriba, y Deportes que toma el color de césped elegido
   (verde de siempre en reposo). Ver `DECISIONES.md` §2.13 y §2.14. Sigue la
@@ -22,6 +23,7 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
   texto, los colores y el botón en una columna al costado, sin viñeta. Ver
   `DECISIONES.md` §2.17.
 - **Fase 4, bloque B (2026-12-11, sin commitear):** foco y flechas en los colores de césped, títulos de pieza a 1,1, Proceso 2 x 2 en tablet, áreas táctiles de 44 px, WhatsApp que no tapa tabs ni colores, etiquetas a 14 px. Ver `DECISIONES.md` §2.18.
+- **Cinta (2026-12-12, sin commitear, `DECISIONES.md` §2.21):** la cinta bajo el hero pasa de la ficha técnica a la línea de cal (franja tiza, marca y frases de la web, `aria-hidden`, botón de pausa aparte). Tokens `color-cal`, `cinta-frase`, `cinta-marca`.
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.

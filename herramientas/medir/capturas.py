@@ -22,7 +22,7 @@ import comun
 TAPAN = ".site-header, .whatsapp-fab { visibility: hidden !important; }"
 
 SECCIONES = """
-() => [...document.querySelectorAll('header, main > section, body > section, footer')]
+() => [...document.querySelectorAll('header, main > section, body > section, .marquee-specs, footer')]
   .filter(el => !el.hidden && el.getBoundingClientRect().height > 0)
   .map((el, i) => ({i, nombre: el.id || el.className.split(' ')[0] || el.tagName.toLowerCase()}))
 """
@@ -63,7 +63,7 @@ def main():
                     page.click(f'.deporte-detail[data-detail="{deporte}"] .color-swatch[data-color="{color}"]')
                 comun.recorrer(page)
                 secciones = page.evaluate(SECCIONES)
-                todas = page.locator("header, main > section, body > section, footer")
+                todas = page.locator("header, main > section, body > section, .marquee-specs, footer")
                 visibles = [i for i in range(todas.count())
                             if todas.nth(i).evaluate("el => !el.hidden && el.getBoundingClientRect().height > 0")]
                 for n, (idx, sec) in enumerate(zip(visibles, secciones), 1):

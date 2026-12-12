@@ -32,7 +32,8 @@ SIN_TOKEN = {'color-pasto': 'esta hardcodeado en .bg-pasto, no en :root'}
 # Tokens que se explican en prosa (el formato no admite gradientes ni filtros)
 # o que no son valores de diseno.
 PROSA = {'accent-rgb', 'font-display', 'font-body', 'font-tab', 'font-num', 'reveal-delay',
-         'glass-frost', 'glass-sheen', 'glass-rim', 'glass-filter', 'title-lg', 'title-sm', 'display-deporte'}
+         'glass-frost', 'glass-sheen', 'glass-rim', 'glass-filter', 'title-lg', 'title-sm', 'display-deporte',
+         'cinta-frase', 'cinta-marca'}
 
 
 def normalizar(v):
