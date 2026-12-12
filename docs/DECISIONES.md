@@ -475,6 +475,54 @@ texto en 5 px; se lee por el contorno). Medido: CLS 0 (390 y 1440, mediana; una 
 fps 60, formulario/tabs/reducir movimiento OK, sin desborde 375-1440, títulos <= 2 renglones.
 Hoja: `docs/fase-4/aplicado-comparativa-v2.webp`.
 
+### 2.22 Ronda 5: pulido pedido por Sebas (2026-12-12, rama `pulido-ronda-5`)
+
+Rama nueva desde `rediseno-visual` (d6d87b0). Nada se mergea sin el sí de Sebas.
+
+- **Íconos del hero y flechas del carrusel:** vidrio flotante portado de Bagués
+  (`vidrio.js`): resorte (rigidez 180, amortiguación 24) que sigue al puntero,
+  sombra que se abre al despegar, brillo que sigue la luz; lente de vidrio
+  líquido (mapa de desplazamiento + aberración cromática en 3 canales) sólo en
+  Chromium de escritorio. Idea de Aceternity LiquidGlass, hecho en JS propio.
+  El "vidrio al cargar" venía del CSS crítico viejo (4B.2): ahora el crítico
+  espeja el estilo final. Tokens `vf-*`, `soltar`, `apretar`.
+- **Íconos redibujados:** pádel, tenis (raqueta con encordado y pelota con
+  costura), fútbol (pentágono lleno), rugby (pelota en diagonal con cordones),
+  hockey (palo con gancho y pelota). Nuevo `i-cruz`.
+- **Letras anchas pegadas:** `letter-spacing` 0,03 em en Anybody ancha y
+  0,06 em en las etiquetas de Deportes.
+- **Hover de Deportes:** una sola curva (`--ease-tab`, `--tab-dur`) para foto,
+  ícono, etiqueta e indicador; movimientos de 2 a 4 px, nada se desparrama.
+- **Comparativa V3 (filas):** referencias NN/g (tablas de comparación) y
+  Smashing Magazine (feature comparison): filas alineadas con el rótulo
+  compartido al medio, marcador por columna (✕ óxido, ✓ lima), sin tachado
+  (no se leía) y sin la luz que seguía al mouse (el "cuadrado"). Celu: cada
+  fila es una tarjeta con las dos respuestas una arriba de la otra. Las filas
+  "Tono y brillo" y "Desgaste" siguen ocultas hasta que confirme Marcelo.
+  Ronda 5b: la etiqueta del medio tapa la línea de cal (antes la línea la cortaba).
+- **Formulario en 3 pasos** (Tus datos, Tu proyecto, Contanos más), dos
+  columnas desde 600 px y 2:3 con el texto en compu: en 1440 x 900 entra en
+  una pantalla. Mismos `id` y `name`: el envío a WhatsApp no cambia.
+- **Cancha pintada de fondo en Deportes:** opción 1 (sin desvanecido, la que
+  midió 58,7 fps), arranca debajo del título (`--cancha-top`).
+- **Título del hero:** barrido de colores de la marca (lima, verde, azul pádel)
+  que termina en tiza, técnica de DiaTextReveal (Magic UI) hecha en CSS; manda
+  sobre la entrada letra por letra de GSAP. Con reducir movimiento no corre.
+- **Parquización sin tarjeta, con nubes:** shader propio WebGL1 (`nubes.js`,
+  idea del CloudShader de Aceternity), media resolución, 30 fps, sólo en
+  pantalla, se congela si baja de 24 fps, cuadro fijo con reducir movimiento o
+  equipos chicos, sin descarga con ahorro de datos. Si WebGL pinta negro, el
+  canvas se saca y quedan nubes quietas hechas con degradados del verde campo.
+
+**Verificado en la vista previa de Vercel (navegador remoto, 1440 y 500 px):**
+hero, Deportes con la cancha detrás sin cruzar el título, Comparativa en compu y
+celu, Parquización sin tarjeta, formulario entero en 1440 x 900.
+`verificar.py --estricto` OK. **No verificado:** fps, LCP y CLS (no hay
+navegador local para `herramientas/medir`), el movimiento del vidrio con mouse
+real, y las nubes animadas: en el navegador remoto WebGL pinta negro y se vio
+el respaldo quieto. Capturas antes/después fuera del repo (carpeta del proyecto
+`cespad-ronda5/`).
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
