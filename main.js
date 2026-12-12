@@ -339,7 +339,26 @@ function initCancha(section) {
     capa.append(div);
   }
 
-  // Escala: el ancho de la sección = el ancho de la cancha; trazo de 3 px en celu y 4 en compu.
+  // Textura de cal, como las tiras webp del cierre: la cancha entera dibujada en un SVG-imagen
+  // con ruido (borde corrido hasta 1,25 px y grano en la opacidad) que hace de máscara fija del
+  // trazo animado. El navegador la rasteriza una vez por ancho, no en cada cuadro del dibujado.
+  const tizaMascara = (c, k, m, px, w) => {
+    const alto = Math.ceil(c.h * k + 2 * m);
+    const trazos = c.d.map(([d, , , tipo, guion]) => `<path d="${d}"${
+      tipo === 'pt' ? ` stroke-width="${f4(px * 1.75 / k)}" stroke-linecap="round"` : ''}${
+      guion ? ` stroke-dasharray="${guion}"` : ''}/>`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${alto}">`
+      + `<filter id="t" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${alto}" color-interpolation-filters="sRGB">`
+      + '<feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="2" seed="7" result="r"/>'
+      + '<feDisplacementMap in="SourceGraphic" in2="r" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="b"/>'
+      + '<feColorMatrix in="r" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.3" result="g"/>'
+      + '<feComposite in="b" in2="g" operator="in"/></filter>'
+      + `<g filter="url(#t)"><g transform="matrix(${f4(k)} 0 0 ${f4(k)} ${m} ${m})" fill="none" stroke="#fff" `
+      + `stroke-width="${f4(px / k)}" stroke-linecap="square">${trazos}</g></g></svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  };
+
+  // Escala: el ancho de la sección = el ancho de la cancha; trazo de 6 px, el ancho de las tiras de cal del cierre.
   // Las líneas esquivan el texto: la cancha arranca debajo del título y la bajada.
   const cabeza = $('.section-header', section);
   function medir() {
@@ -350,10 +369,13 @@ function initCancha(section) {
     const w = section.clientWidth;
     if (!w || w === ancho) return;
     ancho = w;
-    const px = w < 768 ? 3 : 4, m = px + 1;
+    const px = 6, m = px + 2;
     for (const [id, c] of Object.entries(CANCHAS)) {
       const k = (w - 2 * m) / c.a, svg = $(`[data-cancha="${id}"] svg`, capa);   // k: px por metro
-      svg.style.setProperty('--sw', f4(px / k));
+      const mascara = tizaMascara(c, k, m, px, w);
+      svg.style.setProperty('-webkit-mask-image', mascara);
+      svg.style.setProperty('mask-image', mascara);
+      svg.style.setProperty('--sw', f4((px + 3) / k));   // 3 px de más: la máscara define el borde
       svg.setAttribute('viewBox', `${f4(-m / k)} ${f4(-m / k)} ${f4(w / k)} ${f4(8 * c.a)}`);
     }
   }

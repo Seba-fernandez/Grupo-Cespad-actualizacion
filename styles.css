@@ -4765,7 +4765,8 @@ button {
    panel la tapa donde apoya. Al cambiar de deporte la anterior se va al
    instante (sin desvanecido: medido 58,7 fps contra 54 con fundido, §2.21)
    y la nueva se pinta de arriba hacia abajo. Código guardado en
-   docs/fase-4/cancha-pintada/. */
+   docs/fase-4/cancha-pintada/. Textura de cal como las tiras del cierre
+   (§2.23): ver la máscara en .deportes-cancha svg. */
 .deportes-cancha {
   position: absolute;
   inset: var(--cancha-top, 0) 0 0;
@@ -4789,9 +4790,17 @@ button {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: var(--color-white);
+  stroke: var(--color-text);
   stroke-width: var(--sw, 0.06);
   stroke-linecap: square;
+  /* Textura de cal (main.js, tizaMascara): la máscara es la cancha entera ya
+     pasada por ruido, con borde irregular y grano. El trazo animado va un
+     poco más ancho debajo y sólo la destapa; el ruido no se recalcula por
+     cuadro. Sin JS no hay máscara y queda el trazo liso. */
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
 }
 
 .deportes-cancha path:not(.ra) {
@@ -4799,7 +4808,7 @@ button {
 }
 
 .deportes-cancha .pt {
-  stroke-width: calc(var(--sw, 0.06) * 2.6);
+  stroke-width: calc(var(--sw, 0.06) * 1.75);
   stroke-linecap: round;
 }
 
