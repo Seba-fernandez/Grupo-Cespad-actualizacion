@@ -715,6 +715,11 @@ function initCancha(section) {
 
 /* ------------------------------------------------------------
    07. FORMULARIO → WhatsApp
+   En el celu (hasta 767 px) va de a un paso por vez: barra de
+   progreso, Atrás / Siguiente, validación por paso con los mismos
+   mensajes y foco al primer campo del paso nuevo. Sin JS, en tablet
+   y en compu se ven los tres pasos juntos. Los campos, la validación
+   del envío y el mensaje de WhatsApp son los mismos en los dos modos.
    ------------------------------------------------------------ */
 (function initForm() {
   const form = $('#contact-form');
@@ -737,6 +742,19 @@ function initCancha(section) {
     else input.removeAttribute('aria-invalid');
   };
 
+  // Marca los requeridos vacíos de la lista y devuelve el primero.
+  const validar = (campos) => {
+    let primerInvalido = null;
+    for (const campo of campos) {
+      const input = $(`#${campo.id}`);
+      if (!input) continue;
+      const vacio = !input.value.trim();
+      setError(input, vacio ? `${campo.label} es obligatorio.` : '');
+      if (vacio && !primerInvalido) primerInvalido = input;
+    }
+    return primerInvalido;
+  };
+
   // Delegación: input y change burbujean hasta el form.
   const limpiar = (e) => {
     if (e.target.id && e.target.classList.contains('is-invalid')) setError(e.target, '');
@@ -744,19 +762,21 @@ function initCancha(section) {
   form.addEventListener('input', limpiar);
   form.addEventListener('change', limpiar);
 
+  const pasos = initPasos();
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    let primerInvalido = null;
-    for (const campo of REQUERIDOS) {
-      const input = $(`#${campo.id}`);
-      if (!input) continue;
-      const vacio = !input.value.trim();
-      setError(input, vacio ? `${campo.label} es obligatorio.` : '');
-      if (vacio && !primerInvalido) primerInvalido = input;
+    // En modo pasos, Enter o el botón antes del último paso sólo avanzan.
+    if (pasos && pasos.activo() && !pasos.esUltimo()) {
+      pasos.avanzar();
+      return;
     }
 
+    const primerInvalido = validar(REQUERIDOS);
+
     if (primerInvalido) {
+      if (pasos) pasos.mostrarCampo(primerInvalido);
       primerInvalido.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'center' });
       setTimeout(() => primerInvalido.focus({ preventScroll: true }), 350);
       return;
@@ -792,6 +812,163 @@ function initCancha(section) {
     if (ventana) ventana.opener = null;
     else window.location.href = url; // fallback si el navegador bloquea el popup
   });
+
+  /* --- Pasos en el celu ---------------------------------------------
+     Un solo paso visible (los otros con hidden: no se tabulan ni los
+     alcanza el teclado del celu). Al cambiar: el paso nuevo entra con un
+     corrimiento corto (con "reducir movimiento", sólo fundido), la
+     tarjeta se alinea debajo del header, el foco va al primer campo y
+     "Paso n de 3" se anuncia (aria-live). Si el teclado tapa el campo
+     activo, se corre lo justo (visualViewport). */
+  function initPasos() {
+    const fieldsets = $$('.form-paso', form);
+    const progreso = $('[data-form-progreso]', form);
+    const estado = $('[data-form-estado]', form);
+    const atras = $('[data-form-atras]', form);
+    const siguiente = $('[data-form-siguiente]', form);
+    const enviar = $('button[type="submit"]', form);
+    const acciones = $('.form-acciones', form);
+    const tramos = progreso ? $$('.form-progreso-barra span', progreso) : [];
+    if (fieldsets.length < 2 || !progreso || !estado || !atras || !siguiente || !enviar) return null;
+
+    const mq = window.matchMedia('(max-width: 767px)');
+    const CAMPOS = 'input, select, textarea';
+    let activo = false;
+    let actual = 0;
+
+    const camposDe = (fs) => $$(CAMPOS, fs);
+    const requeridosDe = (fs) => REQUERIDOS.filter((c) => fs.contains($(`#${c.id}`)));
+    const headerH = () => $('#site-header')?.offsetHeight || 0;
+
+    const pintar = () => {
+      fieldsets.forEach((fs, i) => { fs.hidden = i !== actual; });
+      tramos.forEach((t, i) => t.classList.toggle('is-hecho', i <= actual));
+      form.dataset.paso = String(actual + 1);
+      const ultimo = actual === fieldsets.length - 1;
+      siguiente.hidden = ultimo;
+      enviar.hidden = !ultimo;
+      atras.disabled = actual === 0;
+    };
+
+    // Alinea la tarjeta debajo del header si no lo está. Mientras dura ese
+    // scroll suave no se corrige nada por el teclado (cortaría el scroll a
+    // mitad de camino); al terminar se revisa una vez el campo con foco.
+    let quietoHasta = 0;
+    let revision = 0;
+    const alinear = () => {
+      const objetivo = headerH() + 12;
+      const delta = form.getBoundingClientRect().top - objetivo;
+      if (Math.abs(delta) <= 2) return;
+      window.scrollBy({ top: delta, behavior: SCROLL_BEHAVIOR });
+      quietoHasta = performance.now() + 600;
+      clearTimeout(revision);
+      revision = setTimeout(() => asegurarVisible(document.activeElement), 650);
+    };
+
+    const ir = (i, { foco = true } = {}) => {
+      if (i === actual || i < 0 || i >= fieldsets.length) return;
+      form.dataset.dir = i > actual ? 'adelante' : 'atras';
+      actual = i;
+      pintar();
+      const fs = fieldsets[actual];
+      fs.classList.remove('is-entrando');
+      void fs.offsetWidth; // reinicia la animación si se vuelve rápido
+      fs.classList.add('is-entrando');
+      // El nombre del paso lo dice el lector al entrar el foco al fieldset.
+      estado.textContent = `Paso ${actual + 1} de ${fieldsets.length}`;
+      alinear();
+      if (foco) camposDe(fs)[0]?.focus({ preventScroll: true });
+    };
+
+    const avanzar = () => {
+      const invalido = validar(requeridosDe(fieldsets[actual]));
+      if (invalido) {
+        // La tarjeta mide una pantalla: alineada, se ven el campo y su mensaje.
+        alinear();
+        invalido.focus({ preventScroll: true });
+        return;
+      }
+      ir(actual + 1);
+    };
+
+    fieldsets.forEach((fs) => {
+      fs.addEventListener('animationend', () => fs.classList.remove('is-entrando'));
+    });
+    siguiente.addEventListener('click', avanzar);
+    atras.addEventListener('click', () => ir(actual - 1));
+
+    // Enter en un campo de texto: pasa al campo siguiente del paso o, en
+    // el último, avanza. En el comentario Enter sigue siendo renglón nuevo.
+    form.addEventListener('keydown', (e) => {
+      if (!activo || e.key !== 'Enter' || e.isComposing) return;
+      const t = e.target;
+      if (!(t instanceof HTMLInputElement)) return;
+      e.preventDefault();
+      const campos = camposDe(fieldsets[actual]);
+      const prox = campos[campos.indexOf(t) + 1];
+      if (prox) prox.focus();
+      else if (actual < fieldsets.length - 1) avanzar();
+    });
+
+    // El teclado del celu no tiene que tapar el campo activo ni quedar
+    // debajo del pie con el botón. Sólo se mueve si hace falta.
+    const vv = window.visualViewport;
+    function asegurarVisible(el) {
+      if (!activo || !el || !form.contains(el) || !el.matches(CAMPOS) || performance.now() < quietoHasta) return;
+      // El grupo entero: rótulo, campo y mensaje de error.
+      const r = (el.closest('.form-group') || el).getBoundingClientRect();
+      const arriba = (vv ? vv.offsetTop : 0) + headerH() + 8;
+      let abajo = vv ? vv.offsetTop + vv.height : innerHeight;
+      const pie = acciones?.getBoundingClientRect();
+      if (pie && pie.top < abajo && pie.bottom > r.bottom) abajo = Math.min(abajo, pie.top);
+      abajo -= 12;
+      const delta = r.bottom > abajo ? r.bottom - abajo : r.top < arriba ? r.top - arriba : 0;
+      if (delta) window.scrollBy({ top: delta, behavior: 'auto' });
+    }
+    const alFoco = () => {
+      const el = document.activeElement;
+      if (el && form.contains(el) && el.matches(CAMPOS)) requestAnimationFrame(() => asegurarVisible(el));
+    };
+    form.addEventListener('focusin', alFoco);
+    if (vv) vv.addEventListener('resize', alFoco);
+
+    // Tecla Enter del teclado del celu: dice "siguiente" donde Enter avanza.
+    // Fuera del modo pasos Enter envía, así que la pista se saca.
+    const conPista = ['nombre', 'ciudad', 'espacio'].map((id) => $(`#${id}`, form)).filter(Boolean);
+
+    const modo = () => {
+      activo = mq.matches;
+      form.classList.toggle('form--pasos', activo);
+      progreso.hidden = !activo;
+      conPista.forEach((el) => {
+        if (activo) el.setAttribute('enterkeyhint', 'next');
+        else el.removeAttribute('enterkeyhint');
+      });
+      if (activo) {
+        pintar();
+      } else {
+        fieldsets.forEach((fs) => { fs.hidden = false; fs.classList.remove('is-entrando'); });
+        siguiente.hidden = true;
+        enviar.hidden = false;
+        delete form.dataset.paso;
+        delete form.dataset.dir;
+      }
+    };
+    modo();
+    mq.addEventListener?.('change', modo);
+
+    return {
+      activo: () => activo,
+      esUltimo: () => actual === fieldsets.length - 1,
+      avanzar,
+      // Si el envío encuentra un campo vacío en otro paso, se va a ese paso.
+      mostrarCampo: (el) => {
+        if (!activo) return;
+        const i = fieldsets.findIndex((fs) => fs.contains(el));
+        if (i >= 0 && i !== actual) ir(i, { foco: false });
+      },
+    };
+  }
 })();
 
 /* ------------------------------------------------------------

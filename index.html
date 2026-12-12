@@ -2073,6 +2073,18 @@
         </div>
 
         <form class="form" id="contact-form" novalidate data-reveal="der" data-reveal-delay="1">
+          <!-- Pasos en el celu (main.js, módulo 07): sin JS, en tablet y en compu queda oculto
+               y se ven los tres pasos juntos. -->
+          <div class="form-progreso" data-form-progreso hidden>
+            <div class="form-progreso-fila">
+              <button type="button" class="form-atras" data-form-atras>
+                <svg class="icon" aria-hidden="true"><use href="#i-flecha-der" /></svg>Atrás
+              </button>
+              <p class="form-progreso-texto" data-form-estado aria-live="polite">Paso 1 de 3</p>
+            </div>
+            <div class="form-progreso-barra" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+
           <fieldset class="form-paso">
             <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">1</span>Tus datos</legend>
             <div class="form-fila">
@@ -2080,7 +2092,7 @@
                 <label class="form-label" for="nombre">
                   Nombre completo <span class="required-mark" aria-hidden="true">*</span>
                 </label>
-                <input class="form-input" type="text" id="nombre" name="nombre" autocomplete="name" required
+                <input class="form-input" type="text" id="nombre" name="nombre" autocomplete="name" autocapitalize="words" required
                   aria-required="true" aria-describedby="err-nombre" />
                 <span class="form-error" id="err-nombre" role="alert"></span>
               </div>
@@ -2088,7 +2100,7 @@
                 <label class="form-label" for="ciudad">
                   Ciudad / Localidad <span class="required-mark" aria-hidden="true">*</span>
                 </label>
-                <input class="form-input" type="text" id="ciudad" name="ciudad" autocomplete="address-level2" required
+                <input class="form-input" type="text" id="ciudad" name="ciudad" autocomplete="address-level2" autocapitalize="words" required
                   aria-required="true" aria-describedby="err-ciudad" />
                 <span class="form-error" id="err-ciudad" role="alert"></span>
               </div>
@@ -2160,7 +2172,12 @@
             </div>
           </fieldset>
 
-          <button type="submit" class="btn btn--primary btn--full">Enviar consulta por&nbsp;WhatsApp</button>
+          <div class="form-acciones">
+            <button type="button" class="btn btn--primary btn--full" data-form-siguiente hidden>
+              Siguiente<svg class="icon form-siguiente-icono" aria-hidden="true"><use href="#i-flecha-der" /></svg>
+            </button>
+            <button type="submit" class="btn btn--primary btn--full">Enviar consulta por&nbsp;WhatsApp</button>
+          </div>
         </form>
 
       </div>
