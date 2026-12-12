@@ -508,6 +508,11 @@ Rama nueva desde `rediseno-visual` (d6d87b0). Nada se mergea sin el sí de Sebas
 - **Título del hero:** barrido de colores de la marca (lima, verde, azul pádel)
   que termina en tiza, técnica de DiaTextReveal (Magic UI) hecha en CSS; manda
   sobre la entrada letra por letra de GSAP. Con reducir movimiento no corre.
+  Ronda 6 (rama `r6-titulo`): rehecho fiel a DiaTextReveal (texto que aparece
+  de cero, banda con borde duro adelante, 1,5 s, easeInOutCubic) pero con la
+  banda en 10% del ancho del texto (Dia usa 34%; antes era ~39% del bloque
+  entero), una sola vez al cargar, sin loop ni hover. Capas que sólo mueven
+  transform; oculta hasta que carga la fuente; texto plano al terminar.
 - **Parquización sin tarjeta, con nubes:** shader propio WebGL1 (`nubes.js`,
   idea del CloudShader de Aceternity), media resolución, 30 fps, sólo en
   pantalla, se congela si baja de 24 fps, cuadro fijo con reducir movimiento o
