@@ -4709,8 +4709,6 @@ button {
   overflow: hidden;
   opacity: 0.55;
   pointer-events: none;
-  /* Textura de cal: borde irregular y grano (filtro #tiza del sprite). */
-  filter: url('#tiza');
 }
 
 .deportes-cancha > div {
@@ -4731,6 +4729,14 @@ button {
   stroke: var(--color-text);
   stroke-width: var(--sw, 0.06);
   stroke-linecap: square;
+  /* Textura de cal (main.js, tizaMascara): la máscara es la cancha entera ya
+     pasada por ruido, con borde irregular y grano. El trazo animado va un
+     poco más ancho debajo y sólo la destapa; el ruido no se recalcula por
+     cuadro. Sin JS no hay máscara y queda el trazo liso. */
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
 }
 
 .deportes-cancha path:not(.ra) {

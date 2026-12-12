@@ -844,16 +844,6 @@
        ============================================================ -->
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <defs>
-      <!-- Tiza de la cancha de Deportes (.deportes-cancha): el ruido corre el
-           borde del trazo menos de 1 px (borde irregular) y le baja la opacidad
-           en manchas (grano de cal), como las tiras webp del cierre. Estático:
-           sólo se recalcula cuando la cancha se repinta. -->
-      <filter id="tiza" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="2" seed="7" result="ruido" />
-        <feDisplacementMap in="SourceGraphic" in2="ruido" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="borde" />
-        <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2.3" result="grano" />
-        <feComposite in="borde" in2="grano" operator="in" />
-      </filter>
       <symbol id="i-padel" viewBox="0 0 24 24">
         <path d="M12 2.6c3.6 0 6 2.4 6 5.9 0 3.3-2.2 6.1-4.4 7.1l-.5 2.3h-2.2l-.5-2.3C8.2 14.6 6 11.8 6 8.5 6 5 8.4 2.6 12 2.6Z" />
         <path d="M10.9 17.9h2.2l-.2 3.6h-1.8z" />
