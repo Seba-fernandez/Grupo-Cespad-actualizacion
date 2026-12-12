@@ -622,6 +622,16 @@ ease-in-out al abrir y al cerrar.
   la inercia del scroll en un celular de verdad (el navegador remoto no tiene
   táctil), Safari.
 
+### 2.25 Ronda 6: título, íconos del hero y cielo de Parquización (2026-12-12, rama `ronda-6`)
+
+Pedido de Sebas: título "más sutil, precisa y fina", que aparezca de cero letra por letra y sin romper la fuente; hover de los íconos del hero como antes del rediseño; cielo animado de verdad en Parquización (técnica de NEXUS `06-motion/fondos-shaders/nubes-suaves`), no humo verde. Se trabajó con un subagente por tema en ramas propias (`r6-titulo`, `r6-iconos`, `r6-cancha`, `r6-cielo`, `r6-proyectos`) y se juntaron en `ronda-6`.
+
+- **Título:** réplica de DiaTextReveal (código real de magicui: 1,5 s, easeInOutCubic, banda con bordes duros) con banda de 10% del ancho del texto (Dia usa 34%). Cuatro capas con `clip-path` fijo y sólo `transform` animado; corre una vez al cargar, después de `document.fonts.load`; queda la letra original con su sombra. Lo que "rompía la fuente": un `.hero-title,` suelto en el crítico aplicaba el efecto al h1 entero, la banda se medía sobre el bloque y se perdía la sombra. Tokens `dia-banda`, `dia-margen`, `dia-espera`.
+- **Íconos del hero:** vuelve el hover de `main` (lima macizo, ícono en tinta, `translateY(-4px) scale(1.05)`), con el lima en una capa con opacity, canto y sombras sincronizados en `--ease-tab`/`--tab-dur`. Había un error: `.sport-panel:hover .sport-panel-icon` le ganaba al hover del botón y dejaba lima sobre lima. `vidrio.js` queda sólo para las flechas del carrusel.
+- **Parquización:** cielo de hora azul (`--cielo-arriba #0f2a52` a `--cielo-abajo #3b6fa6`, nubes `#e4eaf1`) con nubes agrupadas y volumen, fundido arriba y abajo al verde noche, velo radial detrás del texto. Contraste peor caso: cuerpo 4,6:1, título 3,4:1 (render offline del shader). Respaldo CSS en degradé de cielo. `highp` en el shader (con `mediump` se cuadriculaba en celus).
+
+**No verificado:** fps, LCP y CLS con herramienta; el cielo en movimiento en un equipo con GPU (en el navegador remoto WebGL pinta negro, se vio el respaldo); táctil real; 390 px (el navegador remoto no baja de 500).
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
