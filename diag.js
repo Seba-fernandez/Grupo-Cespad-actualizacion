@@ -76,6 +76,10 @@
     // Modo salto: simula un clic en el menú / scroll rápido a una sección lejana.
     const k = modo.match(/^menu-(.+)$/);
     if (k) setTimeout(() => { add('CLIC menú ' + k[1]); document.querySelector('a[href="#' + k[1] + '"]').click(); }, 400);
+    if (modo === 'paso') setTimeout(() => {
+      add('PASO: 30 px por cuadro');
+      let n = 0; const paso = () => { scrollBy(0, 30); if (++n < 90) requestAnimationFrame(paso); }; requestAnimationFrame(paso);
+    }, 400);
     const m = modo.match(/^salto-(.+)$/);
     if (m) setTimeout(() => {
       const dest = document.getElementById(m[1]) || document.querySelector('.' + m[1]);
@@ -83,5 +87,5 @@
       scrollTo({ top: dest.getBoundingClientRect().top + scrollY - 80, behavior: 'instant' });
     }, 400);
   });
-  setTimeout(() => { corriendo = false; fin(); }, /salto|menu/.test(modo) ? 4000 : 3000);
+  setTimeout(() => { corriendo = false; fin(); }, /salto|menu|paso/.test(modo) ? 4000 : 3000);
 })();
