@@ -226,11 +226,11 @@
       /* Íconos del hero (ronda 6): tinta sobre lima y el apretón. */
       --color-ink: #0e1410;
       --apretar: 120ms cubic-bezier(0.4, 0, 0.6, 1);
-      --dia-1: #c8f135;
-      --dia-2: #4fbf5a;
-      --dia-3: #3d6bff;
+      --dia-1: #a97cf8;
+      --dia-2: #f38cb8;
+      --dia-3: #fdcc92;
       --dia-dur: 1.5s;
-      --dia-banda: 10%;
+      --dia-banda: 0.34;
       --dia-margen: calc(0.1em + 0.75rem);
       --dia-espera: 3s;
       --dia-curva: cubic-bezier(0.65, 0, 0.35, 1);
@@ -773,16 +773,24 @@
        texto adentro, y eso no cuenta como corrimiento. */
     .hero-content { min-width: 0; width: 100%; }
 
-    /* Marca del hero: aparición tipo DiaTextReveal (Magic UI). Espejo de
-       styles.css (bloque 6). "Grupo CESPAD" aparece de cero, de izquierda a
-       derecha, detrás de una banda fina lima, verde y azul (cerca de una letra
-       de ancho) que la deja en tiza, con su sombra de siempre.
-       Cómo: main.js (11c) arma cuatro capas con el mismo texto: la marca real
-       y tres copias de color (aria-hidden). Cada capa es una ventana que se
-       corre con transform y lleva adentro el texto corrido al revés, así las
-       letras quedan quietas y lo que avanza es el borde. Sólo se anima
-       transform: el compositor lo mueve sin volver a pintar, a 60 fps.
-       Al terminar, main.js deja la marca como texto plano otra vez.
+    /* Marca del hero: aparición DiaTextReveal (Magic UI). Espejo de
+       styles.css (bloque 6). Ronda 8: copia fiel de la demo de magicui.design
+       (no de una descripción). "Grupo CESPAD" aparece de cero, de izquierda a
+       derecha: adelante va una banda ancha (34% del texto) con un degradé
+       suave violeta, rosa y durazno, los colores pastel de la demo; detrás
+       queda la tiza con su sombra de siempre. No hay bloques de color ni
+       bordes entre colores: los tres se funden de punta a punta, por eso se
+       ve como un brillo que pasa y no como un pincel.
+       Cómo: main.js (11c) arma dos capas con el mismo texto. La marca real es
+       una ventana que se corre con transform y lleva adentro el texto corrido
+       al revés (las letras quedan quietas, avanza el borde). La copia de color
+       (aria-hidden) tiene el texto transparente y el degradé recortado a las
+       letras (background-clip: text); lo que se anima es la posición del
+       degradé, con la misma curva y los mismos extremos que el borde de la
+       marca, así banda y borde van pegados en cada cuadro. Esa capa se vuelve
+       a pintar 1,5 s una sola vez (como la original, que arma el degradé en
+       cada cuadro); no hay layout. Al terminar, main.js deja la marca como
+       texto plano otra vez.
        Sin JS o con "reducir movimiento" la marca se ve quieta desde el
        principio. Con JS queda oculta hasta que arranca (nunca se ve entera y
        después desaparece); si main.js no llega, aparece sola a los 3 s. */
@@ -801,57 +809,50 @@
       position: relative;
     }
 
-    .dia-v,
-    .dia-c {
+    /* La marca real: ventana cuyo borde derecho es el comienzo de la banda
+       (2 px más adelante, encima del degradé, para que no quede costura).
+       Arriba, abajo y a la izquierda el recorte se abre medio em para no
+       cortar la cursiva ni la sombra. */
+    .dia-v {
       display: block;
+      position: relative;
+      z-index: 1;
+      clip-path: inset(-0.5em 0 -0.5em -0.5em);
+      --dia-desde: calc(2px - 100% - var(--dia-banda) * 100% - var(--dia-margen));
+      --dia-hasta: calc(2px + var(--dia-margen));
       animation: dia-ventana var(--dia-dur) var(--dia-curva) both;
     }
 
-    .dia-v > span,
-    .dia-c > span {
+    .dia-v > span {
       display: block;
       animation: dia-contra var(--dia-dur) var(--dia-curva) both;
     }
 
-    /* La marca real: ventana cuyo borde derecho es el comienzo de la banda.
-       Arriba, abajo y a la izquierda el recorte se abre medio em para no
-       cortar la cursiva ni la sombra. */
-    .dia-v {
-      position: relative;
-      z-index: 1;
-      clip-path: inset(-0.5em 0 -0.5em -0.5em);
-      --dia-desde: calc(-100% - var(--dia-banda) - var(--dia-margen));
-      --dia-hasta: var(--dia-margen);
-    }
-
-    /* Las copias de color: ventana del ancho de la banda (2 px más hacia
-       atrás, debajo de la marca, para que no quede costura). */
+    /* La banda: el degradé mide --dia-banda del ancho del texto y no se
+       repite; fuera de él la copia no pinta nada. Se mide sobre la caja del
+       texto (content-box) y la caja se abre un poco con padding para que la
+       cursiva no quede afuera del recorte. */
     .dia-c {
-      position: absolute;
-      inset: 0;
-      clip-path: inset(-0.5em 0 -0.5em calc(100% - var(--dia-banda) - 2px));
-      --dia-desde: calc(-100% - var(--dia-margen));
-      --dia-hasta: calc(var(--dia-banda) + var(--dia-margen));
+      display: none;
     }
 
-    /* Verde de fondo en toda la banda (con la sombra de la marca); lima
-       encima, fundiéndose hacia el medio; azul encima, desde el medio hasta
-       el borde que avanza. Queda lima, verde, azul: el degradé de Dia. */
-    .dia-c2 { color: var(--dia-2); }
-
-    .dia-c1,
-    .dia-c3 { text-shadow: none; }
-
-    .dia-c1 {
-      color: var(--dia-1);
-      -webkit-mask-image: linear-gradient(90deg, black calc(100% - var(--dia-banda)), transparent calc(100% - var(--dia-banda) / 2));
-      mask-image: linear-gradient(90deg, black calc(100% - var(--dia-banda)), transparent calc(100% - var(--dia-banda) / 2));
-    }
-
-    .dia-c3 {
-      color: var(--dia-3);
-      -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - var(--dia-banda) / 2), black);
-      mask-image: linear-gradient(90deg, transparent calc(100% - var(--dia-banda) / 2), black);
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .dia-c {
+        display: block;
+        position: absolute;
+        inset: -0.5em -0.2em;
+        padding: 0.5em 0.2em;
+        color: transparent;
+        text-shadow: none;
+        background-image: linear-gradient(90deg, var(--dia-1), var(--dia-2), var(--dia-3));
+        background-repeat: no-repeat;
+        background-origin: content-box;
+        background-size: calc(var(--dia-banda) * 100%) 300%;
+        background-position: 0 50%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: dia-banda var(--dia-dur) var(--dia-curva) both;
+      }
     }
 
     @keyframes dia-ventana {
@@ -862,6 +863,14 @@
     @keyframes dia-contra {
       from { transform: translateX(calc(-1 * var(--dia-desde))); }
       to { transform: translateX(calc(-1 * var(--dia-hasta))); }
+    }
+
+    /* En background-position el % se mide sobre (caja - degradé), o sea
+       (1 - banda) del texto: por eso se divide. Va de "la banda termina
+       justo antes del texto" a "la banda empieza justo después". */
+    @keyframes dia-banda {
+      from { background-position-x: calc(var(--dia-banda) / (var(--dia-banda) - 1) * 100% - var(--dia-margen)); }
+      to { background-position-x: calc(100% / (1 - var(--dia-banda)) + var(--dia-margen)); }
     }
 
     .hero-title,
