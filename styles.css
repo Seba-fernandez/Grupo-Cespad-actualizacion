@@ -295,13 +295,15 @@ button {
   padding-inline: var(--container-pad);
 }
 
-/* --- Íconos del sprite --- */
+/* --- Íconos del sprite ---
+   Familia Hugeicons Free (MIT): 1,5 es su trazo de origen. Donde el
+   dibujo es grande (hero, tabs, Por qué) cada contexto lo afina. */
 .icon {
   width: 100%;
   height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.75;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -830,9 +832,12 @@ button {
   transition: opacity var(--tab-dur) var(--ease-tab);
 }
 
+/* Trazo fino (ronda 8): 0,8 en la grilla de 24 = 1,3 px con el dibujo de
+   40 px. En el celu el dibujo baja a 28-39 px y el trazo sube a 0,95. */
 .sport-panel-icon .icon {
   position: relative;
   z-index: 3;
+  stroke-width: 0.8;
 }
 
 /* Sin desenfoque (o con "reducir transparencia"): vidrio macizo. */
@@ -1293,6 +1298,11 @@ button {
   height: 1.75rem;
   display: block;
   transition: transform var(--transition-fast);
+}
+
+/* 1 en la grilla de 24 = 1,2 px a 28 px y 1,3 px a 32 px (desktop). */
+.deportes-tab-icon .icon {
+  stroke-width: 1;
 }
 
 .deportes-tab-label {
@@ -1829,6 +1839,12 @@ button {
   height: 3rem;
   margin: 0 auto var(--space-16);
   color: var(--color-accent);
+}
+
+/* A 48 px el 1,5 de origen daría 3 px: con 1 queda en 2 px, del mismo
+   peso que los íconos de deporte. */
+.por-que-icon .icon {
+  stroke-width: 1;
 }
 
 .por-que-title {
@@ -2560,7 +2576,7 @@ button {
 
 .form-select {
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239a9a9a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239a9a9a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 9s-4.42 6-6 6-6-6-6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1rem center;
   padding-right: var(--space-40);
@@ -2719,6 +2735,10 @@ button {
      padding = mismo círculo, ícono más grande adentro. */
   .sport-panel-icon {
     padding: var(--space-8);
+  }
+
+  .sport-panel-icon .icon {
+    stroke-width: 0.95;
   }
 
   /* Íconos y nombres por encima del botón de WhatsApp (3.5rem + 1.5rem
@@ -4407,6 +4427,7 @@ button {
   width: 1.6rem;
   height: 1.6rem;
   opacity: 0.55;
+  stroke-width: 1.25;
 }
 
 /* Botón de pausa: ícono oscuro a la derecha, sobre fondo tiza sólido y con un
