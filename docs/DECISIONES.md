@@ -750,6 +750,25 @@ Pedido de Sebas: que al scrollear todo se sienta animado e inmersivo sin cargar 
 
 **No verificado:** fps con herramienta (no hay navegador local; en el navegador remoto los cuadros llegan cada 33 a 230 ms por su propio costo —WebGL por CPU y capturas—, igual que `main`); Safari y Firefox reales (el respaldo a mano no se pudo ver andar: Chrome tiene `animation-timeline`); 375 a 390 px (el remoto no baja de 500); "reducir movimiento" (el remoto no lo emula); teléfono real.
 
+### 2.34 Ronda 8: la cancha cuelga del borde de arriba y se pinta con tiza al bajar (2026-12-15, rama `r8-cancha`)
+
+Pedido de Sebas con boceto (2026-12-12): la cancha de fondo tiene que salir del borde de la sección, con aire, nunca pegada detrás de la tarjeta ni del título, en ningún dispositivo; pintarse con trazo de tiza al bajar, muy suave, con irregularidades naturales y fiel a las líneas de cada deporte. Tocar Pádel en el hero lleva a Deportes con pádel y su cancha.
+
+Qué se hizo:
+- La cancha vive sólo en el aire de arriba del título (`--cancha-zona`, 112 px en celu, unos 145 px en compu). El borde de arriba de la sección hace de línea de fondo: las laterales y las áreas bajan desde ahí, como en el boceto. Abajo se disuelve en el pasto.
+- Medidas reglamentarias de siempre (`CANCHAS` en `main.js`). Rugby suma la línea de 5 m (cortada) y los postes. Ancho: llena la sección con aire a los costados mientras la profundidad entre; si no entra, se angosta centrada. Escorzo máximo por deporte (0,75 con círculos, hasta 0,45 con sólo rectas) para que los círculos sigan siendo círculos.
+- Trazo atado al scroll y suavizado (12 % por cuadro): se pinta mientras se baja, primero lo que sale del borde. Al cambiar de deporte, la nueva se dibuja sola. Con "reducir movimiento" ya está pintada.
+- Textura de cal: la misma máscara con ruido de §2.23, rasterizada una vez por tamaño.
+- Sin JS no hay cancha (antes quedaba una de pádel con otra escala).
+
+Costo: en celu, con la zona nueva, los tabs pueden quedar unos 40 px abajo del pliegue al llegar desde el menú en pantallas de 844 px. La tarjeta y la foto siguiente asomando se siguen viendo.
+
+### 2.35 Ronda 8: Deportes en compu, la foto manda (2026-12-15, rama `r8-cancha`)
+
+Pedido de Sebas: jerarquía real, la foto como protagonista, retícula, cómodo en celu, tablet y compu.
+
+Antes (≥ 1200 px) la foto compartía el ancho con una columna de 18,5 rem donde el nombre del deporte en display (72 a 112 px) competía con la foto y dejaba un hueco grande entre la bajada y los colores. Ahora: la foto ocupa todo el ancho del detalle; nombre (48 px) y bajada van sobre la foto, abajo a la izquierda, con un degradé que termina en el color del panel; debajo, una fila con los colores a la izquierda y el botón a la derecha, con el mismo margen de 32 px que el texto. Es el mismo orden que en celu y tablet. El corte se escribe `not all and (max-width: 1199px)` para no sumar un corte nuevo al trinquete.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

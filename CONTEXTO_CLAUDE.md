@@ -5,7 +5,7 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 
 ---
 
-## 0. Estado actual (leer primero) — actualizado 2026-12-10
+## 0. Estado actual (leer primero) — actualizado 2026-12-15
 
 - **Rama de trabajo:** `rediseno-visual` (bloques 12 a 18b y fase 3). `main` es lo
   publicado. El merge lo decide Sebas.
@@ -31,6 +31,9 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 - **Ronda 7 (2026-12-12, rama `ronda-7`, `DECISIONES.md` §2.26 y §2.27):** esqueletos con la forma de cada foto y llegada directa a cualquier ancla (sin deslizamiento inicial, sin `cv-auto` en secciones visibles, nada visible se esconde con GSAP); formulario de a un paso en celu (≤767 px) con barra de progreso y botón pegado abajo. Merge a `rediseno-visual` lo decide Sebas.
 - **Ronda 8, íconos (2026-12-12, rama `r8-iconos`, `DECISIONES.md` §2.29):** sprite en Hugeicons Free (MIT), pala de pádel adaptada de la misma familia, trazo fino por contexto (hero 0,8, tabs 1). Quedan propios arena, rollo, bulto y estructura.
 - **Ronda 8, inmersión (2026-12-12, rama `r8-inmersion`, `DECISIONES.md` §2.33):** secciones como cartas (la siguiente sube con esquinas y sombra, la anterior se hunde con `view()`), viaje propio a las anclas que llega exacto pegado al header, microinteracciones en todo lo que se toca, hero en una sola partitura desde el barrido de la marca, `body` con `overflow-x: clip`.
+- **Ronda 8 completa (2026-12-15, rama `ronda-8`, `DECISIONES.md` §2.28 a §2.35):** título del hero fiel a la demo de Magic UI, íconos Hugeicons, Comparativa en dos bloques en celu, Deportes deslizable con tabs abajo en celu, secciones como cartas y anclas exactas, cancha colgando del borde de arriba pintada con tiza al bajar, foto protagonista en compu, cielo en video HD y césped real en Por qué elegirnos. El merge a `rediseno-visual` lo decide Sebas.
+- **Estándar general (NEXUS, `07-diseno-ux/`):** antes de diseñar, leer `oficio-web.md`, `accesibilidad.md`, `seo-geo.md` y el checklist de revisión. Lo de acá es específico de CESPAD; lo general vive en NEXUS.
+- **Competencia (2026-12-15):** `docs/COMPETENCIA-2026-12.md`. Lo que falta en todo el rubro es prueba verificable: obras con lugar, deporte y año, testimonios con nombre, cifras que Marcelo respalde. Guía para Proyectos, Contador y Testimonios.
 - **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
 - **Qué se eligió, qué se descartó, con números y por qué:**
   **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.
