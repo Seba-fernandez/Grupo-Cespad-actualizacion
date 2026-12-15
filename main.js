@@ -1832,23 +1832,109 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
-   12b. NUBES DE PARQUIZACIÓN (Bloque 24)
-   nubes.js se descarga cuando Parquización está a pantalla y media de entrar.
-   Con ahorro de datos no se descarga y queda el fondo de siempre;
-   con "reducir movimiento" o en equipos chicos dibuja una imagen fija.
+   12b. CIELO DE PARQUIZACIÓN (ronda 8, DECISIONES §2.31)
+   Un video corto en loop (20 s, sin costura) del cielo de hora azul,
+   renderizado offline a 1920 x 1080 (y 1080 x 1920 para celu) desde el
+   mismo cielo del shader de la ronda 6: nubes con perspectiva hasta el
+   horizonte, nítidas a resolución completa, sin el cuadriculado ni el
+   aspecto de 3D que daba el shader dibujado a media resolución.
+   - Se crea cuando Parquización está a pantalla y media de entrar.
+   - AV1 10 bits en webm (sin bandas en el degradé) y H.264 en mp4 para
+     el resto (Safari sin AV1 por hardware). Mudo, en línea, sin controles.
+   - Corre sólo con la sección en pantalla y la pestaña visible.
+   - "Reducir movimiento" o ahorro de datos: la imagen fija (poster, el
+     primer cuadro del video), sin descargar el video.
+   - Vertical (celu) o apaisado según la forma de la sección.
+   Sin JS queda el degradé de cielo del CSS.
    ------------------------------------------------------------ */
-(function initNubes() {
+(function initCielo() {
   const seccion = $('#parquizacion');
   if (!seccion || !('IntersectionObserver' in window)) return;
-  if (navigator.connection && navigator.connection.saveData) return;
+  const ahorro = !!(navigator.connection && navigator.connection.saveData);
+  const reducir = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const quieto = () => ahorro || reducir.matches;
+
+  // vertical si la sección es más alta que ancha (celu y tablet parada)
+  const forma = () => (seccion.clientWidth / Math.max(1, seccion.clientHeight) < 0.8 ? 'v' : 'h');
+
+  let video = null;
+  let actual = '';
+  let visible = false;
+
+  const fuentes = (f) => {
+    actual = f;
+    video.pause();
+    video.poster = 'img/cielo/cielo-' + f + '.webp';
+    video.replaceChildren();
+    if (!quieto()) {
+      [['av1.webm', 'video/webm; codecs="av01.0.08M.10"'], ['h264.mp4', 'video/mp4; codecs="avc1.640028"']]
+        .forEach(([arch, tipo]) => {
+          const s = document.createElement('source');
+          s.src = 'img/cielo/cielo-' + f + '-' + arch;
+          s.type = tipo;
+          video.append(s);
+        });
+    }
+    video.load();
+    // El poster es el primer cuadro: el cielo aparece apenas llega la
+    // imagen y el video arranca encima sin cambio visible.
+    const img = new Image();
+    img.onload = () => {
+      seccion.classList.add('con-cielo');
+      video.classList.add('is-lista');
+    };
+    img.src = video.poster;
+    mover();
+  };
+
+  function mover() {
+    if (!video) return;
+    if (visible && !document.hidden && !quieto() && video.firstChild) {
+      const p = video.play();
+      if (p && p.catch) p.catch(() => { /* sin autoplay (ahorro de batería): queda el poster */ });
+    } else {
+      video.pause();
+    }
+  }
+
+  const crear = () => {
+    video = document.createElement('video');
+    video.className = 'cielo';
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.disablePictureInPicture = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    video.setAttribute('tabindex', '-1');
+    video.setAttribute('disableremoteplayback', '');
+    seccion.prepend(video);
+    fuentes(forma());
+
+    new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting;
+      mover();
+    }).observe(seccion);
+    document.addEventListener('visibilitychange', mover);
+    // al sacar o poner "reducir movimiento" se vuelve a armar (con o sin video)
+    if (reducir.addEventListener) reducir.addEventListener('change', () => fuentes(actual));
+    // celu que se gira, ventana que cambia mucho de forma: otra versión
+    if (window.ResizeObserver) {
+      let espera = 0;
+      new ResizeObserver(() => {
+        clearTimeout(espera);
+        espera = setTimeout(() => { if (forma() !== actual) fuentes(forma()); }, 300);
+      }).observe(seccion);
+    }
+  };
+
   const io = new IntersectionObserver((entries) => {
     if (!entries[0].isIntersecting) return;
     io.disconnect();
-    const s = document.createElement('script');
-    s.src = 'nubes.js';
-    s.onload = () => window.Nubes && window.Nubes.crear(seccion);
-    document.head.append(s);
-  }, { rootMargin: '150% 0px' }); // pantalla y media antes (ronda 7: antes 600 px)
+    crear();
+  }, { rootMargin: '150% 0px' }); // pantalla y media antes, como antes nubes.js
   io.observe(seccion);
 })();
 
