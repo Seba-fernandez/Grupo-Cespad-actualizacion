@@ -665,7 +665,9 @@ function initCancha(section) {
   const f2 = (n) => +n.toFixed(2);
   // Profundidad que se muestra de cada cancha (metros desde la línea de fondo).
   const HONDO = { padel: 5.2, tenis: 8, futbol: 21.6, rugby: 16.5, hockey: 21.4 };
-  const ESCORZO = 0.75;
+  // Escorzo máximo: con círculos (fútbol, hockey) casi nada; con sólo
+  // rectas se puede aplanar más y la cancha toma más ancho.
+  const ESCORZO = { padel: 0.5, tenis: 0.45, futbol: 0.75, rugby: 0.6, hockey: 0.75 };
   let actual = 'padel', clave = '', objetivo = 0, corriendo = false;
   const svgs = {};
   const dibujo = {};   // por deporte: cuánto está pintado (0 a 1)
@@ -676,7 +678,7 @@ function initCancha(section) {
     const c = CANCHAS[id], m = Math.max(12, Math.round(W * 0.025));
     let xs = (W - 2 * m) / c.a;
     const ys = Math.min(xs, (Z - px) / HONDO[id]);
-    if (ys / xs < ESCORZO) xs = ys / ESCORZO;
+    if (ys / xs < ESCORZO[id]) xs = ys / ESCORZO[id];
     const x0 = (W - c.a * xs) / 2;
     const tx = (x) => f2(x0 + x * xs), ty = (y) => f2(y * ys);
     const convertir = (d) => d.replace(/([MHVAh])([^MHVAh]*)/g, (_, cmd, args) => {
