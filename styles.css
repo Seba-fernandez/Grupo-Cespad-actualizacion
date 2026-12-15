@@ -24,6 +24,7 @@
    20. Media queries
    21. Movimiento reducido
    22. Bloque 13: pantalla completa y movimiento
+   23. Ronda 8: cartas, viaje a las anclas y microinteracciones (al final)
    ============================================================ */
 
 /* ============================================================
@@ -215,6 +216,19 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Ronda 8 (DECISIONES §2.33): clip en vez de hidden en todos los anchos.
+   Con html y body en hidden, el body pasa a ser una caja con scroll propio
+   que nunca scrollea: las animaciones atadas al scroll (view()) tomaban esa
+   caja y quedaban quietas en compu (las cartas, las franjas de Deportes y
+   la entrada de la Comparativa), y position: sticky no se pegaba a nada.
+   clip recorta igual sin crear esa caja. Sin soporte (Safari < 16) queda
+   hidden, como antes. */
+@supports (overflow-x: clip) {
+  body {
+    overflow-x: clip;
+  }
+}
+
 img,
 svg,
 video {
@@ -249,9 +263,11 @@ button {
   display: none !important;
 }
 
-/* Los anclas no quedan tapadas por el header fijo */
+/* Los anclas no quedan tapadas por el header fijo. Ronda 8 (§2.33): la
+   carta llega pegada al borde del header, sin el renglón de 16 px de la
+   anterior asomando arriba. */
 :where(section, main)[id] {
-  scroll-margin-top: calc(var(--header-h) + 1rem);
+  scroll-margin-top: var(--header-h);
 }
 
 :focus-visible {
@@ -5618,6 +5634,11 @@ button {
   .hero-brand:not(.dia-listo) {
     animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
   }
+
+  /* Ronda 8 (§2.33): el resto del hero espera a la marca (espejo del crítico). */
+  .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+    animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
+  }
 }
 
 @keyframes dia-respaldo {
@@ -5772,4 +5793,346 @@ button {
 
 .parquizacion-desc {
   color: var(--color-text);
+}
+
+/* ============================================================
+   23. RONDA 8: INMERSIÓN (DECISIONES §2.33)
+   1. Cartas: cada sección se apoya sobre la anterior.
+   2. Microinteracciones: nada que se toque cambia de golpe.
+   Sólo transform y opacity en lo que se mueve; los colores cambian con
+   transición corta. Con "reducir movimiento" no se hunde ni se corre
+   nada: quedan los fundidos.
+   ============================================================ */
+:root {
+  --carta-radio: clamp(1rem, 1.8vw, 1.5rem);
+  --carta-sombra: 0 -1.25rem 2.5rem -1rem rgba(4, 8, 5, 0.7);
+  --carta-hundir: 16vh;
+  --carta-escala: 0.94;
+  --carta-velo: 0.55;
+  --micro-dur: 240ms;
+  --foco-dur: 180ms;
+  --menu-dur: 320ms;
+  --menu-paso: 40ms;
+  --campo-hover: rgba(239, 237, 228, 0.42);
+  --apretar-dur: 120ms;
+}
+
+/* --- 1. Cartas ---
+   Todas en el mismo piso (z-index 0): pinta arriba la que viene después
+   en el HTML, así la siguiente tapa a la anterior. Todas tienen fondo
+   propio (ninguna es transparente). */
+:is(.hero, .marquee-specs, .nosotros, .deportes, .parquizacion, .por-que,
+    .comparativa, .proceso, .insumos, .proyectos, .testimonios, .cierre, .contacto) {
+  position: relative;
+  z-index: 0;
+}
+
+/* La que sube: esquinas de arriba redondeadas y sombra hacia arriba (cae
+   sobre la anterior). Sin filo de 1 px: las superficies se separan por
+   tono (§2.10); la sombra sí, porque esta carta flota de verdad. Quieto, sin animar: no cuesta nada al
+   scrollear. overflow: clip recorta fondos y canvas a las esquinas sin
+   crear una caja con scroll (el pie pegado del formulario sigue andando).
+   Nosotros no lleva: va pegada a la cinta, que es el borde de su carta. */
+:is(.marquee-specs, .deportes, .parquizacion, .por-que, .comparativa, .proceso,
+    .insumos, .proyectos, .testimonios, .cierre, .contacto) {
+  overflow: clip;
+  border-radius: var(--carta-radio) var(--carta-radio) 0 0;
+  box-shadow: var(--carta-sombra);
+}
+
+/* La que se hunde: mientras la siguiente la tapa (rango "exit" de su
+   propia vista, o sea desde que su borde de abajo toca el de la pantalla
+   hasta que sale por arriba) baja un 16 % de pantalla más lento, se achica
+   al 94 % desde abajo y un velo del verde noche la apaga al 55 %. Como
+   toda carta mide al menos una pantalla, al llegar a una sección por el
+   menú su "exit" todavía no empezó: la sección destino nunca está corrida.
+   Contacto no se hunde (abajo sólo viene el footer). */
+/* Se achica desde su borde de abajo (también en el respaldo de main.js). */
+:is(.hero, .nosotros, .deportes, .parquizacion, .por-que, .comparativa,
+    .proceso, .insumos, .proyectos, .testimonios, .cierre) {
+  transform-origin: 50% 100%;
+}
+
+.carta-velo {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--color-bg);
+  opacity: 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.hero, .nosotros, .deportes, .parquizacion, .por-que, .comparativa,
+        .proceso, .insumos, .proyectos, .testimonios, .cierre) {
+      animation: carta-hunde linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    .carta-velo {
+      animation: carta-velo linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes carta-hunde {
+  to { transform: translate3d(0, var(--carta-hundir), 0) scale(var(--carta-escala)); }
+}
+
+@keyframes carta-velo {
+  to { opacity: var(--carta-velo); }
+}
+
+/* La sección destino recibe el foco al llegar (main.js 03c): sin aro. */
+main > [tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* --- 2. Microinteracciones --- */
+
+/* Foco de teclado: el aro crece en vez de aparecer de golpe. La flecha
+   del hero no: su latido también es una animación. */
+:focus-visible:not(.scroll-arrow) {
+  animation: foco-entra var(--foco-dur) var(--ease-out);
+}
+
+@keyframes foco-entra {
+  from { outline-width: 0; outline-color: transparent; }
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* Logo del header y del footer: el isotipo se asoma apenas. */
+.logo-mark {
+  transition: transform var(--soltar-dur) var(--soltar);
+}
+
+:is(.logo, .footer-brand):hover .logo-mark,
+:is(.logo, .footer-brand):focus-visible .logo-mark {
+  transform: translate3d(0, -1px, 0) scale(1.06);
+}
+
+:is(.logo, .footer-brand):active .logo-mark {
+  transform: scale(0.96);
+  transition: transform var(--apretar);
+}
+
+/* Menú de compu: raya lima que entra desde la izquierda al pasar el
+   mouse y se va hacia la derecha; queda puesta en la sección que se ve. */
+@media (min-width: 992px) {
+  .nav-link {
+    position: relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: var(--space-20);
+    right: var(--space-20);
+    bottom: 0;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform var(--tab-dur) var(--ease-tab);
+    pointer-events: none;
+  }
+
+  .nav-link:is(:hover, :focus-visible, .is-actual)::after {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+
+  .nav-cta {
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast),
+      transform var(--soltar-dur) var(--soltar);
+  }
+
+  .nav-cta:is(:hover, :focus-visible) {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .nav-cta:active {
+    transform: scale(0.97);
+    transition-duration: var(--transition-fast), var(--transition-fast), var(--apretar-dur);
+  }
+}
+
+/* Menú del celu: el panel baja y se funde, los links entran de a uno.
+   Donde no hay @starting-style se abre como antes, de golpe. */
+@media (max-width: 991px) {
+  .nav {
+    opacity: 0;
+    transform: translate3d(0, calc(-1 * var(--space-8)), 0);
+    transition:
+      opacity var(--menu-dur) var(--ease-out),
+      transform var(--menu-dur) var(--ease-out),
+      display var(--menu-dur) allow-discrete;
+  }
+
+  .nav.is-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .nav.is-open {
+      opacity: 0;
+      transform: translate3d(0, calc(-1 * var(--space-8)), 0);
+    }
+  }
+
+  .nav.is-open > * {
+    animation: menu-link var(--menu-dur) var(--ease-out) both;
+  }
+
+  .nav.is-open > :nth-child(2) { animation-delay: var(--menu-paso); }
+  .nav.is-open > :nth-child(3) { animation-delay: calc(var(--menu-paso) * 2); }
+  .nav.is-open > :nth-child(4) { animation-delay: calc(var(--menu-paso) * 3); }
+  .nav.is-open > :nth-child(5) { animation-delay: calc(var(--menu-paso) * 4); }
+  .nav.is-open > :nth-child(6) { animation-delay: calc(var(--menu-paso) * 5); }
+
+  .nav-link.is-actual {
+    color: var(--color-accent);
+  }
+
+  .nav-link:active,
+  .nav-cta:active {
+    opacity: 0.7;
+  }
+}
+
+@keyframes menu-link {
+  from { opacity: 0; transform: translate3d(0, var(--space-8), 0); }
+}
+
+/* Flecha del hero: crece apenas al pasar el mouse y se hunde al tocarla
+   (scale aparte del transform del latido). */
+.scroll-arrow {
+  transition: opacity var(--transition-fast), scale var(--soltar-dur) var(--soltar);
+}
+
+.scroll-arrow:is(:hover, :focus-visible) {
+  scale: 1.12;
+}
+
+.scroll-arrow:active {
+  scale: 0.92;
+  transition-duration: var(--transition-fast), var(--apretar-dur);
+}
+
+/* Pausa de la cinta: el dibujo crece al pasar el mouse y se hunde al tocar. */
+.cinta-pausa::after {
+  transition: scale var(--soltar-dur) var(--soltar);
+}
+
+.cinta-pausa:is(:hover, :focus-visible)::after {
+  scale: 1.15;
+}
+
+.cinta-pausa:active::after {
+  scale: 0.88;
+  transition: scale var(--apretar);
+}
+
+/* Puntos del carrusel: el que no está elegido se aclara al pasar. */
+.parq-dot:hover:not([aria-current="true"])::before {
+  background-color: var(--color-text-muted);
+}
+
+/* Links de texto: el subrayado se enciende y se separa un poco. */
+:is(.vs-pie a, .contact-info a) {
+  transition:
+    color var(--micro-dur) var(--ease-out),
+    text-decoration-color var(--micro-dur) var(--ease-out),
+    text-underline-offset var(--micro-dur) var(--ease-out);
+}
+
+:is(.vs-pie a, .contact-info a):is(:hover, :focus-visible) {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.28em;
+}
+
+/* Formulario: el campo responde al mouse, el rótulo acompaña al foco y
+   el error entra deslizándose en vez de aparecer. */
+.form-label {
+  transition: color var(--micro-dur) var(--ease-out);
+}
+
+.form-group:focus-within > .form-label {
+  color: var(--color-accent);
+}
+
+.form-input:hover:not(:focus, .is-invalid) {
+  border-bottom-color: var(--campo-hover);
+}
+
+.form-error:not(:empty) {
+  animation: error-entra var(--micro-dur) var(--ease-out);
+}
+
+@keyframes error-entra {
+  from { opacity: 0; transform: translate3d(0, calc(-1 * var(--space-4)), 0); }
+}
+
+.form-atras {
+  transition: color var(--transition-fast), transform var(--soltar-dur) var(--soltar);
+}
+
+.form-atras:active {
+  transform: translate3d(calc(-1 * var(--space-4)), 0, 0);
+  transition-duration: var(--transition-fast), var(--apretar-dur);
+}
+
+/* Instagram del footer y botón de WhatsApp: se hunden al tocarlos y
+   vuelven con el rebote mínimo de siempre. */
+.social-link {
+  transition: color var(--transition-fast), transform var(--soltar-dur) var(--soltar);
+}
+
+.social-link:active {
+  transform: scale(0.92);
+  transition-duration: var(--transition-fast), var(--apretar-dur);
+}
+
+.whatsapp-fab:not(.is-oculto):active {
+  transform: scale(0.94);
+}
+
+/* Con "reducir movimiento": sin desplazamientos ni escalas en lo nuevo;
+   quedan los fundidos y los cambios de color. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark,
+  .nav-link::after,
+  .nav-cta,
+  .scroll-arrow,
+  .cinta-pausa::after,
+  .form-atras,
+  .social-link {
+    transition-property: opacity, color, background-color;
+  }
+
+  .nav,
+  .nav.is-open,
+  .nav.is-open > * {
+    transform: none;
+  }
+
+  @keyframes menu-link {
+    from { opacity: 0; }
+  }
+
+  @keyframes error-entra {
+    from { opacity: 0; }
+  }
 }

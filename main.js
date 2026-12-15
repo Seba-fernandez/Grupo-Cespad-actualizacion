@@ -9,6 +9,8 @@
    02. Header (scroll)
    03. Scroll effects (reveal + contadores) — un solo observer
    03b. Llegada a un ancla (fotos del destino) + esqueletos de foto
+   03c. Navegación suave a un ancla (llega exacto) + link marcado
+   03d. Cartas: la sección siguiente se apoya sobre la anterior
    04. Marquee (duplica el track)
    05. Menú mobile
    06. Deportes (tabs + swatches + deep-link desde el hero)
@@ -94,6 +96,9 @@ const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 // "reducir movimiento" no se oculta ni se anima nada: todo queda visible.
 const GSAP_OK = !REDUCED_MOTION && !!(window.gsap && window.SplitText);
 if (GSAP_OK) gsap.registerPlugin(SplitText);
+// Ronda 8: con "reducir movimiento" las apariciones son sólo un fundido
+// corto (sin subir ni correrse, sin partir títulos). Sin GSAP, nada.
+const FUNDIDO = REDUCED_MOTION && !!window.gsap;
 // Las piezas con transition en CSS pelean con GSAP cuadro a cuadro: se apaga
 // mientras corre y se devuelve al terminar (clearProps deja el CSS original).
 const sinTransicion = (els) => els.forEach((e) => { e.style.transition = 'none'; });
@@ -147,7 +152,7 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
 
   // Texto y tarjetas: 10 px de subida y fundido; izq/der entran desde su lado.
   const DESDE = { izq: { x: -14 }, der: { x: 14 } };
-  const conGsap = (el) => GSAP_OK && 'reveal' in el.dataset && !titulos.has(el);
+  const conGsap = (el) => (GSAP_OK || FUNDIDO) && 'reveal' in el.dataset && !titulos.has(el);
   const pendientes = new Set(); // escondidos, esperando entrar
 
   const esconder = (el) => {
@@ -168,7 +173,7 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
       });
     } else if (conGsap(el)) {
       sinTransicion([el]);
-      gsap.set(el, { opacity: 0, ...(DESDE[el.dataset.reveal] || { y: 10 }) });
+      gsap.set(el, { opacity: 0, ...(FUNDIDO ? {} : DESDE[el.dataset.reveal] || { y: 10 }) });
     }
   };
 
@@ -207,8 +212,8 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
       gsap.killTweensOf(el);
       if (animado) {
         gsap.to(el, {
-          opacity: 1, x: 0, y: 0, duration: 0.7, ease: 'power2.out',
-          delay: Number(el.dataset.revealDelay || 0) * 0.08,
+          opacity: 1, x: 0, y: 0, duration: FUNDIDO ? 0.3 : 0.7, ease: 'power2.out',
+          delay: FUNDIDO ? 0 : Number(el.dataset.revealDelay || 0) * 0.08,
           clearProps: 'transform,opacity',
           onComplete: () => conTransicion([el]),
         });
@@ -369,6 +374,176 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
       img.addEventListener('error', listo);
     }
   });
+})();
+
+/* ------------------------------------------------------------
+   03c. NAVEGACIÓN SUAVE A UN ANCLA (ronda 8, DECISIONES §2.33)
+   Cualquier link interno (menú, botones, flecha del hero, footer) y los
+   íconos del hero bajan con un solo deslizamiento propio en vez del
+   smooth del navegador. Por qué: el del navegador calcula el final una
+   sola vez al arrancar; si en el camino algo cambia de alto (una foto,
+   un título que se parte) frena antes o se pasa. Acá el final se vuelve
+   a medir en cada cuadro, con la posición de layout (offsetTop, que no
+   ve los transform de las cartas que se hunden), así que llega exacto.
+   - Duración según la distancia (de 0,45 s a 1,3 s) con la curva del
+     sistema para recorridos (--ir-curva, ease-in-out cúbica).
+   - La rueda, el dedo o una tecla cortan el viaje: nunca pelea con la mano.
+   - Con "reducir movimiento" salta directo.
+   - Al llegar, el foco va al destino (para teclado y lector de pantalla).
+   - Sin JS queda el smooth de CSS de siempre.
+   ------------------------------------------------------------ */
+const irA = (() => {
+  const raiz = document.documentElement;
+  let viaje = null;
+  // Posición de layout: suma offsetTop sin mirar transform.
+  const topeDe = (el) => {
+    let y = 0;
+    for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
+    return y;
+  };
+  const destinoY = (el) => {
+    const margen = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    const max = raiz.scrollHeight - window.innerHeight;
+    return Math.max(0, Math.min(max, topeDe(el) - margen));
+  };
+  // easeInOutCubic: la misma forma que --ir-curva (cubic-bezier(0.65, 0, 0.35, 1)).
+  const curva = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const CORTAN = ['wheel', 'touchstart', 'keydown'];
+  const cortar = () => {
+    if (!viaje) return;
+    cancelAnimationFrame(viaje.raf);
+    CORTAN.forEach((ev) => window.removeEventListener(ev, cortar, { passive: true }));
+    viaje = null;
+    raiz.style.scrollBehavior = '';
+  };
+  // Si el foco ya está adentro (los íconos del hero lo dejan en el tab), no se toca.
+  const enfocar = (el) => {
+    if (el.contains(document.activeElement)) return;
+    if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+  };
+
+  return (el) => {
+    if (!el) return;
+    cortar();
+    const y0 = window.scrollY;
+    const d = Math.abs(destinoY(el) - y0);
+    if (REDUCED_MOTION || d < 2) {
+      raiz.style.scrollBehavior = 'auto';
+      window.scrollTo(0, destinoY(el));
+      raiz.style.scrollBehavior = '';
+      enfocar(el);
+      return;
+    }
+    const dur = Math.min(1300, 450 + 260 * Math.sqrt(d / window.innerHeight));
+    // El smooth de CSS convertiría cada scrollTo en otro deslizamiento.
+    raiz.style.scrollBehavior = 'auto';
+    CORTAN.forEach((ev) => window.addEventListener(ev, cortar, { passive: true }));
+    const paso = (ahora) => {
+      if (!viaje) return;
+      if (viaje.t0 === null) viaje.t0 = ahora;
+      const t = Math.min(1, (ahora - viaje.t0) / dur);
+      window.scrollTo(0, y0 + (destinoY(el) - y0) * curva(t));
+      if (t < 1) { viaje.raf = requestAnimationFrame(paso); return; }
+      cortar();
+      enfocar(el);
+    };
+    viaje = { t0: null, raf: requestAnimationFrame(paso) };
+  };
+})();
+
+(function initNavegacion() {
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || a.classList.contains('skip-link')) return;
+    const id = a.getAttribute('href').slice(1);
+    let destino = null;
+    try { destino = id && document.getElementById(decodeURIComponent(id)); } catch (_) { /* ancla rara */ }
+    if (!destino || destino.closest('[hidden]')) return;
+    e.preventDefault();
+    if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+    irA(destino);
+  });
+
+  // El link del menú de la sección que ocupa el medio de la pantalla queda
+  // marcado (raya lima debajo). Un solo observador, sin cálculos al scrollear.
+  const links = $$('.nav-link[href^="#"]');
+  const secciones = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  if (!secciones.length || !('IntersectionObserver' in window)) return;
+  // Mientras una carta tapa a otra pueden cruzar las dos la línea del medio
+  // (la de abajo se hunde con transform): manda la que viene después.
+  const enLinea = new Set();
+  const io = new IntersectionObserver((entradas) => {
+    entradas.forEach((en) => (en.isIntersecting ? enLinea.add(en.target) : enLinea.delete(en.target)));
+    const actual = secciones.filter((s) => enLinea.has(s)).pop();
+    links.forEach((a) => a.classList.toggle('is-actual', !!actual && a.getAttribute('href') === '#' + actual.id));
+  }, { rootMargin: '-50% 0px -49% 0px' });
+  secciones.forEach((s) => io.observe(s));
+})();
+
+/* ------------------------------------------------------------
+   03d. CARTAS (ronda 8, DECISIONES §2.33)
+   Cada sección es una carta: la siguiente sube por encima con sus
+   esquinas redondeadas y su sombra, y la anterior se hunde (baja un poco
+   más lento, se achica apenas y se apaga). Todo lo hace el CSS con
+   animation-timeline: view() (bloque 23 de styles.css), en el hilo del
+   compositor. Acá sólo se agrega el velo que apaga cada carta y, donde el
+   navegador no tiene animation-timeline (Firefox, Safari < 26), se hace lo
+   mismo a mano: un cálculo por cuadro con alturas medidas de antemano
+   (sólo escribe transform y opacity, nunca lee layout al scrollear).
+   Con "reducir movimiento" no se hunde nada.
+   ------------------------------------------------------------ */
+(function initCartas() {
+  if (REDUCED_MOTION) return;
+  const cartas = $$('.hero, .nosotros, .deportes, .parquizacion, .por-que, .comparativa, .proceso, .insumos, .proyectos, .testimonios, .cierre');
+  if (!cartas.length) return;
+  const velos = cartas.map((c) => {
+    const v = document.createElement('span');
+    v.className = 'carta-velo';
+    v.setAttribute('aria-hidden', 'true');
+    c.append(v);
+    return v;
+  });
+  if (window.CSS && CSS.supports('animation-timeline: view()')) return;
+
+  // Respaldo a mano, con los mismos tokens que el CSS.
+  const raiz = document.documentElement;
+  let datos = [];
+  let hundir = 0, escala = 1, velo = 0, vh = window.innerHeight;
+  const topeDe = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+  const medir = () => {
+    const cs = getComputedStyle(raiz);
+    vh = window.innerHeight;
+    hundir = parseFloat(cs.getPropertyValue('--carta-hundir')) / 100 * vh || 0;
+    escala = parseFloat(cs.getPropertyValue('--carta-escala')) || 1;
+    velo = parseFloat(cs.getPropertyValue('--carta-velo')) || 0;
+    datos = cartas.map((el, i) => ({ el, v: velos[i], fin: topeDe(el) + el.offsetHeight, alto: el.offsetHeight, p: -1 }));
+    dibujar();
+  };
+  const dibujar = () => {
+    const y = window.scrollY;
+    datos.forEach((d) => {
+      if (!d.alto) return;
+      const p = Math.max(0, Math.min(1, (y + vh - d.fin) / vh));
+      const q = Math.round(p * 1000) / 1000;
+      if (q === d.p) return;
+      d.p = q;
+      d.el.style.transform = q ? `translate3d(0, ${(q * hundir).toFixed(1)}px, 0) scale(${(1 - q * (1 - escala)).toFixed(4)})` : '';
+      d.v.style.opacity = String(q * velo);
+    });
+  };
+  let pedido = false;
+  window.addEventListener('scroll', () => {
+    if (pedido) return;
+    pedido = true;
+    requestAnimationFrame(() => { pedido = false; dibujar(); });
+  }, { passive: true });
+  window.addEventListener('resize', medir, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(medir).observe(document.body);
+  if (document.readyState === 'complete') medir();
+  else window.addEventListener('load', medir, { once: true });
+  medir();
 })();
 
 /* ------------------------------------------------------------
@@ -874,7 +1049,7 @@ function initCancha(section) {
     if (i < 0) return;
     pedir(i);
     ir(i, false);
-    section.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
+    irA(section); // 03c: el mismo viaje que los links del menú
   });
 
   // Prefetch al pasar el mouse por un tab o por un ícono del hero.
@@ -1424,17 +1599,28 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
-   11b. HERO — aparición con GSAP + SplitText
-   El texto ya está en el HTML y se ve (LCP). Recién con las fuentes
-   listas se parte y se oculta en el mismo cuadro en que arranca la
-   animación. Marca y kicker letra por letra desde la izquierda,
-   bajada por palabras desde la derecha, botón e íconos al final.
-   Sólo transform y opacity; al terminar se revierte a texto plano.
+   11b. HERO — aparición coordinada (ronda 8, DECISIONES §2.33)
+   Todo el hero arranca en el MISMO cuadro que el barrido de la marca
+   (11c avisa con el evento cespad:hero), así la secuencia es idéntica en
+   cualquier equipo y red: antes la marca esperaba su fuente y el resto
+   esperaba document.fonts.ready (todas las fuentes), y en un celu lento
+   el kicker podía entrar medio segundo después de la marca.
+   Mientras tanto el CSS crítico tiene kicker, bajada, botón, íconos y
+   flecha ocultos (como la marca); si main.js no llega, aparecen solos a
+   los --dia-espera. Partitura, en segundos desde que arranca la marca
+   (el barrido dura 1,5 y cruza el medio del texto a los 0,75):
+     0,35  kicker letra por letra desde la izquierda, detrás del barrido
+     0,70  bajada palabra por palabra desde la derecha
+     1,05  botón; 1,15 los cinco íconos de a 60 ms; 1,60 la flecha
+   Todo termina a los 2,1 s. Sólo transform y opacity; al terminar el
+   texto vuelve a ser texto plano. Si la marca no se anima (reducir
+   movimiento, fuente lenta, página ya bajada) todo aparece quieto.
    ------------------------------------------------------------ */
 (function initHeroAnim() {
-  if (!GSAP_OK || !document.fonts) return;
+  const seccion = $('#hero');
   const hero = $('.hero-content');
-  if (!hero) return;
+  if (!seccion || !hero) return;
+  const listo = () => seccion.classList.add('hero-listo');
   const partir = (el, type, desde, delay, stagger, duration) => {
     if (!el) return;
     SplitText.create(el, {
@@ -1447,18 +1633,24 @@ function initCancha(section) {
       },
     });
   };
-  document.fonts.ready.then(() => {
-    if (window.scrollY > window.innerHeight / 2) return;
-    // La marca entra con el barrido de color (11c), no con letras.
-    partir($('.hero-kicker', hero), 'words,chars', { x: -28 }, 0.3, 0.014, 0.8);
-    partir($('.hero-subtitle', hero), 'words', { x: 36 }, 0.65, 0.07, 0.8);
-    const resto = [$('.btn', hero), ...$$('.hero .sport-panel-content')].filter(Boolean);
-    sinTransicion(resto);
-    gsap.from(resto, {
-      opacity: 0, y: 10, duration: 0.7, delay: 1.1, ease: 'power2.out', stagger: 0.05,
-      clearProps: 'transform,opacity', onComplete: () => conTransicion(resto),
-    });
-  });
+  document.addEventListener('cespad:hero', (e) => {
+    if (!e.detail.animado || !GSAP_OK) { listo(); return; }
+    partir($('.hero-kicker', hero), 'words,chars', { x: -28 }, 0.35, 0.012, 0.8);
+    partir($('.hero-subtitle', hero), 'words', { x: 36 }, 0.7, 0.06, 0.8);
+    const boton = $('.btn', hero);
+    const iconos = $$('.hero .sport-panel-content');
+    const flecha = $('.hero .scroll-arrow');
+    const todos = [boton, ...iconos].filter(Boolean);
+    sinTransicion(todos);
+    const desde = { opacity: 0, y: 10, duration: 0.7, ease: 'power2.out', clearProps: 'transform,opacity' };
+    if (boton) gsap.from(boton, { ...desde, delay: 1.05 });
+    if (iconos.length) gsap.from(iconos, { ...desde, delay: 1.15, stagger: 0.06 });
+    // La flecha tiene su latido en transform: acá sólo el fundido.
+    if (flecha) gsap.from($('.icon', flecha), { opacity: 0, duration: 0.6, delay: 1.6, ease: 'power1.out', clearProps: 'opacity' });
+    gsap.delayedCall(2.2, () => conTransicion(todos));
+    // Los estados iniciales ya están puestos: recién ahora se saca el ocultado del CSS.
+    listo();
+  }, { once: true });
 })();
 
 /* ------------------------------------------------------------
@@ -1474,7 +1666,8 @@ function initCancha(section) {
 (function initHeroDia() {
   const marca = $('.hero .hero-brand');
   if (!marca) return;
-  const mostrar = () => marca.classList.add('dia-listo');
+  const avisar = (animado) => document.dispatchEvent(new CustomEvent('cespad:hero', { detail: { animado } }));
+  const mostrar = () => { marca.classList.add('dia-listo'); avisar(false); };
   // Sin "scripting" el CSS no la ocultó: no hay aparición que hacer.
   if (REDUCED_MOTION || !document.fonts ||
       !window.matchMedia('(scripting: enabled)').matches) { mostrar(); return; }
@@ -1507,12 +1700,16 @@ function initCancha(section) {
       marca.textContent = texto;
     });
     marca.replaceChildren(dia);
-    mostrar();
+    marca.classList.add('dia-listo');
+    avisar(true); // 11b arranca el resto del hero en este mismo cuadro
   };
 
-  const fuente = document.fonts
-    .load('italic 900 1em "Sofia Sans Extra Condensed"')
-    .then((caras) => caras.length > 0, () => false);
+  // Las dos fuentes del hero: la de la marca y la de kicker y bajada
+  // (11b las parte en letras y palabras: con la de respaldo se correrían).
+  const fuente = Promise.all([
+    document.fonts.load('italic 900 1em "Sofia Sans Extra Condensed"'),
+    document.fonts.load('600 1em "Sofia Sans"'),
+  ]).then((caras) => caras.every((c) => c.length > 0), () => false);
   const reloj = new Promise((ok) => {
     setTimeout(() => ok(false), Math.max(0, tope - performance.now()));
   });
