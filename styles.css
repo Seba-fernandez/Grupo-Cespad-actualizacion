@@ -5470,13 +5470,17 @@ button {
   to { background-position-x: calc(100% / (1 - var(--dia-banda)) + var(--dia-margen)); }
 }
 
-/* 7. Parquización sin tarjeta, sobre un cielo en movimiento (nubes.js).
+/* 7. Parquización sin tarjeta, sobre un cielo en movimiento.
    Ronda 6: el humo verde se cambió por un cielo de verdad, como pidió
-   Sebas (Cloud Shader de Aceternity, técnica propia de NEXUS). Hora azul:
-   el azul del cielo justo después de la puesta. Sigue el modo noche de la
-   web (verde noche, tiza), es de la familia del azul pádel del cierre y
-   deja leer la tiza encima con un velo suave; un cielo de mediodía pediría
-   una placa oscura detrás del texto, o sea una tarjeta.
+   Sebas. Hora azul: el azul del cielo justo después de la puesta. Sigue el
+   modo noche de la web (verde noche, tiza), es de la familia del azul
+   pádel del cierre y deja leer la tiza encima con un velo suave; un cielo
+   de mediodía pediría una placa oscura detrás del texto, o sea una tarjeta.
+   Ronda 8 (DECISIONES §2.31): el cielo pasa de shader (nubes.js, a media
+   resolución: se veía cuadriculado, como un 3D roto) a un video en loop
+   renderizado offline a resolución completa con los mismos colores (lo
+   arma main.js 12b, img/cielo/). Los tokens --cielo-* siguen pintando el
+   respaldo sin JS y son los colores con que se renderizó el video.
    El contenedor no lleva superficie ni relleno propio: el texto flota. */
 :root {
   --cielo-arriba: #0f2a52;   /* cenit, azul noche */
@@ -5507,19 +5511,31 @@ button {
     linear-gradient(var(--color-bg), var(--cielo-arriba) 16%, var(--cielo-abajo) 84%, var(--color-bg));
 }
 
-.parquizacion .nubes {
+/* El video del cielo (main.js 12b): cubre la sección y se funde arriba y
+   abajo al verde noche con una máscara, como hacía el shader, para no
+   cortar contra el pasto de Deportes y de Por qué elegirnos. Aparece
+   con un fundido cuando llega su primer cuadro (el poster); desde ahí la
+   sección deja las nubes de degradado del respaldo. */
+.parquizacion .cielo {
   position: absolute;
   inset: 0;
   z-index: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   opacity: 0;
   transition: opacity var(--transition-slow);
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, black 16%, black 84%, transparent);
+  mask-image: linear-gradient(transparent, black 16%, black 84%, transparent);
 }
 
-.parquizacion .nubes.is-lista {
+.parquizacion .cielo.is-lista {
   opacity: 1;
+}
+
+.parquizacion.con-cielo {
+  background-image: none;
 }
 
 /* Las fotos quedan por encima del velo del texto. */
@@ -5527,7 +5543,7 @@ button {
   z-index: 1;
 }
 
-/* Texto sobre el cielo: nubes.js abre las nubes detrás del texto y acá
+/* Texto sobre el cielo: el video trae un claro de nubes detrás del texto y acá
    va un velo radial azul noche (sin borde, se pierde en el cielo) y
    sombra en dos capas. Medido contra la nube más clara posible (copete
    pleno sobre el horizonte): cuerpo en tiza 4,6:1, título 3,4:1 donde el

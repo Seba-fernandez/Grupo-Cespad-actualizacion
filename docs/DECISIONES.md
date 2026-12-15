@@ -703,6 +703,18 @@ Pedido de Sebas: en el celu las 5 tarjetas por tema "rompen" el esto contra esto
 
 **No verificado:** 375 a 390 px (el navegador remoto no baja de 500; el ancho del encabezado está calculado con las métricas de la fuente), la entrada animada en un teléfono real y un lector de pantalla real.
 
+### 2.31 Ronda 8: cielo en video HD y césped real en Por qué elegirnos (2026-12-15, rama `r8-fondos`)
+
+Pedido de Sebas: el cielo de Parquización se veía "como un 3D roto con píxeles"; quería un mini video en HD o la mejor técnica. El césped de Por qué elegirnos era la imagen vieja hecha con IA y no parecía pasto.
+
+Cielo:
+- El shader (`nubes.js`) dibujaba a media resolución para no bajar los fps: de ahí el cuadriculado. Se reemplaza por un video corto en loop sin costura (20 s, 24 cuadros, mudo), renderizado offline a resolución completa con los mismos colores de hora azul (`--cielo-*`), uno apaisado (1920 × 1080) y uno vertical para celu (1080 × 1920). Herramientas para regenerarlo en `herramientas/cielo/` (`codificar.sh` tiene los pasos).
+- Formatos: AV1 10 bits en webm (sin bandas en el degradé) y H.264 en mp4 para Safari y equipos sin AV1. Poster = primer cuadro, así no hay salto cuando arranca.
+- Se crea a pantalla y media de Parquización, corre sólo con la sección en pantalla y la pestaña visible. Con "reducir movimiento" o ahorro de datos queda la imagen fija sin bajar el video. Sin JS, el degradé de siempre.
+- Por qué no un video filmado: no se pudo bajar material libre (Pexels, Pixabay, Coverr, Wikimedia) desde la sesión. Si Sebas consigue un timelapse de cielo filmado con licencia libre, se cambia el archivo y todo lo demás sigue igual.
+
+Césped de Por qué elegirnos: campo verde con franjas de corte alineadas con las de la Comparativa y la foto real de césped sintético hecha mosaico sin costuras (`textura-cesped-tile.webp`) en soft-light, con velo de verde noche arriba para leer el título.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
