@@ -6218,3 +6218,34 @@ main > [tabindex="-1"]:focus {
     from { opacity: 0; }
   }
 }
+
+/* ============================================================
+   24. RONDA 8: REVISIÓN FINAL DE TODA LA WEB (DECISIONES §2.36)
+   1. Header: al bajar dejaba ver un 4 % del contenido de atrás (el texto
+      se leía detrás del menú). Ahora es opaco, del mismo color.
+   2. Proceso: la línea entre pasos era un hilo de 1 px que casi no se
+      veía y no tenía relación con el resto. Pasa a ser la misma línea de
+      cal de la Comparativa y del cierre (tira webp), así los cuatro pasos
+      quedan unidos por una raya de cancha: de la consulta al primer
+      partido. Se sigue dibujando con transform al aparecer cada paso.
+   ============================================================ */
+.site-header.scrolled {
+  background: var(--color-ink);
+}
+
+.proceso-step:not(:last-child)::after {
+  width: 5px;
+  margin-left: -2.5px;
+  background: url('/img/linea/linea-v.webp') 0 0 / 5px 200px repeat-y;
+  opacity: 0.7;
+}
+
+/* "No hasta 899 px" = desde 900, donde los pasos van en fila (mismo corte
+   que el 2 x 2 de tablet, sin sumar uno nuevo). */
+@media not all and (max-width: 899px) {
+  .proceso-step:not(:last-child)::after {
+    height: 5px;
+    margin: -2px 0 0;
+    background: url('/img/linea/linea-h.webp') 0 0 / 200px 5px repeat-x;
+  }
+}
