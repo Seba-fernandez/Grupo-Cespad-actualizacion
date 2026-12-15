@@ -632,7 +632,8 @@ const CANCHAS = (() => {
       ['M24.85 52.5A9.15 9.15 0 0 1 43.15 52.5', 43.35, 52.5],
       H(68, 52.5), punto(34, 11), punto(34, 52.5)] },
     // World Rugby: in-goal de 10 m; 22 m desde la línea de try; 10 m cortada; mitad a 60 m.
-    rugby: { a: 70, h: 60, d: [...U(70, 60), H(70, 10), H(70, 32),
+    rugby: { a: 70, h: 60, d: [...U(70, 60), H(70, 10), punto(32.2, 10), punto(37.8, 10),
+      [Array.from({ length: 7 }, (_, i) => `M${2.5 + i * 10} 15h5`).join(''), 15, 15, 'ra'], H(70, 32),
       [Array.from({ length: 7 }, (_, i) => `M${2.5 + i * 10} 50h5`).join(''), 50, 50, 'ra'], H(70, 60)] },
     // FIH: 55 × 45,7 m (media cancha); línea de 22,9 m; área de 14,63 m; punto a 6,475 m.
     hockey: { a: 55, h: 45.7, d: [...U(55, 45.7), H(55, 22.9),
@@ -643,111 +644,194 @@ const CANCHAS = (() => {
 })();
 
 function initCancha(section) {
+  /* Ronda 8 (DECISIONES §2.34), boceto de Sebas: la cancha cuelga del borde
+     de arriba de la sección, como si la línea de fondo fuera ese borde, y
+     vive sólo en el aire que queda arriba del título. Nunca pasa por el
+     título ni por detrás de la tarjeta, en ningún ancho. Se pinta con tiza
+     a medida que se baja (atada al scroll, suavizada) y, al cambiar de
+     deporte, la nueva se dibuja sola desde el borde.
+     - Escala: la cancha llena el ancho de la sección (con aire a los
+       costados) mientras su profundidad entre en la zona; si no entra, se
+       angosta y queda centrada. La profundidad puede acortarse hasta 0,75
+       del ancho (un escorzo leve, como una foto aérea apenas inclinada);
+       más que eso no, para que los círculos sigan leyéndose como círculos.
+     - Textura de cal: el trazo animado destapa una máscara con la cancha ya
+       pasada por ruido (borde corrido y grano), como las tiras del cierre.
+       La máscara se rasteriza una vez por tamaño, no en cada cuadro. */
   const capa = $('.deportes-cancha', section);
-  if (!capa) return null;
+  const cabeza = $('.section-header', section);
+  if (!capa || !cabeza) return null;
   const NS = 'http://www.w3.org/2000/svg';
-  const f4 = (n) => +n.toFixed(4);
-  let visto = false, actual = 'padel', ancho = 0;
+  const f2 = (n) => +n.toFixed(2);
+  // Profundidad que se muestra de cada cancha (metros desde la línea de fondo).
+  const HONDO = { padel: 5.2, tenis: 8, futbol: 21.6, rugby: 16.5, hockey: 21.4 };
+  // Escorzo máximo: con círculos (fútbol, hockey) casi nada; con sólo
+  // rectas se puede aplanar más y la cancha toma más ancho.
+  const ESCORZO = { padel: 0.5, tenis: 0.45, futbol: 0.75, rugby: 0.6, hockey: 0.75 };
+  let actual = 'padel', clave = '', objetivo = 0, corriendo = false;
+  const svgs = {};
+  const dibujo = {};   // por deporte: cuánto está pintado (0 a 1)
 
-  // Un <div><svg> por deporte (el div se desvanece: opacity la hace el compositor). Pádel ya viene en el HTML; los demás se arman acá.
-  for (const [id, c] of Object.entries(CANCHAS)) {
-    if ($(`[data-cancha="${id}"]`, capa)) continue;
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('preserveAspectRatio', 'xMinYMin slice');
-    c.d.forEach(([d, , , tipo, trazos]) => {
-      const p = document.createElementNS(NS, 'path');
-      p.setAttribute('d', d);
-      if (tipo) p.setAttribute('class', tipo);
-      if (trazos) p.setAttribute('stroke-dasharray', trazos);
-      else p.setAttribute('pathLength', '1');
-      svg.append(p);
+  // Los caminos de CANCHAS (en metros) pasados a píxeles, sin la línea de
+  // fondo: esa línea es el borde de arriba de la sección.
+  function trazos(id, W, Z, px) {
+    const c = CANCHAS[id], m = Math.max(12, Math.round(W * 0.025));
+    let xs = (W - 2 * m) / c.a;
+    const ys = Math.min(xs, (Z - px) / HONDO[id]);
+    if (ys / xs < ESCORZO[id]) xs = ys / ESCORZO[id];
+    const x0 = (W - c.a * xs) / 2;
+    const tx = (x) => f2(x0 + x * xs), ty = (y) => f2(y * ys);
+    const convertir = (d) => d.replace(/([MHVAh])([^MHVAh]*)/g, (_, cmd, args) => {
+      const n = args.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+      if (cmd === 'M') return `M${tx(n[0])} ${ty(n[1])}`;
+      if (cmd === 'H') return `H${tx(n[0])}`;
+      if (cmd === 'V') return `V${ty(n[0])}`;
+      if (cmd === 'h') return `h${f2(n[0] * xs)}`;
+      return `A${f2(n[0] * xs)} ${f2(n[1] * ys)} ${n[2]} ${n[3]} ${n[4]} ${tx(n[5])} ${ty(n[6])}`;
     });
-    const div = document.createElement('div');
-    div.dataset.cancha = id;
-    div.append(svg);
-    capa.append(div);
+    return c.d
+      .filter(([d, y0]) => y0 < HONDO[id] && !/^M0 0H/.test(d))
+      .map(([d, y0, y1, tipo, guion]) => ({
+        d: convertir(d), a: y0 / HONDO[id], b: Math.min(1, y1 / HONDO[id]), tipo,
+        guion: guion ? guion.trim().split(/\s+/).map((g) => f2(+g * xs)).join(' ') : '',
+      }));
   }
 
-  // Textura de cal, como las tiras webp del cierre: la cancha entera dibujada en un SVG-imagen
-  // con ruido (borde corrido hasta 1,25 px y grano en la opacidad) que hace de máscara fija del
-  // trazo animado. El navegador la rasteriza una vez por ancho, no en cada cuadro del dibujado.
-  const tizaMascara = (c, k, m, px, w) => {
-    const alto = Math.ceil(c.h * k + 2 * m);
-    const trazos = c.d.map(([d, , , tipo, guion]) => `<path d="${d}"${
-      tipo === 'pt' ? ` stroke-width="${f4(px * 1.75 / k)}" stroke-linecap="round"` : ''}${
-      guion ? ` stroke-dasharray="${guion}"` : ''}/>`).join('');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${alto}">`
-      + `<filter id="t" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${alto}" color-interpolation-filters="sRGB">`
-      + '<feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="2" seed="7" result="r"/>'
-      + '<feDisplacementMap in="SourceGraphic" in2="r" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="b"/>'
-      + '<feColorMatrix in="r" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.3" result="g"/>'
+  function mascara(lista, W, Z, px) {
+    const paths = lista.map((t) => `<path d="${t.d}"${t.tipo === 'pt'
+      ? ` stroke-width="${f2(px * 1.8)}" stroke-linecap="round"` : ''}${
+      t.guion ? ` stroke-dasharray="${t.guion}"` : ''}/>`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Z}">`
+      + `<filter id="t" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${Z}" color-interpolation-filters="sRGB">`
+      + '<feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="7" result="r"/>'
+      + '<feDisplacementMap in="SourceGraphic" in2="r" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="b"/>'
+      + '<feColorMatrix in="r" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.4" result="g"/>'
       + '<feComposite in="b" in2="g" operator="in"/></filter>'
-      + `<g filter="url(#t)"><g transform="matrix(${f4(k)} 0 0 ${f4(k)} ${m} ${m})" fill="none" stroke="#fff" `
-      + `stroke-width="${f4(px / k)}" stroke-linecap="square">${trazos}</g></g></svg>`;
+      + `<g filter="url(#t)" fill="none" stroke="#fff" stroke-width="${px}">${paths}</g></svg>`;
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  }
+
+  function armar() {
+    const W = section.clientWidth;
+    const Z = Math.round(cabeza.getBoundingClientRect().top - section.getBoundingClientRect().top - 12);
+    if (!W || Z < 40) return;
+    const k = `${W}x${Z}`;
+    if (k === clave) return;
+    clave = k;
+    const px = W < 600 ? 3.5 : 5;
+    capa.style.height = `${Z}px`;
+    for (const id of Object.keys(CANCHAS)) {
+      const lista = trazos(id, W, Z, px);
+      let svg = svgs[id];
+      if (!svg) {
+        const div = document.createElement('div');
+        div.dataset.cancha = id;
+        if (id === actual) div.className = 'is-on';
+        svg = svgs[id] = document.createElementNS(NS, 'svg');
+        svg.setAttribute('focusable', 'false');
+        div.append(svg);
+        capa.append(div);
+      }
+      svg.setAttribute('viewBox', `0 0 ${W} ${Z}`);
+      svg.style.setProperty('--sw', `${px + 2.5}px`);
+      const m = mascara(lista, W, Z, px);
+      svg.style.setProperty('-webkit-mask-image', m);
+      svg.style.setProperty('mask-image', m);
+      svg.replaceChildren(...lista.map((t) => {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', t.d);
+        if (t.tipo) p.setAttribute('class', t.tipo);
+        if (t.guion) p.setAttribute('stroke-dasharray', t.guion);
+        else p.setAttribute('pathLength', '1');
+        p.dataset.a = t.a;
+        p.dataset.b = t.b;
+        return p;
+      }));
+    }
+    pintar(true);
+  }
+
+  // Cada trazo tiene su tramo del progreso: lo que baja desde el borde
+  // arranca primero; las líneas de más abajo, los arcos y los puntos, después.
+  function pintar(todos) {
+    for (const id of todos ? Object.keys(svgs) : [actual]) {
+      const q = dibujo[id] || 0;
+      svgs[id].querySelectorAll('path').forEach((p) => {
+        const a = +p.dataset.a * 0.7;
+        const b = Math.min(1, a + 0.3 + (+p.dataset.b - +p.dataset.a) * 0.4);
+        const t = Math.min(1, Math.max(0, (q - a) / (b - a)));
+        if (p.classList.contains('pt') || p.classList.contains('ra')) p.style.opacity = t;
+        else p.style.strokeDashoffset = 1 - t;
+      });
+    }
+  }
+
+  // El trazo sigue al scroll con un poco de retraso (12 % por cuadro): se
+  // siente como una mano que pinta, y un salto (un ancla, un cambio de
+  // deporte) se dibuja en vez de aparecer de golpe.
+  function paso() {
+    const q = dibujo[actual] || 0;
+    const nq = Math.abs(objetivo - q) < 0.002 ? objetivo : q + (objetivo - q) * 0.12;
+    dibujo[actual] = nq;
+    pintar(false);
+    if (nq !== objetivo) requestAnimationFrame(paso);
+    else corriendo = false;
+  }
+  const mover = () => {
+    if (corriendo) return;
+    corriendo = true;
+    requestAnimationFrame(paso);
   };
 
-  // Escala: el ancho de la sección = el ancho de la cancha; trazo de 6 px, el ancho de las tiras de cal del cierre.
-  // Las líneas esquivan el texto: la cancha arranca debajo del título y la bajada.
-  const cabeza = $('.section-header', section);
-  const panel = $('.deportes-panel', section);
-  function medir() {
-    const s = section.getBoundingClientRect();
-    let top = 0;
-    if (cabeza) {
-      top = Math.round(cabeza.getBoundingClientRect().bottom - s.top + 16);
-      capa.style.setProperty('--cancha-top', `${top}px`);
-    }
-    // Celu y tablet (§2.32): las líneas se disuelven al llegar a la tarjeta y
-    // los tabs, así ninguna pasa como una raya por el hueco entre los dos.
-    if (panel) {
-      const r = panel.getBoundingClientRect();
-      capa.style.setProperty('--hueco-a', `${Math.round(r.top - s.top - top)}px`);
-      capa.style.setProperty('--hueco-b', `${Math.round(r.bottom - s.top - top)}px`);
-    }
-    const w = section.clientWidth;
-    if (!w || w === ancho) return;
-    ancho = w;
-    const px = 6, m = px + 2;
-    for (const [id, c] of Object.entries(CANCHAS)) {
-      const k = (w - 2 * m) / c.a, svg = $(`[data-cancha="${id}"] svg`, capa);   // k: px por metro
-      const mascara = tizaMascara(c, k, m, px, w);
-      svg.style.setProperty('-webkit-mask-image', mascara);
-      svg.style.setProperty('mask-image', mascara);
-      svg.style.setProperty('--sw', f4((px + 3) / k));   // 3 px de más: la máscara define el borde
-      svg.setAttribute('viewBox', `${f4(-m / k)} ${f4(-m / k)} ${f4(w / k)} ${f4(8 * c.a)}`);
-    }
-  }
-  new ResizeObserver(medir).observe(section);
-
-  // De arriba hacia abajo: cada trazo arranca con un retardo según su altura.
-  function pintar() {
-    if (REDUCED_MOTION) return;
-    const { h, d } = CANCHAS[actual];
-    $$(`[data-cancha="${actual}"] path`, capa).forEach((el, i) => {
-      const [, y0, y1] = d[i], retardo = (y0 / h) * 520, dur = 380 + ((y1 - y0) / h) * 420;
-      el.animate(
-        el.classList.contains('pt') || el.classList.contains('ra')
-          ? [{ opacity: 0 }, { opacity: 1 }]
-          : [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
-        { duration: dur, delay: retardo, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)', fill: 'backwards' });
-    });
+  // 0 cuando el borde de arriba de la sección entra por abajo de la
+  // pantalla; 1 cuando ya subió dos tercios de pantalla.
+  function medirScroll() {
+    const vh = window.innerHeight;
+    const p = (vh - section.getBoundingClientRect().top) / (vh * 0.67);
+    objetivo = Math.min(1, Math.max(0, p));
+    mover();
   }
 
-  function mostrar(sport) {
-    if (!CANCHAS[sport] || sport === actual) return;
-    actual = sport;
+  function elegir(sport) {
     $$('[data-cancha]', capa).forEach((s) => s.classList.toggle('is-on', s.dataset.cancha === sport));
-    if (visto) pintar();
   }
 
-  medir();
-  // Primera vez: se pinta al entrar la sección en pantalla.
-  new IntersectionObserver((es, io) => {
-    if (!es[0].isIntersecting) return;
-    io.disconnect(); visto = true; pintar();
-  }, { threshold: 0.3 }).observe(section);
-  return { mostrar };
+  capa.replaceChildren();
+  armar();
+  new ResizeObserver(armar).observe(section);
+
+  if (REDUCED_MOTION) {
+    // Sin movimiento: cada cancha ya está pintada, sólo cambia cuál se ve.
+    Object.keys(CANCHAS).forEach((id) => { dibujo[id] = 1; });
+    pintar(true);
+    return {
+      mostrar(sport) {
+        if (!CANCHAS[sport]) return;
+        actual = sport;
+        elegir(sport);
+      },
+    };
+  }
+
+  let tic = false;
+  window.addEventListener('scroll', () => {
+    if (tic) return;
+    tic = true;
+    requestAnimationFrame(() => { tic = false; medirScroll(); });
+  }, { passive: true });
+  medirScroll();
+
+  return {
+    mostrar(sport) {
+      if (!CANCHAS[sport] || sport === actual) return;
+      dibujo[actual] = 0;
+      pintar(false);
+      actual = sport;
+      dibujo[actual] = 0;
+      elegir(sport);
+      mover();
+    },
+  };
 }
 
 /* ------------------------------------------------------------

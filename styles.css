@@ -5313,27 +5313,30 @@ button {
   }
 }
 
-/* 5. Cancha pintada de fondo en Deportes (§2.21, opción 1 de Sebas).
-   Media cancha del deporte activo, vista desde arriba, en blanco y a lo
-   ancho de toda la sección. Arranca debajo del título y la bajada
-   (main.js mide --cancha-top), así las líneas no cruzan el texto; el
-   panel la tapa donde apoya. Al cambiar de deporte la anterior se va al
-   instante (sin desvanecido: medido 58,7 fps contra 54 con fundido, §2.21)
-   y la nueva se pinta de arriba hacia abajo. Código guardado en
-   docs/fase-4/cancha-pintada/. Textura de cal como las tiras del cierre
-   (§2.23): ver la máscara en .deportes-cancha svg. */
+/* 5. Cancha pintada de fondo en Deportes (ronda 8, DECISIONES §2.34).
+   Boceto de Sebas: la cancha cuelga del borde de arriba de la sección (ese
+   borde hace de línea de fondo) y vive sólo en el aire de arriba del
+   título: no pasa por el texto ni por detrás de la tarjeta en ningún ancho.
+   main.js (initCancha) arma un SVG por deporte en píxeles, mide el alto de
+   la zona y pinta el trazo atado al scroll. Abajo se disuelve en el pasto
+   para que se lea como fondo y no como un dibujo recortado. Textura de cal
+   como las tiras del cierre (§2.23): la máscara del SVG. */
 .deportes-cancha {
   position: absolute;
-  inset: var(--cancha-top, 0) 0 0;
+  inset: 0 0 auto;
+  height: 0;
   overflow: hidden;
-  opacity: 0.55;
+  opacity: var(--cancha-opacidad);
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent);
+  mask-image: linear-gradient(to bottom, black 62%, transparent);
 }
 
 .deportes-cancha > div {
   position: absolute;
   inset: 0;
   opacity: 0;
+  transition: opacity var(--micro-dur) var(--ease-out);
 }
 
 .deportes-cancha > div.is-on {
@@ -5346,16 +5349,12 @@ button {
   height: 100%;
   fill: none;
   stroke: var(--color-text);
-  stroke-width: var(--sw, 0.06);
-  stroke-linecap: square;
-  /* Textura de cal (main.js, tizaMascara): la máscara es la cancha entera ya
-     pasada por ruido, con borde irregular y grano. El trazo animado va un
-     poco más ancho debajo y sólo la destapa; el ruido no se recalcula por
-     cuadro. Sin JS no hay máscara y queda el trazo liso. */
+  stroke-width: var(--sw, 6px);
+  stroke-linecap: butt;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  -webkit-mask-position: 0 0;
-  mask-position: 0 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 
 .deportes-cancha path:not(.ra) {
@@ -5363,8 +5362,13 @@ button {
 }
 
 .deportes-cancha .pt {
-  stroke-width: calc(var(--sw, 0.06) * 1.75);
+  stroke-width: calc(var(--sw, 6px) * 1.75);
   stroke-linecap: round;
+}
+
+/* El aire de arriba del título es el lugar de la cancha. */
+.deportes {
+  padding-top: var(--cancha-zona);
 }
 
 /* 5b. Deportes, una sola pieza (Ronda 8, DECISIONES §2.32).
@@ -5464,19 +5468,6 @@ button {
     background: none;
   }
 
-  /* La cancha pintada del fondo se disuelve en 32 px al acercarse a la
-     tarjeta y los tabs (main.js mide --hueco-a y --hueco-b): sin líneas
-     cruzando el hueco entre las dos piezas ni pegadas a sus bordes. */
-  .deportes-cancha {
-    --veta: linear-gradient(to bottom,
-      black calc(var(--hueco-a, 100%) - var(--space-32)),
-      transparent var(--hueco-a, 100%),
-      transparent var(--hueco-b, 100%),
-      black calc(var(--hueco-b, 100%) + var(--space-32)));
-    -webkit-mask-image: var(--veta);
-    mask-image: var(--veta);
-  }
-
   .deportes-tabs {
     grid-row: 2;
   }
@@ -5571,9 +5562,6 @@ button {
 /* Celu: la sección entera (título, tarjeta y tabs) entra en una pantalla de
    390 x 844 al llegar desde el menú o desde un ícono del hero. */
 @media (max-width: 767px) {
-  .deportes {
-    padding-top: var(--space-64);
-  }
 
   .deportes .section-header {
     margin-bottom: var(--space-40);
@@ -5606,6 +5594,98 @@ button {
 
   .con-pista .deporte-detail-img {
     cursor: grab;
+  }
+}
+
+/* 5c. Deportes en compu: la foto manda (ronda 8, DECISIONES §2.35).
+   Antes, a 1200 px o más, la foto compartía el ancho con una columna de
+   texto: el nombre del deporte en tamaño de display competía con la foto
+   y quedaba un hueco grande entre la bajada y los colores. Ahora el orden
+   es el mismo que en celu y tablet, una sola lógica en todos los anchos:
+   1. la foto ocupa todo el ancho del detalle (lo que se vende);
+   2. el nombre y la bajada van sobre la foto, abajo a la izquierda, con un
+      degradé que termina en el color del panel (la foto se disuelve en él,
+      sin corte), como una portada;
+   3. debajo, en una fila: los colores a la izquierda y el botón a la
+      derecha, alineados con el texto de arriba (mismo margen de 32 px).
+   El nombre queda en un tamaño que no le gana a la foto: es una etiqueta
+   de la imagen, no un segundo título (el título es el de la sección).
+   El corte se escribe como "no hasta 1199 px" para usar el mismo corte de
+   1199 px que ya tiene el bloque de compu angosta. */
+@media not all and (max-width: 1199px) {
+  .deporte-detail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: var(--space-20);
+  }
+
+  .deporte-detail-hero {
+    display: block;
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .deporte-detail-img {
+    grid-column: auto;
+    grid-row: auto;
+    border-radius: 0;
+  }
+
+  .deporte-detail-hero-overlay {
+    position: absolute;
+    inset: auto 0 0;
+    grid-column: auto;
+    grid-row: auto;
+    padding: var(--space-64) var(--space-32) var(--space-24);
+    gap: var(--space-8);
+    background: linear-gradient(to top,
+      var(--color-surface) 0%,
+      color-mix(in srgb, var(--color-surface) 72%, transparent) 38%,
+      transparent 100%);
+  }
+
+  .deporte-detail-title {
+    font-size: var(--text-4xl);
+  }
+
+  .deporte-detail-desc-inline {
+    max-width: 52ch;
+    color: var(--color-text);
+  }
+
+  .deporte-detail-body {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-24);
+    padding: 0 var(--space-32);
+  }
+
+  .deporte-detail-body > .btn {
+    align-self: center;
+    margin-left: auto;
+    padding-inline: var(--space-32);
+  }
+
+  .deporte-colores {
+    grid-template-columns: auto auto auto;
+    align-items: center;
+    gap: var(--space-16);
+  }
+
+  .deporte-colores-swatches {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .deporte-colores-selected {
+    grid-column: 3;
+    grid-row: 1;
   }
 }
 
@@ -5805,6 +5885,8 @@ button {
    ============================================================ */
 :root {
   --carta-radio: clamp(1rem, 1.8vw, 1.5rem);
+  --cancha-zona: clamp(7rem, 5rem + 4.5vw, 9.5rem);
+  --cancha-opacidad: 0.5;
   --carta-sombra: 0 -1.25rem 2.5rem -1rem rgba(4, 8, 5, 0.7);
   --carta-hundir: 16vh;
   --carta-escala: 0.94;
