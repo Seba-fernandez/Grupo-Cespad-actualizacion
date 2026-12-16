@@ -781,6 +781,20 @@ Cielo:
 
 Césped de Por qué elegirnos: campo verde con franjas de corte alineadas con las de la Comparativa y la foto real de césped sintético hecha mosaico sin costuras (`textura-cesped-tile.webp`) en soft-light, con velo de verde noche arriba para leer el título.
 
+### 2.37 Ronda 9: vuelven los tabs de Deportes con la foto de cada deporte (2026-12-16, rama `ronda-9`)
+
+Pedido de Sebas: le gustaba cómo se veían y reaccionaban los botones con la fotito de cada deporte; el resto del rediseño de §2.32 y §2.35 se queda. En celu y tablet se sacaron las reglas del control segmentado (pastilla, superficie lisa, sin foto) y quedan los tabs del Bloque 13: foto aérea de cada deporte apagada en reposo, a color en el elegido, raya de acento abajo que viaja con la pista. Compu no cambia.
+
+### 2.38 Ronda 9: cambio de color de césped sin espera, con velo curvo (2026-12-16, rama `ronda-9`)
+
+Antes se cambiaba el `src` y la foto tardaba lo que tardaba en bajar. Ahora las fotos de los colores se piden antes (al acercar el dedo o el mouse a los colores, al tomar foco y cuando la sección entra) y la nueva entra encima de la vieja con un velo curvo en diagonal: un círculo enorme con borde difuso que crece desde la esquina de abajo a la izquierda, 420 ms, sólo `mask-size` sobre una capa. Al terminar la foto de abajo pasa a ser la nueva y la capa se va: nada se reacomoda. Con "reducir movimiento", cambio directo.
+
+### 2.39 Ronda 9: la cinta no se frena y no tiene botón de pausa (2026-12-16, rama `ronda-9`)
+
+Pedido de Sebas. La animación arranca desde el CSS (ya no espera al JS: no cambia nada al cargar), no se frena con el mouse y no hay botón. Costo, dicho a Sebas: WCAG 2.2.2 pide poder pausar lo que se mueve más de 5 s; la cinta es decorativa (`aria-hidden`) y con "reducir movimiento" queda quieta, pero sin botón ese criterio queda sin cumplir.
+
+Saltos de diseño medidos en la vista previa (navegador remoto, Linux): 500 × 900, CLS 0 al cargar y 0,003 bajando hasta el final; 1440 × 900, 0,0008 al cargar (logo y menú, por el cambio de fuente: en Linux no está Arial, que es la base del respaldo afinado) y 0 bajando. El umbral "bueno" de Google es 0,1.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
