@@ -4577,7 +4577,8 @@ button {
 /* Franja, chispas y círculo */
 .cmp-linea, .cmp-chispas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cmp-linea { z-index: 2; overflow: visible; }
-.cmp-linea path { fill: none; stroke: var(--color-tiza); stroke-width: 3; filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.45)); }
+.cmp-linea { filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.45)); }
+.cmp-linea path { fill: none; stroke: var(--color-tiza); stroke-width: 3; }
 .cmp-chispas { z-index: 3; }
 .cmp-filtro { position: absolute; width: 0; height: 0; overflow: hidden; }
 .cmp-riel { position: absolute; top: 0; bottom: 0; left: 75%; z-index: 4; width: 0; padding-block: 5.5rem 1.5rem; }
