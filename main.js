@@ -92,6 +92,15 @@ const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
+// Equipo modesto o ahorro de datos: se guardan los efectos caros (filtros SVG,
+// chispas, desenfoques de fondo). El diseño y las animaciones baratas quedan.
+const LIVIANO = (() => {
+  const nucleos = navigator.hardwareConcurrency || 4;
+  const memoria = navigator.deviceMemory || 4;
+  const ahorro = !!(navigator.connection && navigator.connection.saveData);
+  return ahorro || nucleos <= 2 || memoria <= 2 || (nucleos <= 4 && memoria <= 3);
+})();
+if (LIVIANO) document.documentElement.classList.add('liviano');
 // Apariciones con GSAP (vendor/gsap, defer antes de main.js). Sin GSAP o con
 // "reducir movimiento" no se oculta ni se anima nada: todo queda visible.
 const GSAP_OK = !REDUCED_MOTION && !!(window.gsap && window.SplitText);
@@ -1627,6 +1636,9 @@ function initCancha(section) {
   const chispas = [];
 
   const limitar = (v) => Math.min(MAX, Math.max(MIN, v));
+  // Safari viejo y algunos navegadores de TV no aceptan path(): ahí el corte
+  // va recto con inset(), sin la curva.
+  const conCurva = window.CSS && CSS.supports && CSS.supports('clip-path', "path('M 0 0 L 1 0 L 1 1 Z')");
 
   function medir() {
     W = comp.clientWidth;
@@ -1656,7 +1668,9 @@ function initCancha(section) {
     const my = H / 2;
     const cx = (x + c).toFixed(1);
     const xs = x.toFixed(1);
-    capaC.style.clipPath = `path('M ${W} 0 L ${xs} 0 Q ${cx} ${my} ${xs} ${H} L ${W} ${H} Z')`;
+    capaC.style.clipPath = conCurva
+      ? `path('M ${W} 0 L ${xs} 0 Q ${cx} ${my} ${xs} ${H} L ${W} ${H} Z')`
+      : `inset(0 0 0 ${xs}px)`;
     riel.style.transform = `translate3d(${xs}px, 0, 0)`;
     // El círculo va sobre la curva: en una cuadrática con el control al medio, y = t·H.
     const t = yTirador == null ? 0.5 : Math.min(1, Math.max(0, yTirador / H));
@@ -1676,7 +1690,7 @@ function initCancha(section) {
   // Filtro sólo en la capa que entra y sólo mientras se mueve (es caro). Escalonado
   // en 6 niveles: no se reescribe el filtro en cada cuadro.
   function efectos(vx) {
-    const activo = !REDUCED_MOTION && blur && Math.abs(vx) > UMBRAL;
+    const activo = !REDUCED_MOTION && !LIVIANO && blur && Math.abs(vx) > UMBRAL;
     const nivel = activo ? Math.min(6, Math.ceil(Math.abs(vx) / 6)) : 0;
     // Sólo en la capa de encima (CESPAD): con el filtro en la de abajo, Chrome
     // la subía de plano y tapaba a la otra (visto en la vista previa).
@@ -1700,7 +1714,7 @@ function initCancha(section) {
   }
 
   function soltarChispas(vx, yMedio) {
-    if (REDUCED_MOTION || Math.abs(vx) < 2) return;
+    if (REDUCED_MOTION || LIVIANO || Math.abs(vx) < 2) return;
     const n = Math.min(fino.matches ? 6 : 3, Math.floor(Math.abs(vx) / 3));
     const x = pos * W;
     for (let i = 0; i < n; i++) {

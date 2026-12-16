@@ -818,6 +818,19 @@ Corrida completa de `herramientas/medir/` con un Chromium en la nube (`CESPAD_CH
 - **Prueba del formulario:** se actualizó a los pasos del celu y a las opciones a la vista; ahora también revisa que cada paso vacío marque sus obligatorios y que el mensaje lleve deporte y tipo de proyecto.
 - **Sin cambio:** "Pedí tu presupuesto sin cargo" en 3 renglones en compu es igual que en la ronda 9. El 404 de `/_vercel/insights/script.js` sólo pasa en el servidor local.
 
+### 2.44 Integración, ronda 2 de pulido (2026-12-16)
+
+Pedido de Sebas después de ver la vista previa. Va sobre la ronda 9, sin rehacer lo aprobado.
+
+- **Botones:** el lima usa la letra del CONTACTO del menú (display, itálica, mayúsculas, sin sombra de texto), más chico y con alto mínimo de 46 px. **Cambia una decisión anterior:** el radio de 4 px de los botones pasa a 12 px, y donde el navegador soporta `corner-shape: squircle` (Safari 27.3+, Chrome Android 159, Firefox 165; caniuse, 72,8 %) sube a 18 px con esquina continua tipo Apple. Sin soporte queda el radio común. La fibra del botón baja al 30 %.
+- **Deportes en celu:** tabs a todo el ancho y centrados; la foto ocupa más (16 a 22 rem de alto), sólo el nombre va sobre la foto, la descripción y los colores debajo, y el botón abajo, centrado y en un renglón. Los colores bajan de renglón si no entran.
+- **Parquización:** botón centrado y en un renglón en celu; la sombra del texto sobre el cielo, más liviana.
+- **Sombras:** tokens en capas (`--sombra-1`, `--sombra-2`: contacto de 1 px, cercana y caída larga suave; técnica de Josh Comeau y Tobias Ahlin). La sombra de la carta que sube es más corta y fina, y la que se hunde se achica al 97,5 % (antes 94 %) con velo al 30 % (antes 55 %), así no asoma un borde oscuro a los costados.
+- **Brillo holográfico:** banda más ancha y opaca con núcleo claro; en el menú dura más y deja un halo que se apaga.
+- **Tarjeta del menú:** superficie verde noche de la marca al 94 %, filo lima arriba, esquinas continuas, sombra en capas y crece desde la hamburguesa.
+- **Equipos modestos:** `html.liviano` (ahorro de datos, 2 núcleos o menos, 2 GB o menos, o 4 núcleos con 3 GB o menos) apaga el filtro y las chispas del comparador y los desenfoques de fondo, con los mismos fondos opacos que ya existían para navegadores sin `backdrop-filter`. Sin `clip-path: path()` el corte del comparador va recto con `inset()`.
+- **Medido:** con el procesador 6 veces más lento, 60 fps (normal) y 58,9 fps (liviano) scrolleando toda la página a 375 px, sin errores. Pruebas, desborde y métricas igual que en §2.43 (CLS 0, LCP mediana 356 ms celu y 340 ms compu).
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

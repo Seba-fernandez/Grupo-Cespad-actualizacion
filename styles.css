@@ -6371,3 +6371,291 @@ main > [tabindex="-1"]:focus {
   -webkit-mask-size: 0% 0%;
   mask-size: 0% 0%;
 }
+
+/* ============================================================
+   Integración, ronda 2 de pulido (2026-12-16, DECISIONES §2.44).
+   Pedido de Sebas sobre la vista previa:
+   1. Botones de contacto con la letra de Contacto del menú (display
+      itálica, mayúsculas), un poco más chica; sin la sombra heredada que
+      los ensuciaba; menos alto; esquinas continuas tipo Apple.
+   2. Sombras más finas: en capas, cortas y suaves (técnica de capas de
+      Josh Comeau y Tobias Ahlin), con la misma luz de arriba en todo.
+   3. Deportes en celu: la foto manda (sólo el nombre encima), el texto,
+      los colores y el botón debajo; tabs centrados y un poco más anchos.
+   4. Brillo holográfico más visible; tarjeta del menú en la superficie
+      verde noche de la marca, con esquinas continuas.
+   ============================================================ */
+:root {
+  /* Sombras en capas: contacto (1 px), cercana y caída larga muy suave. */
+  --sombra-1: 0 1px 1px rgba(4, 8, 5, 0.18), 0 2px 4px rgba(4, 8, 5, 0.14), 0 6px 12px -4px rgba(4, 8, 5, 0.16);
+  --sombra-2: 0 1px 1px rgba(4, 8, 5, 0.16), 0 3px 6px rgba(4, 8, 5, 0.14), 0 12px 24px -8px rgba(4, 8, 5, 0.22), 0 28px 48px -24px rgba(4, 8, 5, 0.22);
+  /* Carta que sube: sombra hacia arriba, corta y difusa, más un filo de luz. */
+  --carta-sombra: 0 -1px 0 rgba(239, 237, 228, 0.05), 0 -4px 10px -4px rgba(4, 8, 5, 0.28), 0 -16px 32px -18px rgba(4, 8, 5, 0.34);
+  --shadow-md: var(--sombra-2);
+  --shadow-sm: var(--sombra-1);
+  /* La carta que se hunde: menos velo y menos achique, así el borde
+     oscuro que asomaba a los costados se vuelve un pliegue fino. */
+  --carta-velo: 0.3;
+  --carta-escala: 0.975;
+  /* Esquina continua (squircle): con corner-shape el mismo radio se ve más
+     recto, por eso el radio sube donde el navegador la soporta. */
+  --radio-boton: 0.75rem;
+  --radio-tarjeta: 1.25rem;
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --radio-boton: 1.125rem;
+    --radio-tarjeta: 1.75rem;
+  }
+
+  .btn,
+  .nav-cta,
+  .nav,
+  .deporte-detail,
+  .deportes-tabs,
+  .parq-viewport,
+  .cmp,
+  .form-input {
+    corner-shape: squircle;
+  }
+}
+
+/* 1. Botones de contacto */
+.btn {
+  text-shadow: none;
+}
+
+.btn--primary,
+.nav-cta {
+  border-radius: var(--radio-boton);
+}
+
+.btn--primary {
+  min-height: 2.875rem;
+  padding: 0.625rem 1.5rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* La fibra queda, más tenue: al 60 % se leía como suciedad junto al texto. */
+.btn--primary::before,
+.nav-cta::after {
+  opacity: 0.3;
+}
+
+.btn--primary:hover::before,
+.btn--primary:focus-visible::before,
+.nav-cta:hover::after,
+.nav-cta:focus-visible::after {
+  opacity: 0.42;
+}
+
+/* El texto sobre el cielo lleva sombra; el botón que está adentro, no. */
+.parquizacion-text .btn {
+  text-shadow: none;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 767px) {
+  .parquizacion-text .btn {
+    font-size: 1rem;
+    padding-inline: 1.25rem;
+  }
+}
+
+/* 2. Sombras */
+.parquizacion-text {
+  text-shadow: 0 1px 2px var(--cielo-velo), 0 1px 10px rgba(6, 16, 31, 0.22);
+}
+
+.parq-carrusel,
+.parq-viewport {
+  box-shadow: var(--sombra-2);
+}
+
+/* 4. Brillo holográfico, más presente: banda más ancha y opaca, con un
+   núcleo claro; en el menú, más largo y con un halo que se apaga. */
+.holo {
+  background: linear-gradient(125deg, transparent 34%, rgba(169, 124, 248, 0.85) 41%, rgba(243, 140, 184, 0.9) 46%, rgba(255, 255, 255, 0.95) 50%, rgba(253, 204, 146, 0.9) 54%, rgba(140, 235, 255, 0.85) 59%, transparent 66%);
+  mix-blend-mode: normal;
+  opacity: 0.85;
+  animation-duration: 0.95s;
+}
+
+.nav .holo {
+  animation-duration: 1.15s;
+}
+
+.nav-cta:has(> .holo),
+.nav.is-open .nav-cta:has(> .holo) {
+  animation: holo-halo 1.4s ease-out both;
+}
+
+@keyframes holo-halo {
+  0% { box-shadow: 0 0 0 0 rgba(169, 124, 248, 0); }
+  45% { box-shadow: 0 0 0 4px rgba(243, 140, 184, 0.35), 0 0 22px 2px rgba(140, 235, 255, 0.35); }
+  100% { box-shadow: 0 0 0 0 rgba(169, 124, 248, 0); }
+}
+
+/* Tarjeta del menú del celu: superficie verde noche de la marca (no negro
+   puro), filo lima apenas arriba, esquina continua y sombra en capas.
+   Crece desde el botón (arriba a la derecha). */
+@media (max-width: 991px) {
+  .nav {
+    background-color: rgba(20, 27, 22, 0.94);
+    border: 1px solid rgba(239, 237, 228, 0.08);
+    border-top-color: rgba(var(--accent-rgb), 0.35);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-2);
+    transform-origin: 100% 0;
+  }
+
+  @starting-style {
+    .nav.is-open {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+
+  .nav-cta {
+    border-radius: var(--radio-boton);
+  }
+}
+
+/* 3. Deportes en celu y tablet: tabs centrados con la sección y un poco
+   más anchos (antes medían lo mismo que la tarjeta, que deja asomar la
+   siguiente a la derecha, y quedaban corridos a la izquierda). */
+@media (max-width: 991px) {
+  .con-pista .deportes-tabs {
+    width: 100%;
+    justify-self: center;
+  }
+
+  .deportes-tabs {
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-1);
+  }
+
+  .deporte-detail {
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-2);
+  }
+}
+
+/* Celu: la foto se ve entera, con sólo el nombre del deporte encima.
+   Debajo, en la superficie de la tarjeta: la bajada, los colores (donde
+   hay) y el botón, que queda siempre abajo de todo (todas las tarjetas de
+   la pista miden lo mismo, así el botón no salta entre deportes). */
+@media (max-width: 767px) {
+  .deporte-detail {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .deporte-detail-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deporte-detail-hero .deporte-detail-img {
+    grid-area: 1 / 1;
+    height: clamp(16rem, 76vw, 22rem);
+    border-radius: 0;
+  }
+
+  /* Degradé corto sólo detrás del nombre. */
+  .deporte-detail-hero::after {
+    content: '';
+    grid-area: 1 / 1;
+    align-self: end;
+    height: 42%;
+    background: linear-gradient(to top, rgba(14, 20, 16, 0.72), rgba(14, 20, 16, 0));
+    pointer-events: none;
+  }
+
+  .deporte-detail-hero-overlay {
+    display: contents;
+  }
+
+  .deporte-detail-title {
+    grid-area: 1 / 1;
+    align-self: end;
+    position: relative;
+    z-index: 1;
+    padding: 0 var(--space-20) var(--space-16);
+    text-shadow: 0 1px 2px rgba(4, 8, 5, 0.35);
+  }
+
+  .deporte-detail-desc-inline {
+    grid-row: 2;
+    padding: var(--space-16) var(--space-20) 0;
+    font-size: var(--text-base);
+    color: var(--color-text-muted);
+  }
+
+  /* Colores en una fila, debajo del texto: ya no tapan la foto ni se
+     salen de la tarjeta en celus angostos. */
+  .deporte-colores {
+    align-self: stretch;
+    justify-self: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin: var(--space-16) var(--space-20) 0;
+    padding: 0;
+    background: none;
+  }
+
+  .deporte-colores-label {
+    padding-left: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* En tarjetas angostas el rótulo va arriba y los círculos debajo. */
+  .deporte-colores {
+    flex-wrap: wrap;
+    row-gap: var(--space-4);
+  }
+
+  .deportes .deporte-detail-body > .btn {
+    justify-content: center;
+    padding-inline: var(--space-16);
+    font-size: 1.0625rem;
+    text-align: center;
+  }
+
+  .deporte-detail-hero {
+    margin-bottom: var(--space-20);
+  }
+
+  .deporte-detail-body > .btn {
+    margin: auto var(--space-20) var(--space-20);
+    align-self: stretch;
+  }
+}
+
+/* Equipo modesto (main.js marca html.liviano): sin desenfoques de fondo,
+   que son lo más caro de pintar en un celular de gama baja. Cada vidrio pasa
+   al fondo casi opaco que ya tenía para navegadores sin backdrop-filter. */
+.liviano :is(.site-header.scrolled, .nav, .sport-panel-icon, .parq-nav, .visor-velo,
+  .deportes-panel, .deportes-tabs, .por-que-item, .insumos-panel) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.liviano .site-header.scrolled { background-color: rgba(10, 10, 10, 0.96); }
+.liviano .sport-panel-icon,
+.liviano .parq-nav { background-color: var(--vf-macizo); }
+.liviano .deportes-panel { background: rgba(20, 20, 20, 0.92); }
+.liviano .deportes-tabs { background: rgba(10, 14, 8, 0.88); }
+.liviano .por-que-item { background: rgba(15, 20, 12, 0.92); }
+.liviano .insumos-panel { background: rgba(14, 19, 11, 0.92); }
