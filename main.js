@@ -91,6 +91,12 @@ const medirWhatsapp = (origen) => {
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// TEMPORAL ronda 9: medición de saltos de diseño. Se borra antes de pasar la rama.
+if (location.search.includes('medir-cls')) {
+  const m = document.createElement('script');
+  m.src = '/medir-cls/medir.js';
+  document.head.append(m);
+}
 const SCROLL_BEHAVIOR = REDUCED_MOTION ? 'auto' : 'smooth';
 // Apariciones con GSAP (vendor/gsap, defer antes de main.js). Sin GSAP o con
 // "reducir movimiento" no se oculta ni se anima nada: todo queda visible.
