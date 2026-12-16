@@ -547,23 +547,10 @@ const irA = (() => {
 })();
 
 /* ------------------------------------------------------------
-   04. CINTA — la copia para el loop ya está en el HTML (aria-hidden)
-   El JS sólo la pone en marcha y activa el botón de pausa (WCAG 2.2.2).
-   Sin JS queda quieta y legible, sin botón que no funcione.
+   04. CINTA — ronda 9: ya no hay JS. La copia para el loop está en el
+   HTML (aria-hidden) y la animación arranca desde el CSS, sin botón de
+   pausa ni freno con el mouse (pedido de Sebas, DECISIONES §2.39).
    ------------------------------------------------------------ */
-(function initMarquee() {
-  const sec = $('.marquee-specs');
-  const track = sec && $('.marquee-track', sec);
-  const btn = sec && $('.cinta-pausa', sec);
-  if (!track || !btn) return;
-
-  btn.hidden = false;
-  btn.addEventListener('click', () => {
-    const pausada = sec.classList.toggle('is-paused');
-    btn.setAttribute('aria-label', pausada ? 'Reanudar cinta' : 'Pausar cinta');
-  });
-  track.classList.add('is-ready'); // recién ahora arranca la animación
-})();
 
 /* ------------------------------------------------------------
    05. MENÚ MOBILE
@@ -1101,6 +1088,83 @@ function initCancha(section) {
     proximo.focus();
   });
 
+  /* Ronda 9 (§2.38): cambio de color sin espera. Antes se cambiaba el src y
+     la foto nueva tardaba lo que tardaba en bajar. Ahora:
+     - las fotos de los colores se piden antes (al acercar el dedo o el mouse
+       a los colores, al tomar foco y al entrar la sección), así el cambio
+       no espera la red;
+     - la foto nueva entra encima de la vieja con un velo curvo en diagonal
+       (un círculo enorme que crece desde la esquina de abajo a la izquierda,
+       con borde difuso): se ve como un telón que se corre en curva. 420 ms,
+       una sola capa, sin tocar el layout. Al terminar, la foto de abajo pasa
+       a ser la nueva y el velo se va: nada se reacomoda.
+     - Con "reducir movimiento", cambio directo. */
+  const fotosPedidas = new Set();
+  const pedirFotos = (grupo) => {
+    $$('.color-swatch[data-image]', grupo).forEach((s) => {
+      const src = s.dataset.image;
+      if (fotosPedidas.has(src)) return;
+      fotosPedidas.add(src);
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = src;
+    });
+  };
+  ['pointerenter', 'touchstart', 'focusin'].forEach((ev) => {
+    section.addEventListener(ev, (e) => {
+      const grupo = e.target.closest?.('.deporte-colores');
+      if (grupo) pedirFotos(grupo);
+    }, { passive: true, capture: true });
+  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      const pide = () => $$('.deporte-detail.is-current .deporte-colores', section).forEach(pedirFotos);
+      if ('requestIdleCallback' in window) requestIdleCallback(pide, { timeout: 2000 });
+      else setTimeout(pide, 600);
+    }, { rootMargin: '50% 0px' });
+    io.observe(section);
+  }
+
+  const velos = new WeakMap();
+  function cambiarFoto(img, src) {
+    if (img.getAttribute('src') === src) return;
+    const anterior = velos.get(img);
+    if (anterior) { anterior.cancel(); }
+    if (REDUCED_MOTION || !img.offsetWidth || !('animate' in img)) {
+      img.src = src;
+      return;
+    }
+    const velo = img.cloneNode(false);
+    velo.removeAttribute('id');
+    velo.alt = '';
+    velo.setAttribute('aria-hidden', 'true');
+    velo.classList.add('foto-velo');
+    Object.assign(velo.style, {
+      left: `${img.offsetLeft}px`,
+      top: `${img.offsetTop}px`,
+      width: `${img.offsetWidth}px`,
+      height: `${img.offsetHeight}px`,
+    });
+    velo.src = src;
+    const correr = () => {
+      img.after(velo);
+      const a = velo.animate(
+        [{ webkitMaskSize: '0% 0%', maskSize: '0% 0%' }, { webkitMaskSize: '320% 320%', maskSize: '320% 320%' }],
+        { duration: 420, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
+      const limpiar = () => { velo.remove(); velos.delete(img); };
+      velos.set(img, { cancel() { a.cancel(); img.src = src; limpiar(); } });
+      a.onfinish = () => {
+        img.src = src;
+        // La de abajo ya está decodificada (es la misma): se saca el velo
+        // en el cuadro siguiente, sin parpadeo.
+        (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(limpiar));
+      };
+    };
+    (velo.decode ? velo.decode() : Promise.resolve()).then(correr, () => { img.src = src; });
+  }
+
   function selectColor(swatch) {
     const grupo = swatch.closest('.deporte-colores');
     const detail = swatch.closest('.deporte-detail');
@@ -1115,7 +1179,7 @@ function initCancha(section) {
 
     const img = $('.deporte-detail-img', detail);
     if (img && swatch.dataset.image) {
-      img.src = swatch.dataset.image;
+      cambiarFoto(img, swatch.dataset.image);
       // El alt sigue al color elegido: antes quedaba "Cancha de pádel" con césped azul.
       const deporte = $('.deporte-detail-title', detail)?.textContent.trim().toLowerCase();
       if (deporte && swatch.dataset.color) img.alt = `Cancha de ${deporte} con césped ${swatch.dataset.color.toLowerCase()}`;

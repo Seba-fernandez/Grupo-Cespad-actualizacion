@@ -4377,14 +4377,13 @@ button {
   display: flex;
   width: max-content;
 }
-/* Arranca recién cuando el JS confirma que el botón de pausa existe. */
-.marquee-track.is-ready {
+/* Ronda 9 (§2.39): pedido de Sebas, la cinta no se frena nunca (ni con el
+   mouse encima) y no lleva botón de pausa. Arranca con el CSS, sin esperar
+   al JS: no hay ningún cambio al cargar. Con "reducir movimiento" queda
+   quieta (abajo, sección 21). */
+.marquee-track {
   animation: marquee-scroll var(--dur) linear infinite;
   will-change: transform;
-}
-.marquee-specs:hover .marquee-track,
-.marquee-specs.is-paused .marquee-track {
-  animation-play-state: paused;
 }
 @keyframes marquee-scroll {
   from { transform: translateX(0); }
@@ -4427,51 +4426,6 @@ button {
   stroke-width: 1.25;
 }
 
-/* Botón de pausa: ícono oscuro a la derecha, sobre fondo tiza sólido y con un
-   fundido largo hacia la izquierda, para que ninguna frase quede a medias
-   detrás. El nombre accesible va en aria-label (lo cambia main.js). */
-.cinta-pausa {
-  position: absolute;
-  z-index: 2;
-  right: 0;
-  top: 0;
-  width: calc(var(--tap) + var(--space-8));
-  height: 100%;
-  padding: 0;
-  background: var(--color-cal);
-  color: var(--color-bg);
-  cursor: pointer;
-}
-.cinta-pausa::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 100%;
-  width: var(--space-64);
-  background: linear-gradient(to right, transparent, var(--color-cal));
-  pointer-events: none;
-}
-/* Pausa: dos barras. Reanudar: triángulo. Dibujados con bordes, sin imagen. */
-.cinta-pausa::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 0.75rem;
-  height: 0.875rem;
-  border-inline: 0.25rem solid currentColor;
-}
-.marquee-specs.is-paused .cinta-pausa::after {
-  width: 0;
-  height: 0;
-  border-inline: 0;
-  border-block: 0.4375rem solid transparent;
-  border-left: 0.75rem solid currentColor;
-  transform: translateX(0.125rem);
-}
-/* foco hacia adentro (la cinta recorta) y en verde oscuro: la lima no se lee sobre tiza */
-.cinta-pausa:focus-visible { outline: 3px solid var(--color-bg); outline-offset: -6px; }
 
 @media (max-width: 767px) {
   .marquee-specs { --dur: 44s; height: 4rem; } /* 1857 px / 42 px/s */
@@ -4745,8 +4699,7 @@ button {
   }
 
   /* Cinta quieta: sin botón, sin copia, las frases en renglones centrados. */
-  .marquee-track.is-ready { animation: none; }
-  .cinta-pausa,
+  .marquee-track { animation: none; }
   .marquee-content + .marquee-content { display: none; }
   .marquee-specs { height: auto; padding-block: var(--space-24); }
   .marquee-track { width: 100%; }
@@ -5523,40 +5476,9 @@ button {
     margin: 0 var(--space-20) var(--space-20);
   }
 
-  /* Tabs: control segmentado. Una superficie, los cinco deportes con ícono
-     y nombre, y una pastilla que marca el elegido y viaja con la pista. */
-  .deportes-tabs {
-    padding: var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-  }
-
-  .deportes-tab {
-    padding: var(--space-12) var(--space-4);
-    gap: var(--space-4);
-    border-radius: var(--radius-sm);
-    background: none;
-  }
-
-  /* Sin la foto del tab (Bloque 13) ni separadores. */
-  .deportes-tab::before {
-    content: none;
-  }
-
-  .deportes-tab:hover:not(.is-active) {
-    background: none;
-  }
-
-  .deportes-tabs-indicator {
-    z-index: 0;
-    border-radius: var(--radius-sm);
-    background: linear-gradient(var(--accent-06), var(--accent-06)) var(--color-surface-2);
-    box-shadow: inset 0 1px 0 var(--hairline), var(--shadow-sm);
-  }
-
-  .deportes-tab.is-active .deportes-tab-icon {
-    color: var(--color-accent);
-  }
+  /* Ronda 9 (§2.37): a pedido de Sebas vuelven los tabs con la foto aérea
+     de cada deporte (Bloque 13) y su raya de acento; la pista los sigue
+     moviendo cuadro a cuadro. Acá sólo se alinean con la tarjeta. */
 }
 
 /* Celu: la sección entera (título, tarjeta y tabs) entra en una pantalla de
@@ -6128,20 +6050,6 @@ main > [tabindex="-1"]:focus {
   transition-duration: var(--transition-fast), var(--apretar-dur);
 }
 
-/* Pausa de la cinta: el dibujo crece al pasar el mouse y se hunde al tocar. */
-.cinta-pausa::after {
-  transition: scale var(--soltar-dur) var(--soltar);
-}
-
-.cinta-pausa:is(:hover, :focus-visible)::after {
-  scale: 1.15;
-}
-
-.cinta-pausa:active::after {
-  scale: 0.88;
-  transition: scale var(--apretar);
-}
-
 /* Puntos del carrusel: el que no está elegido se aclara al pasar. */
 .parq-dot:hover:not([aria-current="true"])::before {
   background-color: var(--color-text-muted);
@@ -6214,7 +6122,6 @@ main > [tabindex="-1"]:focus {
   .nav-link::after,
   .nav-cta,
   .scroll-arrow,
-  .cinta-pausa::after,
   .form-atras,
   .social-link {
     transition-property: opacity, color, background-color;
@@ -6314,4 +6221,23 @@ main > [tabindex="-1"]:focus {
 
 .por-que::after {
   background: linear-gradient(var(--color-bg), var(--porque-velo) 24%, var(--porque-velo) 72%, var(--porque-velo-pie));
+}
+
+/* Velo del cambio de color en Deportes (main.js, cambiarFoto, §2.38): la
+   foto nueva va encima de la vieja, en su mismo lugar, y se destapa con un
+   círculo enorme que crece desde abajo a la izquierda con borde difuso.
+   main.js anima sólo mask-size. */
+.deporte-detail-img.foto-velo {
+  position: absolute;
+  z-index: 0;
+  margin: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, black 52%, transparent 70%);
+  mask-image: radial-gradient(circle at 0% 100%, black 52%, transparent 70%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0% 100%;
+  mask-position: 0% 100%;
+  -webkit-mask-size: 0% 0%;
+  mask-size: 0% 0%;
 }
