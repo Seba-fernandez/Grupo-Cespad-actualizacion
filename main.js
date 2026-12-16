@@ -1644,7 +1644,7 @@ function initCancha(section) {
     trazo.setAttribute('d', `M ${xs} 0 Q ${cx} ${my} ${xs} ${H}`);
     capaC.style.clipPath = `path('M ${W} 0 L ${xs} 0 Q ${cx} ${my} ${xs} ${H} L ${W} ${H} Z')`;
     riel.style.transform = `translate3d(${xs}px, 0, 0)`;
-    if (location.search.includes('dbg')) tirador.setAttribute('aria-label', `W${W} H${H} cw${capaC.offsetWidth} clip:${capaC.style.clipPath.slice(0, 60)} | cs:${getComputedStyle(capaC).clipPath.slice(0, 60)}`);
+    if (location.search.includes('dbg')) tirador.setAttribute('aria-label', `x${xs} W${W} eW${capaE.offsetWidth} eL${capaE.offsetLeft} cW${capaC.offsetWidth} cL${capaC.offsetLeft} cz${getComputedStyle(capaC).zIndex} cpos${getComputedStyle(capaC).position} ef${capaE.style.filter} cf${capaC.style.filter} cs:${getComputedStyle(capaC).clipPath.slice(0, 50)}`);
     // El círculo va sobre la curva: en una cuadrática con el control al medio, y = t·H.
     const t = yTirador == null ? 0.5 : Math.min(1, Math.max(0, yTirador / H));
     tirador.style.translate = c ? `${(2 * t * (1 - t) * c).toFixed(1)}px 0` : '';
