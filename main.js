@@ -1672,6 +1672,9 @@ function initCancha(section) {
       ? `path('M ${W} 0 L ${xs} 0 Q ${cx} ${my} ${xs} ${H} L ${W} ${H} Z')`
       : `inset(0 0 0 ${xs}px)`;
     riel.style.transform = `translate3d(${xs}px, 0, 0)`;
+    // El CSS esconde el texto CESPAD mientras sólo asoma una franja (no se
+    // ven palabras cortadas) y lo va mostrando a medida que se abre.
+    comp.style.setProperty('--cmp-pos', pos.toFixed(3));
     // El círculo va sobre la curva: en una cuadrática con el control al medio, y = t·H.
     const t = yTirador == null ? 0.5 : Math.min(1, Math.max(0, yTirador / H));
     tirador.style.translate = c ? `${(2 * t * (1 - t) * c).toFixed(1)}px 0` : '';

@@ -6799,3 +6799,63 @@ main > [tabindex="-1"]:focus {
     transform: translateX(18%) scale(0.86);
   }
 }
+
+/* Comparativa (ronda 3, §2.46): arrancando a 3/4 el lado CESPAD mostraba
+   palabras cortadas en celu y un panel vacío en compu. Mientras sólo asoma,
+   el texto CESPAD queda oculto y se ve la marca de agua vertical arriba,
+   que dice qué hay detrás; al abrir la franja el texto aparece. */
+.cmp-capa--c :is(.cmp-cab, .cmp-t--c) {
+  opacity: clamp(0, calc((0.7 - var(--cmp-pos, 0.75)) * 5), 1);
+}
+
+.cmp-capa--c .cmp-filas::after {
+  top: var(--space-24);
+  right: var(--space-8);
+  transform: none;
+  writing-mode: vertical-rl;
+  opacity: clamp(0.35, calc((var(--cmp-pos, 0.75) - 0.35) * 2.5), 1);
+}
+
+@media (scripting: none) {
+  .cmp-capa--c :is(.cmp-cab, .cmp-t--c) { opacity: 1; }
+}
+
+/* Pestañas de Deportes (ronda 3, §2.46): en Tourney a 700 los trazos son
+   finos y, en gris, las pestañas no elegidas se leían como contorno. Más
+   peso (la fuente es variable, 100 a 900) y un gris más claro. */
+.deportes-tab-label {
+  font-weight: 850;
+}
+
+.deportes-tab:not(.is-active) .deportes-tab-label {
+  color: #dcdfd3;
+}
+
+/* Aire entre secciones en celu (ronda 3, §2.46): 112 px arriba y 112 abajo
+   sumaban más de 220 px de pantalla vacía entre un bloque y otro, y al
+   llegar a cada sección se veía un hueco antes del título. En celu baja a
+   72 px; Deportes conserva el suyo (ahí se dibuja la cancha) y el hero y
+   el cierre siguen centrados en una pantalla. */
+@media (max-width: 767px) {
+  :is(.nosotros, .parquizacion, .por-que, .proceso, .contacto) {
+    padding-block: 4.5rem;
+  }
+
+  .comparativa {
+    padding-top: 4.5rem;
+  }
+}
+
+/* Cierre en celu (ronda 3, §2.46): el hueco del medio de la cancha animada
+   era más angosto que el texto y las rayas pasaban por "te pasamos un".
+   En celu el hueco cubre todo el ancho del texto y apaga más las rayas. */
+@media (max-width: 767px) {
+  .cierre .cancha-viva {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%),
+      radial-gradient(ellipse 78% 30% at 50% 50%, rgba(0, 0, 0, 0.06) 0, rgba(0, 0, 0, 0.06) 62%, #000 100%);
+    mask-image:
+      linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%),
+      radial-gradient(ellipse 78% 30% at 50% 50%, rgba(0, 0, 0, 0.06) 0, rgba(0, 0, 0, 0.06) 62%, #000 100%);
+  }
+}

@@ -839,6 +839,14 @@ Pedido de Sebas después de ver la vista previa. Va sobre la ronda 9, sin rehace
 - **Deportes en celu y tablet, cartas apiladas:** tarjeta a todo el ancho del contenido; la siguiente espera escondida detrás, más chica, y sale con desenfoque de 4 px, un filo rosa y celeste (aberración) y una torsión leve; la que se va se achica hacia la izquierda. Lo mueve el scroll nativo de la pista con `animation-timeline: view(x)`. El filo es un borde pintado una vez con opacidad animada: con `drop-shadow` en el filtro caía a 25 fps con el procesador 6 veces más lento; así da 40 fps (antes de esta ronda, 36). `html.liviano` usa la versión sin filtros. Sin soporte o con "reducir movimiento" pasan de costado.
 - **Colores de césped:** rótulo siempre arriba y círculos debajo, igual en todas las tarjetas.
 
+### 2.46 Detalles de la revisión de cliente incógnito (2026-12-16)
+
+Sebas eligió seguir con el diseño; el contenido real queda para Marcelo.
+- **Comparativa:** sigue arrancando a 3/4 (pedido de Sebas). Mientras sólo asoma la franja, el texto CESPAD queda oculto (`--cmp-pos` desde main.js) y se ve la marca de agua vertical arriba; el texto aparece al abrir. Antes se veían palabras cortadas en celu y un panel vacío en compu.
+- **Pestañas de Deportes:** Tourney a 850 (antes 700) y las no elegidas en #dcdfd3; se leían como contorno.
+- **Aire en celu:** Nosotros, Parquización, Por qué elegirnos, Proceso y Contacto pasan de 112 a 72 px arriba y abajo; Deportes, hero y cierre igual.
+- **Cierre en celu:** el hueco de la cancha animada cubre todo el ancho del texto, que ya no queda sobre las rayas.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
