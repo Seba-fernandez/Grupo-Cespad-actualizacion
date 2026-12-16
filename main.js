@@ -1592,7 +1592,6 @@ function initCancha(section) {
   if (!comp) return;
   const capaE = $('.cmp-capa--e', comp);
   const capaC = $('.cmp-capa--c', comp);
-  const trazo = $('.cmp-linea path', comp);
   const riel = $('.cmp-riel', comp);
   const tirador = $('.cmp-tirador', comp);
   const lienzo = $('.cmp-chispas', comp);
@@ -1600,7 +1599,7 @@ function initCancha(section) {
   const blur = $('#cmp-mov-blur');
   const offR = $('#cmp-mov-r');
   const offGB = $('#cmp-mov-gb');
-  if (!capaE || !capaC || !trazo || !riel || !tirador || !ctx) return;
+  if (!capaE || !capaC || !riel || !tirador || !ctx) return;
 
   const fino = window.matchMedia('(pointer: fine)');
   // Resorte suelto (teclado, enganche, vaivén) y firme mientras el dedo arrastra: sin retraso.
@@ -1633,6 +1632,8 @@ function initCancha(section) {
     pos = limitar(pos);
     riel.style.left = '0';
     pintar();
+    ctx.clearRect(0, 0, W, H);
+    dibujarLinea();
   }
 
   function pintar(yTirador) {
@@ -1641,10 +1642,8 @@ function initCancha(section) {
     const my = H / 2;
     const cx = (x + c).toFixed(1);
     const xs = x.toFixed(1);
-    trazo.setAttribute('d', `M ${xs} 0 Q ${cx} ${my} ${xs} ${H}`);
     capaC.style.clipPath = `path('M ${W} 0 L ${xs} 0 Q ${cx} ${my} ${xs} ${H} L ${W} ${H} Z')`;
     riel.style.transform = `translate3d(${xs}px, 0, 0)`;
-    if (location.search.includes('dbg')) tirador.setAttribute('aria-label', `x${xs} W${W} eW${capaE.offsetWidth} eL${capaE.offsetLeft} cW${capaC.offsetWidth} cL${capaC.offsetLeft} cz${getComputedStyle(capaC).zIndex} cpos${getComputedStyle(capaC).position} ef${capaE.style.filter} cf${capaC.style.filter} cs:${getComputedStyle(capaC).clipPath.slice(0, 50)}`);
     // El círculo va sobre la curva: en una cuadrática con el control al medio, y = t·H.
     const t = yTirador == null ? 0.5 : Math.min(1, Math.max(0, yTirador / H));
     tirador.style.translate = c ? `${(2 * t * (1 - t) * c).toFixed(1)}px 0` : '';
@@ -1665,7 +1664,9 @@ function initCancha(section) {
   function efectos(vx) {
     const activo = !REDUCED_MOTION && blur && Math.abs(vx) > UMBRAL;
     const nivel = activo ? Math.min(6, Math.ceil(Math.abs(vx) / 6)) : 0;
-    const entra = vx < 0 ? capaC : capaE; // a la izquierda entra la CESPAD
+    // Sólo en la capa de encima (CESPAD): con el filtro en la de abajo, Chrome
+    // la subía de plano y tapaba a la otra (visto en la vista previa).
+    const entra = capaC;
     if (!nivel) {
       if (filtroEn) { filtroEn.style.filter = ''; filtroEn = null; filtroNivel = -1; }
       return;
@@ -1701,8 +1702,25 @@ function initCancha(section) {
     }
   }
 
+  // La línea de tiza va en el mismo lienzo que las chispas.
+  function dibujarLinea() {
+    const x = pos * W;
+    const c = REDUCED_MOTION ? 0 : curva;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(235, 235, 229, 0.92)';
+    ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 6;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.quadraticCurveTo(x + c, H / 2, x, H);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function pintarChispas(dt) {
     ctx.clearRect(0, 0, W, H);
+    dibujarLinea();
     const x = pos * W;
     for (let i = chispas.length - 1; i >= 0; i--) {
       const p = chispas[i];
@@ -1742,7 +1760,7 @@ function initCancha(section) {
     pintarChispas(dt);
     const quieto = Math.abs(objetivo - pos) * W < 0.3 && Math.abs(vel) < 0.05 && Math.abs(curva) < 0.3 && !chispas.length;
     if (quieto && !arrastrando) {
-      pos = objetivo; curva = 0; pintar(yTirador); efectos(0); ctx.clearRect(0, 0, W, H);
+      pos = objetivo; curva = 0; pintar(yTirador); efectos(0); ctx.clearRect(0, 0, W, H); dibujarLinea();
       raf = 0; ultimo = 0;
       return;
     }
