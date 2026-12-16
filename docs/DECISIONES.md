@@ -795,6 +795,20 @@ Pedido de Sebas. La animación arranca desde el CSS (ya no espera al JS: no camb
 
 Saltos de diseño medidos en la vista previa (navegador remoto, Linux): 500 × 900, CLS 0 al cargar y 0,003 bajando hasta el final; 1440 × 900, 0,0008 al cargar (logo y menú, por el cambio de fuente: en Linux no está Arial, que es la base del respaldo afinado) y 0 bajando. El umbral "bueno" de Google es 0,1.
 
+### 2.40 Integración: comparativa en una sola tabla con franja (2026-12-16, rama `integracion-qa`)
+
+Pedido de Sebas: en vez de las dos tablas apiladas, una sola con una franja que se arrastra, arrancando a 3/4. Hecho con el motor del comparador elástico de NEXUS (`06-motion/micro/comparador-elastico`, escrito desde cero; el Compare Slider de Aceternity es pago y no se copió). La estándar va abajo y se escribe en los 3/4 de la izquierda; la CESPAD encima, recortada por la franja, y arranca después de un margen seguro de 56 px (64 en compu) para que la franja nunca quede en el borde, donde viven los gestos de volver del celu. Soltada a menos de 18 % de ese margen, se engancha ahí y lo que queda de la estándar se pliega como tela. Círculo de 56 px con "vs", pegado (sticky) a la mitad de la pantalla mientras se recorre la tabla; `role="slider"` con flechas, Inicio y Fin. En el celu se arrastra con un gesto horizontal desde cualquier lado de la tabla y el vertical sigue bajando la página. Movimiento: resorte, línea que se curva con la velocidad, desenfoque con separación de color sólo en la capa CESPAD y chispas; con "reducir movimiento", nada de eso. Sin JS, las dos tablas una debajo de la otra.
+
+Errores encontrados en la vista previa y corregidos: el filtro en la capa de abajo hacía que Chrome la pintara encima; dos cuadros con la misma marca de tiempo daban una curva NaN y la línea y el recorte dejaban de dibujarse (el mismo error está en el `demo.html` de NEXUS); la línea va ahora en el lienzo de las chispas.
+
+### 2.41 Integración: menú del celu acoplado a la derecha, con barrido y brillo (2026-12-16)
+
+El panel deja de ocupar todo el ancho: es una tarjeta debajo del botón, del ancho de sus botones (sin cortes de renglón), y deja ver el hero. Al abrir, cada botón aparece con el barrido del título del hero (DiaTextReveal) en 0,46 s, de a uno cada 55 ms, sólo con transform y un fondo animado chico. Al terminar Contacto, un brillo holográfico (violeta, rosa, durazno y celeste) cruza el botón en diagonal de abajo a la derecha hasta arriba a la izquierda, con rebote, una sola vez. El mismo brillo pasa una vez por cada botón de la página cuando aparece entero, y por Contacto del menú de compu al terminar el hero. Con "reducir movimiento", sin barrido ni brillo.
+
+### 2.42 Integración: formulario con opciones a la vista (2026-12-16)
+
+Los tres `<select>` pasan a botones de opción (radios nativos con forma de botón). El desplegable nativo lo dibuja el navegador y el sistema: en el celu abre la rueda o la lista del sistema, sin la pregunta, y ese estilo no se puede cambiar; `appearance: base-select` sí deja diseñarlo, pero Firefox todavía no lo soporta. Baymard: los desplegables son mala elección con pocas opciones (menos de 5); el 55 % de los usuarios abría los desplegables opcionales sólo para ver qué había. Con botones, todas las opciones y la pregunta están a la vista y se elige con un toque. Lo opcional (etapa y espacio) pasa al paso 3, así el paso 2 sólo pide lo obligatorio. El mensaje de WhatsApp sale igual. Pasos en el celu: se quedan; Baymard dice que lo que define el abandono es cuánto se pide en cada paso, no la cantidad de pasos.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

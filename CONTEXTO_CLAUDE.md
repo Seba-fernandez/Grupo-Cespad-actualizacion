@@ -5,8 +5,9 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 
 ---
 
-## 0. Estado actual (leer primero) — actualizado 2026-12-15
+## 0. Estado actual (leer primero) — actualizado 2026-12-16
 
+- **Integración (2026-12-16, rama `integracion-qa`, sobre ronda 9):** el rediseño cerró; ahora se corrige e integra encima, sin rehacer lo aprobado. Comparativa en una sola tabla con franja (§2.40), menú del celu acoplado con barrido y brillo holográfico en los botones (§2.41), formulario con opciones a la vista (§2.42). Pasa a `rediseno-visual` sólo con el sí de Sebas.
 - **Rama de trabajo:** `rediseno-visual` (bloques 12 a 18b y fase 3). `main` es lo
   publicado. El merge lo decide Sebas.
 - **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fases 1
