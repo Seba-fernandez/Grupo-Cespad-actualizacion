@@ -2214,7 +2214,13 @@ function initCancha(section) {
   const marca = $('.hero .hero-brand');
   if (!marca) return;
   const avisar = (animado) => document.dispatchEvent(new CustomEvent('cespad:hero', { detail: { animado } }));
-  const mostrar = () => { marca.classList.add('dia-listo'); avisar(false); };
+  // Sin barrido: el hero entra igual en orden, con el fundido escalonado del CSS
+  // crítico (.hero-suave). Con "reducir movimiento" ese CSS no aplica.
+  const mostrar = () => {
+    marca.classList.add('dia-listo');
+    marca.closest('.hero')?.classList.add('hero-suave');
+    avisar(false);
+  };
   // Sin "scripting" el CSS no la ocultó: no hay aparición que hacer.
   if (REDUCED_MOTION || !document.fonts ||
       !window.matchMedia('(scripting: enabled)').matches) { mostrar(); return; }

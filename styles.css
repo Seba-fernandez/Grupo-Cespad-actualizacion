@@ -5709,6 +5709,21 @@ button {
   .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
     animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
   }
+
+  /* Integración ronda 3 (espejo del crítico): entrada escalonada y suave
+     cuando no hay barrido. Los --hero-d están en el CSS crítico. */
+  .hero:not(.hero-listo) .hero-brand:not(.dia-listo),
+  .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+    animation: hero-sube 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--dia-espera) + var(--hero-d, 0s)) both;
+  }
+
+  .hero.hero-suave :is(.hero-brand, .hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+    animation: hero-sube 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--hero-d, 0s) both;
+  }
+}
+
+@keyframes hero-sube {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
 }
 
 @keyframes dia-respaldo {
@@ -6621,10 +6636,17 @@ main > [tabindex="-1"]:focus {
     color: var(--color-text-muted);
   }
 
-  /* En tarjetas angostas el rótulo va arriba y los círculos debajo. */
+  /* El rótulo siempre arriba y los círculos debajo, en todas las tarjetas
+     (antes pádel, con 4 colores, bajaba de renglón y tenis no: cada tarjeta
+     tenía otra forma). */
   .deporte-colores {
     flex-wrap: wrap;
-    row-gap: var(--space-4);
+    justify-content: flex-start;
+    row-gap: var(--space-8);
+  }
+
+  .deporte-colores-label {
+    flex-basis: 100%;
   }
 
   .deportes .deporte-detail-body > .btn {
@@ -6659,3 +6681,121 @@ main > [tabindex="-1"]:focus {
 .liviano .deportes-tabs { background: rgba(10, 14, 8, 0.88); }
 .liviano .por-que-item { background: rgba(15, 20, 12, 0.92); }
 .liviano .insumos-panel { background: rgba(14, 19, 11, 0.92); }
+
+/* ============================================================
+   Integración, ronda 3 (2026-12-16, DECISIONES §2.45).
+   Deportes en celu y tablet: cartas apiladas. Cada tarjeta ocupa el ancho
+   del contenido, centrada (antes medía 36 px menos para dejar asomar la
+   siguiente y quedaba corrida). La siguiente espera escondida detrás, más
+   chica; al deslizar sale de atrás con un desenfoque corto, un filo de
+   aberración cromática y una leve torsión, y la que se va se achica hacia
+   la izquierda con los mismos efectos. Lo mueve el scroll de la pista
+   (animation-timeline: view(x)), no JS: el dedo sigue siendo nativo y los
+   tabs siguen igual. Sin soporte o con "reducir movimiento": pasan de
+   costado, una por vez.
+   ============================================================ */
+@media (max-width: 991px) {
+  .deportes-panel { --asomo: 0px; }
+
+  .con-pista .deportes-card {
+    grid-auto-columns: 100%;
+  }
+
+  .con-pista .deportes-tabs {
+    width: 100%;
+  }
+}
+
+@supports (animation-timeline: view(x)) {
+  @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
+    .con-pista .deportes-card > .deporte-detail {
+      position: relative;
+      z-index: 3;
+      transform-origin: 50% 50%;
+      animation: dep-pila linear both;
+      animation-timeline: view(x);
+    }
+
+    .liviano .con-pista .deportes-card > .deporte-detail {
+      animation-name: dep-pila-liviana;
+    }
+
+    /* Filo de aberración cromática: un borde rosa a un lado y celeste al
+       otro, pintado una sola vez; sólo se anima su opacidad (compositor).
+       Con drop-shadow en el filtro el gesto caía a un tercio de cuadros en
+       un celu lento. */
+    .con-pista .deportes-card > .deporte-detail::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow: inset 3px 0 0 rgba(255, 60, 140, 0.55), inset -3px 0 0 rgba(60, 210, 255, 0.55);
+      opacity: 0;
+      animation: dep-filo linear both;
+      animation-timeline: view(x);
+    }
+
+    .liviano .con-pista .deportes-card > .deporte-detail::after {
+      content: none;
+    }
+  }
+}
+
+@keyframes dep-filo {
+  entry 0% { opacity: 1; }
+  entry 100%, exit 0% { opacity: 0; }
+  exit 100% { opacity: 1; }
+}
+
+/* La que entra arranca escondida detrás de la actual (un ancho más el
+   espacio entre tarjetas hacia la izquierda) y se arma en el lugar; la que
+   sale se achica hacia la izquierda. z-index sube y baja en el medio del
+   gesto: la que se va queda arriba hasta la mitad. */
+@keyframes dep-pila {
+  entry 0% {
+    z-index: 1;
+    opacity: 0.55;
+    transform: perspective(900px) translateX(calc(-100% - var(--container-pad))) rotateY(-9deg) scale(0.86);
+    filter: blur(4px);
+  }
+  entry 100% {
+    z-index: 3;
+    opacity: 1;
+    transform: perspective(900px) translateX(0) rotateY(0deg) scale(1);
+    filter: blur(0);
+  }
+  exit 0% {
+    z-index: 3;
+    opacity: 1;
+    transform: perspective(900px) translateX(0) rotateY(0deg) scale(1);
+    filter: blur(0);
+  }
+  exit 100% {
+    z-index: 1;
+    opacity: 0;
+    transform: perspective(900px) translateX(18%) rotateY(9deg) scale(0.86);
+    filter: blur(4px);
+  }
+}
+
+/* Equipo modesto: el mismo apilado sin filtros (sólo transform y opacity,
+   que hace el compositor). */
+@keyframes dep-pila-liviana {
+  entry 0% {
+    z-index: 1;
+    opacity: 0.55;
+    transform: translateX(calc(-100% - var(--container-pad))) scale(0.86);
+  }
+  entry 100%, exit 0% {
+    z-index: 3;
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  exit 100% {
+    z-index: 1;
+    opacity: 0;
+    transform: translateX(18%) scale(0.86);
+  }
+}

@@ -87,7 +87,9 @@
     @font-face {
       font-family: 'Titulos Respaldo';
       src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
-      font-style: italic;
+      /* Sin font-style: así el navegador la inclina (itálica sintética) y la
+         letra de respaldo ya tiene la misma forma que la final; declarada
+         itálica se veía derecha y cambiaba de forma al llegar la fuente. */
       size-adjust: 58.7%;
       ascent-override: 153.4%;
       descent-override: 51.1%;
@@ -529,6 +531,14 @@
       transition: flex-grow var(--transition-slow);
     }
 
+    /* Color medio de cada foto: en una red lenta la franja ya tiene su tono
+       antes de que llegue la foto, en vez de un hueco negro. */
+    .sport-panel { background-color: #39404a; }
+    .sport-panel:nth-child(2) { background-color: #a74a2f; }
+    .sport-panel:nth-child(3) { background-color: #475e2f; }
+    .sport-panel:nth-child(4) { background-color: #355e29; }
+    .sport-panel:nth-child(5) { background-color: #0b5dc9; }
+
     .sport-panel-img {
       position: absolute;
       inset: 0;
@@ -727,7 +737,7 @@
       font-style: italic;
       font-weight: 800;
       font-size: clamp(0.95rem, 3.4vw, 1.6rem);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
       color: var(--color-white);
       white-space: nowrap;
@@ -837,7 +847,38 @@
       .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
         animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
       }
+
+      /* Integración ronda 3: sin barrido (fuente lenta, celu lento o sin
+         main.js) el hero no aparece de golpe: entra en el mismo orden que la
+         secuencia animada, de arriba hacia abajo, con un fundido y 10 px de
+         subida. Sólo opacity y transform, que no relayoutean. */
+      .hero:not(.hero-listo) .hero-brand:not(.dia-listo),
+      .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+        animation: hero-sube 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--dia-espera) + var(--hero-d, 0s)) both;
+      }
+
+      .hero.hero-suave :is(.hero-brand, .hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+        animation: hero-sube 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--hero-d, 0s) both;
+      }
+
+      .hero .hero-kicker { --hero-d: 0.12s; }
+      .hero .hero-subtitle { --hero-d: 0.24s; }
+      .hero .hero-content .btn { --hero-d: 0.38s; }
+      .hero .sport-panel-content { --hero-d: 0.5s; }
+      .hero .sport-panel:nth-child(2) .sport-panel-content { --hero-d: 0.56s; }
+      .hero .sport-panel:nth-child(3) .sport-panel-content { --hero-d: 0.62s; }
+      .hero .sport-panel:nth-child(4) .sport-panel-content { --hero-d: 0.68s; }
+      .hero .sport-panel:nth-child(5) .sport-panel-content { --hero-d: 0.74s; }
+      .hero .scroll-arrow .icon { --hero-d: 0.9s; }
     }
+
+    @keyframes hero-sube {
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    }
+
+    /* El brillo de los botones se suma por JS; si styles.css todavía no
+       llegó, no tiene que empujar el texto del botón. */
+    .holo { position: absolute; inset: 0; pointer-events: none; }
 
     @keyframes dia-respaldo {
       from { opacity: 0; }
@@ -952,9 +993,18 @@
     }
 
     .btn--primary {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       background-color: var(--color-accent);
       color: #0e1410;
-      border-color: var(--color-accent);
+      border: 0;
+    }
+
+    /* Igual que styles.css: sin esto el botón cambiaba de esquina y de
+       ancho cuando llegaba la hoja completa. */
+    @supports (corner-shape: squircle) {
+      .btn { border-radius: 1.125rem; corner-shape: squircle; }
     }
 
     .btn--primary:hover,
@@ -1026,9 +1076,6 @@
         padding-bottom: 5.75rem;
       }
 
-      .sport-panel-label {
-        letter-spacing: 0.03em;
-      }
     }
   </style>
 

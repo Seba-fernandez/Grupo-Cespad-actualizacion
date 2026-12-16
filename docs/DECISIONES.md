@@ -831,6 +831,14 @@ Pedido de Sebas después de ver la vista previa. Va sobre la ronda 9, sin rehace
 - **Equipos modestos:** `html.liviano` (ahorro de datos, 2 núcleos o menos, 2 GB o menos, o 4 núcleos con 3 GB o menos) apaga el filtro y las chispas del comparador y los desenfoques de fondo, con los mismos fondos opacos que ya existían para navegadores sin `backdrop-filter`. Sin `clip-path: path()` el corte del comparador va recto con `inset()`.
 - **Medido:** con el procesador 6 veces más lento, 60 fps (normal) y 58,9 fps (liviano) scrolleando toda la página a 375 px, sin errores. Pruebas, desborde y métricas igual que en §2.43 (CLS 0, LCP mediana 356 ms celu y 340 ms compu).
 
+### 2.45 Integración, ronda 3: medidas, arranque del hero y cartas apiladas (2026-12-16)
+
+- **Medido con guías** (izquierda y derecha de cada bloque, de 375 a 1440 px): todo centrado salvo la tarjeta de Deportes en celu, corrida 36 px por el asomo de la siguiente. En compu conviven tres anchos a propósito: 1104 px el contenido general, 1344 px Deportes (§ bloque 5, aprobado) y 1264 px la comparativa (tabla ancha). Se dejan.
+- **Hero sin cambio de forma:** el CSS crítico ahora coincide con styles.css en el botón (sin borde, mismas esquinas y squircle) y en el espaciado de los rótulos de deportes. El brillo `.holo` ya no empuja el texto si styles.css llega tarde. La letra de respaldo de títulos deja de declararse itálica: el navegador la inclina y la forma no cambia al llegar Sofia Sans.
+- **Arranque en celus lentos:** sin barrido (fuente lenta o main.js tarde), el hero entra en orden de arriba hacia abajo con fundido y 10 px de subida (`hero-sube`, `--hero-d`), en vez de todo junto. Cada franja del hero tiene de fondo el color medio de su foto, sin huecos negros mientras cargan.
+- **Deportes en celu y tablet, cartas apiladas:** tarjeta a todo el ancho del contenido; la siguiente espera escondida detrás, más chica, y sale con desenfoque de 4 px, un filo rosa y celeste (aberración) y una torsión leve; la que se va se achica hacia la izquierda. Lo mueve el scroll nativo de la pista con `animation-timeline: view(x)`. El filo es un borde pintado una vez con opacidad animada: con `drop-shadow` en el filtro caía a 25 fps con el procesador 6 veces más lento; así da 40 fps (antes de esta ronda, 36). `html.liviano` usa la versión sin filtros. Sin soporte o con "reducir movimiento" pasan de costado.
+- **Colores de césped:** rótulo siempre arriba y círculos debajo, igual en todas las tarjetas.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
