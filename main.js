@@ -1005,7 +1005,7 @@ function initCancha(section) {
   // --- La pista manda: scroll -> estado --------------------------------
   // destino >= 0 mientras corre un scroll pedido por un tab: el estado ya
   // es el del destino y no se pisa con los deportes por los que pasa.
-  let destino = -1, cuadro = 0, quieto = 0;
+  let destino = -1, destinoHasta = 0, cuadro = 0, quieto = 0;
   function alScroll() {
     cuadro = 0;
     // Cambió el ancho (rotar, cruzar 992 px) y todavía no se volvió a medir:
@@ -1020,6 +1020,15 @@ function initCancha(section) {
   function asentar() {
     clearTimeout(quieto);
     if (pista.clientWidth !== anchoMedido) return;
+    // Integración (2026-12-16): con flechas rápidas, el scroll suave anterior
+    // termina (o se corta) a mitad de camino y este asentar marcaba el deporte
+    // intermedio: el tab elegido volvía atrás (prueba de teclado en 1440 px).
+    // Mientras el scroll pedido no llegó, se espera; a los 900 ms se suelta.
+    if (destino >= 0 && Math.abs(pista.scrollLeft - paradas[destino]) >= 2 &&
+        performance.now() < destinoHasta && !pista.classList.contains('arrastrando')) {
+      quieto = setTimeout(asentar, 120);
+      return;
+    }
     destino = -1;
     pista.classList.remove('arrastrando');
     const p = progreso();
@@ -1037,6 +1046,7 @@ function initCancha(section) {
     marcar(i);
     if (salto === 0 || Math.abs(pista.scrollLeft - paradas[i]) < 1) return;
     destino = i;
+    destinoHasta = performance.now() + 900;
     if (suave && salto === 1 && !REDUCED_MOTION) {
       pista.scrollTo({ left: paradas[i], behavior: 'smooth' });
       return;

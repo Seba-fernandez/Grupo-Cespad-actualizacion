@@ -19,7 +19,8 @@ PUERTO_RAMA = 8101
 PUERTO_MAIN = 8102
 ANCHOS = [375, 390, 820, 1280, 1440]
 ALTOS = {375: 667, 390: 844, 820: 1180, 1280: 720, 1440: 900}
-CHROMIUM = "/opt/pw-browsers/chromium"
+# CESPAD_CHROMIUM: otro Chromium (por ejemplo el de @sparticuz/chromium en una sesión en la nube).
+CHROMIUM = os.environ.get("CESPAD_CHROMIUM", "/opt/pw-browsers/chromium")
 WHATSAPP = "5491131496374"
 
 
@@ -58,7 +59,7 @@ def sitios(ref_main="origin/main"):
 
 def navegador(pw):
     ruta = CHROMIUM if os.path.exists(CHROMIUM) else None
-    return pw.chromium.launch(executable_path=ruta)
+    return pw.chromium.launch(executable_path=ruta, args=["--no-sandbox", "--disable-dev-shm-usage"] if os.environ.get("CESPAD_CHROMIUM") else [])
 
 
 def contexto(browser, ancho, escala=1, **extra):

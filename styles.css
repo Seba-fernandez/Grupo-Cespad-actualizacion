@@ -5108,7 +5108,10 @@ button {
 .form-fila--opciones { grid-template-columns: minmax(0, 1fr) !important; align-items: start; }
 .form-opciones { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .form-opcion { position: relative; display: inline-flex; max-width: 100%; }
-.form-opcion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.form-opcion input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* El campo con foco nunca queda tapado por el header fijo ni por el pie pegado
+   del formulario en el celu (WCAG 2.2, 2.4.11). */
+#contact-form :is(.form-input, .form-opcion) { scroll-margin-block: calc(var(--header-h) + var(--space-16)) 6.5rem; }
 .form-opcion span {
   display: inline-flex;
   align-items: center;
@@ -5127,6 +5130,12 @@ button {
 .form-opcion input:focus-visible + span { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .form-opcion input:active + span { scale: 0.97; }
 .form-opciones.is-invalid .form-opcion input:not(:checked) + span { border-color: var(--color-error); }
+/* Celu chico: más opciones por renglón (mismo alto táctil de 44 px), así el
+   paso 2 entra casi entero en 375 × 667. */
+@media (max-width: 420px) {
+  .form-opciones { gap: 6px; }
+  .form-opcion span { padding-inline: var(--space-12); font-size: 0.9375rem; }
+}
 
 .form-error:empty {
   min-height: 0;

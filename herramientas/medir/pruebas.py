@@ -15,31 +15,62 @@ import comun
 CAPTURAR_OPEN = "window.__abierto = null; window.open = (u) => { window.__abierto = u; return {}; };"
 
 
+def _elegir(page, campo, n):
+    """Elige la opción n de un campo: <select> (main) u opciones a la vista (§2.42)."""
+    if page.locator(f"select#{campo}").count():
+        page.select_option(f"#{campo}", index=n)
+    else:
+        page.locator(f"#{campo} input").nth(n - 1).check()
+
+
+def _marcados(page):
+    return page.locator("#contact-form [aria-invalid=true]").count()
+
+
 def formulario(page):
     page.add_init_script(CAPTURAR_OPEN)
     page.reload(wait_until="load")
     form = page.locator("#contact-form")
     form.scroll_into_view_if_needed()
-    # 1) Vacío: tienen que aparecer los 4 errores y no abrirse WhatsApp.
-    form.locator("button[type=submit]").click()
-    page.wait_for_timeout(500)
-    invalidos = page.locator("#contact-form [aria-invalid=true]").count()
-    if invalidos != 4 or page.evaluate("window.__abierto"):
-        return False, f"envío vacío: {invalidos} campos marcados (esperaba 4)"
+    siguiente = form.locator("[data-form-siguiente]")
+    enviar = form.locator("button[type=submit]")
+    deporte = "Pádel" if page.locator("select#deporte").count() else None
+    if siguiente.count() and siguiente.is_visible():
+        # Celu, de a un paso (§2.27): cada paso vacío marca sus 2 obligatorios y no avanza.
+        siguiente.click(); page.wait_for_timeout(400)
+        if _marcados(page) != 2:
+            return False, f"paso 1 vacío: {_marcados(page)} marcados (esperaba 2)"
+        page.fill("#nombre", "Prueba Medición"); page.fill("#ciudad", "Córdoba")
+        siguiente.click(); page.wait_for_timeout(500)
+        siguiente.click(); page.wait_for_timeout(400)
+        if _marcados(page) != 2:
+            return False, f"paso 2 vacío: {_marcados(page)} marcados (esperaba 2)"
+        _elegir(page, "deporte", 2); _elegir(page, "proyecto", 1)
+        if _marcados(page) != 0:
+            return False, "elegir una opción no limpió el error"
+        siguiente.click(); page.wait_for_timeout(500)
+        if not enviar.is_visible():
+            return False, "no llegó al paso 3"
+    else:
+        # 1) Vacío: tienen que aparecer los 4 errores y no abrirse WhatsApp.
+        enviar.click()
+        page.wait_for_timeout(500)
+        if _marcados(page) != 4 or page.evaluate("window.__abierto"):
+            return False, f"envío vacío: {_marcados(page)} campos marcados (esperaba 4)"
+        page.fill("#nombre", "Prueba Medición")
+        page.fill("#ciudad", "Córdoba")
+        _elegir(page, "deporte", 2)
+        _elegir(page, "proyecto", 1)
     # 2) Completo: arma el link con el número y los datos.
-    page.fill("#nombre", "Prueba Medición")
-    page.fill("#ciudad", "Córdoba")
-    page.locator("#deporte input").nth(2).check()
-    page.locator("#proyecto input").nth(1).check()
     page.fill("#mensaje", "Mensaje de prueba")
-    form.locator("button[type=submit]").click()
+    enviar.click()
     page.wait_for_timeout(300)
     url = page.evaluate("window.__abierto")
     if not url:
         return False, "no se abrió WhatsApp"
     q = parse_qs(urlparse(url).query)
     texto = q.get("text", [""])[0]
-    faltan = [v for v in ("Prueba Medición", "Córdoba", "Mensaje de prueba") if v not in texto]
+    faltan = [v for v in ("Prueba Medición", "Córdoba", "Mensaje de prueba", "Pádel", "Club / complejo deportivo") if v not in texto]
     if q.get("phone", [""])[0] != comun.WHATSAPP or faltan:
         return False, f"link mal armado: phone={q.get('phone')} faltan={faltan}"
     return True, f"{urlparse(url).netloc} · phone {comun.WHATSAPP} · datos ok"

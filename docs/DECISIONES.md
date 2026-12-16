@@ -809,6 +809,15 @@ El panel deja de ocupar todo el ancho: es una tarjeta debajo del botón, del anc
 
 Los tres `<select>` pasan a botones de opción (radios nativos con forma de botón). El desplegable nativo lo dibuja el navegador y el sistema: en el celu abre la rueda o la lista del sistema, sin la pregunta, y ese estilo no se puede cambiar; `appearance: base-select` sí deja diseñarlo, pero Firefox todavía no lo soporta. Baymard: los desplegables son mala elección con pocas opciones (menos de 5); el 55 % de los usuarios abría los desplegables opcionales sólo para ver qué había. Con botones, todas las opciones y la pregunta están a la vista y se elige con un toque. Lo opcional (etapa y espacio) pasa al paso 3, así el paso 2 sólo pide lo obligatorio. El mensaje de WhatsApp sale igual. Pasos en el celu: se quedan; Baymard dice que lo que define el abandono es cuánto se pide en cada paso, no la cantidad de pasos.
 
+### 2.43 Integración: pruebas con Chromium y errores corregidos (2026-12-16)
+
+Corrida completa de `herramientas/medir/` con un Chromium en la nube (`CESPAD_CHROMIUM`, sí de Sebas). Resultado de la rama contra `main`: pruebas en verde en 390 y 1440 px; sin desborde de 375 a 1440 px; CLS 0 en celu y compu (main: 0,061 en compu); LCP mediano 396 ms celu y 304 ms compu; 60 fps al scrollear.
+
+- **Tabs de Deportes con teclado en compu (venía de la ronda 9):** con flechas seguidas, el scroll suave anterior terminaba a mitad de camino y marcaba el deporte intermedio; el tab elegido volvía atrás. Ahora se espera a que llegue el scroll pedido (con un tope de 900 ms).
+- **Opciones del formulario:** el texto del botón tapaba al radio para los clics directos; el radio va encima. Los campos con foco ya no quedan tapados por el header ni por el pie pegado del celu (WCAG 2.2, 2.4.11). En celus de hasta 420 px las opciones son un poco más compactas, siempre con 44 px de alto.
+- **Prueba del formulario:** se actualizó a los pasos del celu y a las opciones a la vista; ahora también revisa que cada paso vacío marque sus obligatorios y que el mensaje lleve deporte y tipo de proyecto.
+- **Sin cambio:** "Pedí tu presupuesto sin cargo" en 3 renglones en compu es igual que en la ronda 9. El 404 de `/_vercel/insights/script.js` sólo pasa en el servidor local.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
