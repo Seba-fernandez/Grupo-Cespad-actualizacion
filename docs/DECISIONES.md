@@ -864,7 +864,7 @@ Sebas eligió seguir con el diseño; el contenido real queda para Marcelo.
 Rama `revision-integral` desde `rediseno-visual` c2936b7. Pedido de Sebas: en el celu el formulario "se alarga mucho el final y se separa el botón".
 - Causa: `.form--pasos` tenía `min-height` de una pantalla (100svh menos el header), así que en el paso 1 (dos campos) quedaban unos 380 px vacíos entre los campos y "Siguiente".
 - Cambio: sin alto mínimo. El botón queda justo debajo de los campos; si el paso es más alto que la pantalla (paso 2 a 375 px), el pie sigue pegado abajo con `sticky`.
-- Costo: el botón ya no está siempre a la misma altura entre pasos. Se acepta: la proximidad entre campos y acción pesa más (Gestalt; Smashing, "Best Practices For Mobile Form Design").
+- Costo: el botón ya no está siempre a la misma altura entre pasos. Se acepta: lo que está cerca se lee como un mismo grupo, así que el botón pegado a los campos se entiende como "el siguiente paso de esto" (principio de proximidad, NN/g: https://www.nngroup.com/articles/gestalt-proximity/).
 - Verificado: pruebas.py OK en 390 y 1440; capturas de los 3 pasos en 375 y 390.
 - El resto de la revisión (comparativa, orden de las preguntas, secciones ocultas) está en el informe y espera la elección de Sebas.
 ---
