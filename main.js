@@ -1518,6 +1518,8 @@ function initCancha(section) {
     const vv = window.visualViewport;
     function asegurarVisible(el) {
       if (!activo || !el || !form.contains(el) || !el.matches(CAMPOS) || performance.now() < quietoHasta) return;
+      // Las opciones no abren teclado: moverlas al tocarlas haría perder el toque.
+      if (el.type === 'radio') return;
       // El grupo entero: rótulo, campo y mensaje de error.
       const r = (el.closest('.form-group') || el).getBoundingClientRect();
       const arriba = (vv ? vv.offsetTop : 0) + headerH() + 8;

@@ -4530,6 +4530,9 @@ button {
   transition: opacity 0.35s var(--ease-out);
 }
 .cmp.is-enganchado .cmp-capa--e::after { opacity: 1; }
+/* Con el telón enganchado, lo que queda de la estándar es tela: sin texto que asome. */
+.cmp-capa--e > * { transition: opacity 0.35s var(--ease-out); }
+.cmp.is-enganchado .cmp-capa--e > * { opacity: 0.12; }
 
 /* Marca de agua de la CESPAD en el borde derecho: lo que asoma al arranque. */
 .cmp-capa--c .cmp-filas::after {
