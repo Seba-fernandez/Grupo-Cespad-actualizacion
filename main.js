@@ -1742,7 +1742,9 @@ function initCancha(section) {
     const rc = comp.getBoundingClientRect();
     const rt = tirador.getBoundingClientRect();
     const yTirador = rt.top + rt.height / 2 - rc.top;
-    const dt = Math.min(3, ultimo ? (ahora - ultimo) / 16.667 : 1);
+    // Dos cuadros con la misma marca de tiempo darían dt = 0 y una curva NaN
+    // (la línea y el recorte dejaban de dibujarse): dt nunca baja de 1/4 de cuadro.
+    const dt = Math.max(0.25, Math.min(3, ultimo ? (ahora - ultimo) / 16.667 : 1));
     ultimo = ahora;
     const antes = pos * W;
     if (REDUCED_MOTION) { pos = objetivo; vel = 0; }
@@ -1754,6 +1756,7 @@ function initCancha(section) {
     const vx = (pos * W - antes) / dt;
     const curvaObj = Math.max(-1, Math.min(1, -vx / 30)) * CURVA_MAX * W;
     curva += (curvaObj - curva) * Math.min(1, 0.35 * dt);
+    if (!Number.isFinite(curva) || !Number.isFinite(pos)) { curva = 0; vel = 0; pos = limitar(objetivo); }
     pintar(yTirador);
     efectos(vx);
     soltarChispas(vx, H / 2);
