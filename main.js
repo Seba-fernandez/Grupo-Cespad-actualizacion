@@ -1065,6 +1065,12 @@ function initCancha(section) {
     indicador?.classList.add('viaja');
     pista.scrollTo({ left: paradas[i], behavior: 'instant' });
     if (!REDUCED_MOTION) {
+      // Toques seguidos en varios tabs: se cancelan los fundidos anteriores
+      // para que ninguno quede a medias encima de otro (bug de §2.49). Las
+      // animaciones del CSS (CSSAnimation) no se tocan.
+      details.forEach((d) => d.getAnimations().forEach((a) => {
+        if (!(window.CSSAnimation && a instanceof CSSAnimation)) a.cancel();
+      }));
       details[i].animate(
         [{ opacity: 0, transform: `translate3d(${lado * 24}px, 0, 0)` }, { opacity: 1, transform: 'none' }],
         { duration: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
@@ -1639,10 +1645,8 @@ function initCancha(section) {
   const riel = $('.cmp-riel', comp);
   const tirador = $('.cmp-tirador', comp);
   const lienzo = $('.cmp-chispas', comp);
+  const velo = $('.cmp-velo', comp);
   const ctx = lienzo?.getContext('2d');
-  const blur = $('#cmp-mov-blur');
-  const offR = $('#cmp-mov-r');
-  const offGB = $('#cmp-mov-gb');
   if (!capaE || !capaC || !riel || !tirador || !ctx) return;
 
   const fino = window.matchMedia('(pointer: fine)');
@@ -1655,7 +1659,7 @@ function initCancha(section) {
   let W = 0, H = 0, MIN = 0.1, MAX = 0.9;
   let objetivo = 0.5, pos = 0.5, vel = 0, curva = 0;
   let arrastrando = false, raf = 0, ultimo = 0, intro = true;
-  let filtroEn = null, filtroNivel = -1, valorAria = -1;
+  let valorAria = -1;
   const chispas = [];
 
   const limitar = (v) => Math.min(MAX, Math.max(MIN, v));
@@ -1695,6 +1699,7 @@ function initCancha(section) {
       ? `path('M ${W} 0 L ${xs} 0 Q ${cx} ${my} ${xs} ${H} L ${W} ${H} Z')`
       : `inset(0 0 0 ${xs}px)`;
     riel.style.transform = `translate3d(${xs}px, 0, 0)`;
+    if (velo) velo.style.transform = `translate3d(${xs}px, 0, 0)`;
     // El CSS esconde el texto CESPAD mientras sólo asoma una franja (no se
     // ven palabras cortadas) y lo va mostrando a medida que se abre.
     comp.style.setProperty('--cmp-pos', pos.toFixed(3));
@@ -1713,32 +1718,19 @@ function initCancha(section) {
     }
   }
 
-  // Filtro sólo en la capa que entra y sólo mientras se mueve (es caro). Escalonado
-  // en 6 niveles: no se reescribe el filtro en cada cuadro.
+  // Ronda 2026-12-16 (§2.49): el desenfoque ya no va sobre toda la capa CESPAD
+  // (se distorsionaba la sección entera al agarrar el tirador). Ahora es una
+  // franja angosta pegada a la línea (.cmp-velo, backdrop-filter) que sólo
+  // se enciende con la velocidad, más los filos de color dibujados en el
+  // lienzo junto a la línea. Fuera de la franja, el texto queda quieto y nítido.
+  let veloNivel = -1;
   function efectos(vx) {
-    const activo = !REDUCED_MOTION && !LIVIANO && blur && Math.abs(vx) > UMBRAL;
-    const nivel = activo ? Math.min(6, Math.ceil(Math.abs(vx) / 6)) : 0;
-    // Sólo en la capa de encima (CESPAD): con el filtro en la de abajo, Chrome
-    // la subía de plano y tapaba a la otra (visto en la vista previa).
-    const entra = capaC;
-    if (!nivel) {
-      if (filtroEn) { filtroEn.style.filter = ''; filtroEn = null; filtroNivel = -1; }
-      return;
-    }
-    if (filtroEn && filtroEn !== entra) filtroEn.style.filter = '';
-    if (nivel !== filtroNivel || filtroEn !== entra) {
-      const f = nivel / 6;
-      const desenf = fino.matches ? 10 : 6;
-      const dir = Math.sign(vx);
-      blur.setAttribute('stdDeviation', `${(desenf * f).toFixed(1)} 0`);
-      offR.setAttribute('dx', (6 * f * dir).toFixed(1));
-      offGB.setAttribute('dx', (-6 * f * dir).toFixed(1));
-      entra.style.filter = 'url(#cmp-mov)';
-      filtroEn = entra;
-      filtroNivel = nivel;
-    }
+    const activo = !REDUCED_MOTION && !LIVIANO && velo && Math.abs(vx) > UMBRAL;
+    const nivel = activo ? Math.min(6, Math.ceil(Math.abs(vx) / 5)) : 0;
+    if (nivel === veloNivel) return;
+    veloNivel = nivel;
+    if (velo) velo.style.opacity = (nivel / 6).toFixed(2);
   }
-
   function soltarChispas(vx, yMedio) {
     if (REDUCED_MOTION || LIVIANO || Math.abs(vx) < 2) return;
     const n = Math.min(fino.matches ? 6 : 3, Math.floor(Math.abs(vx) / 3));
@@ -1756,10 +1748,24 @@ function initCancha(section) {
     }
   }
 
-  // La línea de tiza va en el mismo lienzo que las chispas.
+  // La línea de tiza va en el mismo lienzo que las chispas. Con velocidad,
+  // dos filos de color a los lados de la línea (aberración sutil, sólo ahí).
+  let velLinea = 0;
   function dibujarLinea() {
     const x = pos * W;
     const c = REDUCED_MOTION ? 0 : curva;
+    const f = REDUCED_MOTION || LIVIANO ? 0 : Math.min(1, Math.abs(velLinea) / 24);
+    if (f > 0.05) {
+      const d = 2 + 4 * f;
+      ctx.save();
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.55 * f;
+      ctx.strokeStyle = 'rgb(255, 70, 150)';
+      ctx.beginPath(); ctx.moveTo(x - d, 0); ctx.quadraticCurveTo(x - d + c, H / 2, x - d, H); ctx.stroke();
+      ctx.strokeStyle = 'rgb(70, 210, 255)';
+      ctx.beginPath(); ctx.moveTo(x + d, 0); ctx.quadraticCurveTo(x + d + c, H / 2, x + d, H); ctx.stroke();
+      ctx.restore();
+    }
     ctx.save();
     ctx.strokeStyle = 'rgba(235, 235, 229, 0.92)';
     ctx.lineWidth = 3;
@@ -1809,6 +1815,7 @@ function initCancha(section) {
       pos = limitar(pos + (vel * dt) / W);
     }
     const vx = (pos * W - antes) / dt;
+    velLinea = vx;
     const curvaObj = Math.max(-1, Math.min(1, -vx / 30)) * CURVA_MAX * W;
     curva += (curvaObj - curva) * Math.min(1, 0.35 * dt);
     if (!Number.isFinite(curva) || !Number.isFinite(pos)) { curva = 0; vel = 0; pos = limitar(objetivo); }
@@ -1818,7 +1825,7 @@ function initCancha(section) {
     pintarChispas(dt);
     const quieto = Math.abs(objetivo - pos) * W < 0.3 && Math.abs(vel) < 0.05 && Math.abs(curva) < 0.3 && !chispas.length;
     if (quieto && !arrastrando) {
-      pos = objetivo; curva = 0; pintar(yTirador); efectos(0); ctx.clearRect(0, 0, W, H); dibujarLinea();
+      pos = objetivo; curva = 0; velLinea = 0; pintar(yTirador); efectos(0); ctx.clearRect(0, 0, W, H); dibujarLinea();
       raf = 0; ultimo = 0;
       return;
     }

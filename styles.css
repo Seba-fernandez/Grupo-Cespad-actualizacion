@@ -6991,3 +6991,110 @@ main > [tabindex="-1"]:focus {
   .cmp-capa--e :is(.cmp-cab, .cmp-t--e), .cmp-capa--c :is(.cmp-cab, .cmp-t--c) { opacity: 1; }
   .cmp-det { display: block; }
 }
+
+/* ============================================================
+   Deportes en celu y tablet: deslice lateral (2026-12-16, DECISIONES §2.49).
+   Reemplaza las cartas apiladas de §2.45. Pedido de Sebas: nada de baraja,
+   movimiento de costado con el dedo, sin borroso al tocar; la tarjeta que
+   se va, al llegar al borde izquierdo, se achica un poco, redondea apenas
+   más las esquinas y muestra un filo de aberración cromática sutil sólo en
+   ese tramo. La que entra llega limpia. Sin filtros (blur) en ningún
+   momento: eran lo que mareaba y lo que quedaba a medias al tocar varias
+   pestañas seguidas. Lo mueve el scroll nativo (view(x)).
+   ============================================================ */
+@supports (animation-timeline: view(x)) {
+  @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
+    .con-pista .deportes-card > .deporte-detail {
+      z-index: auto;
+      transform-origin: 100% 50%;
+      animation: dep-lateral linear both;
+      animation-timeline: view(x);
+    }
+
+    .liviano .con-pista .deportes-card > .deporte-detail {
+      animation-name: dep-lateral-liviana;
+    }
+
+    .con-pista .deportes-card > .deporte-detail::after {
+      animation: dep-filo-sale linear both;
+      animation-timeline: view(x);
+    }
+  }
+}
+
+@keyframes dep-lateral {
+  entry 0%, exit 0% {
+    opacity: 1;
+    transform: none;
+    border-radius: var(--radius-lg);
+  }
+  exit 100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+    border-radius: calc(var(--radius-lg) + 0.5rem);
+  }
+}
+
+@keyframes dep-lateral-liviana {
+  entry 0%, exit 0% { opacity: 1; transform: none; }
+  exit 100% { opacity: 0.55; transform: scale(0.9); }
+}
+
+/* El filo aparece apenas la tarjeta empieza a irse y se apaga antes de
+   salir del todo: un destello, no un estado. */
+@keyframes dep-filo-sale {
+  entry 0%, exit 0% { opacity: 0; }
+  exit 30% { opacity: 0.75; }
+  exit 100% { opacity: 0.2; }
+}
+
+/* Comparativa, ronda 2026-12-16 (DECISIONES §2.49).
+   1) Desenfoque sólo junto a la franja: una banda angosta que sigue a la
+      línea y desenfoca lo que tiene detrás (backdrop-filter), con los bordes
+      esfumados; su opacidad la sube la velocidad (main.js). Antes el filtro
+      iba sobre toda la capa CESPAD y la sección entera se distorsionaba.
+   2) Titulares con la letra de los botones (Sofia Sans Extra Condensed,
+      itálica, 800, mayúsculas) y dos renglones reservados en el celu: todas
+      las celdas miden lo mismo y la tabla se lee pareja. */
+.cmp-velo {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 4.5rem;
+  margin-left: -2.25rem;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(5px) saturate(1.3);
+  backdrop-filter: blur(5px) saturate(1.3);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  transition: opacity 0.18s linear;
+  will-change: transform, opacity;
+}
+.liviano .cmp-velo { display: none; }
+@media (prefers-reduced-motion: reduce) { .cmp-velo { display: none; } }
+@media (scripting: none) { .cmp-velo { display: none; } }
+
+.cmp-tt {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.02;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.cmp-t { align-items: center; }
+@media (max-width: 767px) {
+  .cmp-tt { min-height: 2.04em; display: flex; align-items: center; }
+}
+@media (min-width: 768px) {
+  .cmp-t { align-items: flex-start; }
+  .cmp-tt { font-size: 1.6rem; }
+  .cmp-marca { margin-top: 0.1rem; }
+}
+@media (min-width: 992px) {
+  .cmp-tt { font-size: clamp(1.6rem, 2vw, 2rem); }
+}

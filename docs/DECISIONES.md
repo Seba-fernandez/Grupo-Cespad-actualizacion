@@ -878,6 +878,14 @@ Sebas eligió "Comparativa A y orden nuevo" del informe de revisión integral.
 - **Formulario en el celu:** paso 1 tipo de cancha y de proyecto (se tocan), paso 2 opcional, paso 3 nombre y ciudad con "Enviar consulta por WhatsApp". Se mueve el nodo (no CSS order) para que teclado y lector sigan el orden visible; en tablet y compu queda "Tus datos" primero. Enter en Ciudad envía (`enterkeyhint="send"`). Fuente: Venture Harbour (casos propios, sin estudio controlado).
 - **pruebas.py:** reconoce los dos órdenes del formulario en el celu.
 - Verificado: pruebas.py OK en 390 y 1440 (rama y main); layout sin desborde 375–1440; axe 0 en 390 y sólo el falso positivo de siempre en 1440 (§2.47).
+
+### 2.49 Comparativa más pareja, Deportes de costado y pruebas para romper la web (2026-12-16)
+Rama `ronda-comparativa-deportes` desde `rediseno-visual` cd75978. Pedido de Sebas: que la comparativa no se distorsione entera al agarrar el tirador, ítems más parejos con la letra de los botones, Deportes sin baraja y el bug de tocar varias pestañas.
+- **Pruebas para romper:** ráfaga de 7 toques en pestañas cada 35 ms, flechas rápidas, cambio de ancho a mitad de camino (390 → 820 → 390), arrastre a medias del comparador. El solapado borroso salía de las cartas apiladas: la siguiente quedaba detrás al 55 % y con blur, y si el scroll no terminaba justo en la parada quedaba a medio camino; además cada salto lejano sumaba un fundido (WAAPI) sin cancelar el anterior.
+- **Deportes:** deslice lateral con scroll nativo. La tarjeta que se va se achica a 0,9, baja a 0,55 de opacidad y redondea 8 px más; el filo de aberración aparece al empezar a irse (pico al 30 % de la salida) y se apaga. La que entra llega limpia. Sin `filter: blur` en ningún momento. Los fundidos de salto lejano se cancelan antes de empezar otro.
+- **Comparativa:** el desenfoque ya no va sobre toda la capa CESPAD: una banda de 72 px que sigue a la línea (`.cmp-velo`, `backdrop-filter`, bordes esfumados) se enciende con la velocidad, y el lienzo dibuja dos filos de color junto a la línea. Se sacó el filtro SVG de la capa. Titulares con la letra de los botones (Sofia Sans Extra Condensed itálica 800, mayúsculas) y dos renglones reservados en el celu para que todas las celdas midan igual.
+- **Medido:** pruebas.py OK; sin desborde 375–1440; CLS 0; LCP 356/380 ms; 60 fps al bajar la página. Deslice de Deportes con CPU ×6: 26 fps, igual que las cartas apiladas con el mismo método; sacar el redondeo animado sólo sube a 28, así que queda (lo pidió Sebas).
+- **Pendiente de decisión:** qué hace el deslizador en compu, donde ya se ven las dos columnas.
 ---
 
 ## 4. Lo que sigue (fases del plan)
