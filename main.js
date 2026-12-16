@@ -1637,6 +1637,8 @@ function initCancha(section) {
   }
 
   function pintar(yTirador) {
+    if (!Number.isFinite(pos)) pos = limitar(objetivo);
+    if (!Number.isFinite(curva)) curva = 0;
     const x = pos * W;
     const c = REDUCED_MOTION ? 0 : curva;
     const my = H / 2;
@@ -1738,6 +1740,7 @@ function initCancha(section) {
   }
 
   function cuadro(ahora) {
+    if (!W || !H) { raf = 0; ultimo = 0; return; } // sin medidas todavía: sin cuentas que den NaN
     // Lecturas primero (una por cuadro), escrituras después.
     const rc = comp.getBoundingClientRect();
     const rt = tirador.getBoundingClientRect();
