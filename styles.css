@@ -6859,3 +6859,135 @@ main > [tabindex="-1"]:focus {
       radial-gradient(ellipse 78% 30% at 50% 50%, rgba(0, 0, 0, 0.06) 0, rgba(0, 0, 0, 0.06) 62%, #000 100%);
   }
 }
+
+/* ============================================================
+   Comparativa A (revisión integral, 2026-12-16, DECISIONES §2.48)
+   Pedido de Sebas: que se entienda de un pantallazo, con símbolos y
+   disposición audaz en vez de explicaciones, y que el tirador se
+   entienda solo. Fuentes: NN/g (tablas comparativas: evitar oraciones
+   enteras, columnas por opción) y Baymard (tiradores con flechas
+   opuestas). Arranca a la mitad: estándar a la izquierda y CESPAD a la
+   derecha, como una tabla de dos columnas. Cada celda: marca (cruz o
+   tilde en un círculo lleno), titular corto y, en tablet y compu, el
+   detalle. El rótulo de la fila va centrado sobre la línea, igual en
+   las dos capas, así queda partido: mitad gris, mitad lima.
+   ============================================================ */
+.cmp {
+  --cmp-tir: 4rem;
+  --cmp-gap: 1.25rem;
+}
+.cmp-capa--c { clip-path: inset(0 0 0 50%); }
+.cmp-riel { left: 50%; }
+
+/* Encabezado: una columna por cancha. */
+.cmp-cab {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(2 * var(--cmp-gap));
+  font-size: clamp(1.35rem, 6vw, 2.75rem);
+  white-space: normal;
+}
+.cmp-cab > span { grid-area: auto; }
+.cmp-cab-e { grid-column: 1; }
+.cmp-cab-c { grid-column: 2; margin-left: 0; }
+
+/* Rótulo: el ícono va centrado sobre la línea y queda partido (mitad
+   contorno gris, mitad lleno lima); el nombre va a su izquierda, del mismo
+   color en las dos capas, así la línea no lo parte en dos colores. */
+.cmp-rot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+.cmp-rot .cmp-ico { grid-column: 2; grid-row: 1; }
+.cmp-capa--e .cmp-rot, .cmp-capa--c .cmp-rot { margin-left: 0; color: var(--color-tiza); justify-items: end; }
+.cmp-rot .cmp-ico { justify-self: center; }
+.cmp-capa--c .cmp-ico { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-bg); }
+.cmp-capa--e .cmp-ico { border-color: var(--color-gris-tit); color: var(--color-gris-tit); }
+
+/* Dos columnas: cada capa muestra la suya; la ajena sigue invisible. */
+.cmp-txts {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(2 * var(--cmp-gap));
+}
+.cmp-t { grid-area: auto; max-width: none; gap: var(--space-8); }
+.cmp-t--e { grid-column: 1; margin-right: 0; }
+.cmp-t--c { grid-column: 2; margin-left: 0; }
+
+/* Cruz y tilde dentro de un círculo lleno: son los que hablan. */
+.cmp-marca {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0;
+  padding: 0.3rem;
+  border-radius: 50%;
+  stroke-width: 3.2;
+}
+.cmp-t--e .cmp-marca { background: var(--color-oxido); color: var(--color-white); }
+.cmp-t--c .cmp-marca { background: var(--color-accent); color: var(--color-bg); }
+
+.cmp-tx { display: grid; gap: var(--space-4); }
+.cmp-tt {
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.cmp-t--e .cmp-tt { color: var(--color-gris-txt); }
+.cmp-t--c .cmp-tt { color: var(--color-white); }
+.cmp-det { font-size: var(--text-sm); line-height: 1.45; opacity: 0.78; }
+/* En el celu la columna mide unos 150 px: alcanza el titular. */
+@media (max-width: 767px) {
+  .cmp-det { display: none; }
+}
+@media (min-width: 992px) {
+  /* En compu el título grande de arriba ya parte la pantalla en las dos
+     canchas, alineado con la tabla: el encabezado repetido sobra a la
+     vista, pero queda para lectores de pantalla (orden de títulos). */
+  .cmp-cab { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cmp-tt { font-size: var(--text-lg); }
+  .cmp-det { font-size: var(--text-md); }
+  .cmp-marca { width: 1.75rem; height: 1.75rem; }
+}
+
+/* Al correr la franja, el texto que queda tapado se apaga antes de
+   cortarse: nunca se ven palabras partidas. */
+.cmp-capa--e :is(.cmp-cab, .cmp-t--e) {
+  opacity: clamp(0, calc((var(--cmp-pos, 0.5) - 0.3) * 6.67), 1);
+}
+.cmp-capa--c :is(.cmp-cab, .cmp-t--c) {
+  opacity: clamp(0, calc((0.7 - var(--cmp-pos, 0.5)) * 6.67), 1);
+}
+/* Marca de agua CESPAD: aparece del lado izquierdo cuando el telón lima lo cubre. */
+.cmp-capa--c .cmp-filas::after {
+  left: var(--space-8);
+  right: auto;
+  opacity: clamp(0, calc((0.42 - var(--cmp-pos, 0.5)) * 3), 0.55);
+}
+
+/* Tirador: más grande, con flechas opuestas que dicen "arrastrame". */
+.cmp-tirador {
+  box-shadow: 0 0 0 4px rgba(14, 20, 16, 0.55), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.cmp-tirador::before,
+.cmp-tirador::after { border-width: 9px; }
+.cmp-tirador::before { margin-right: 6px; border-right-color: var(--color-accent); }
+.cmp-tirador::after { margin-left: 6px; border-left-color: var(--color-accent); }
+.cmp-vs { font-size: 1.1rem; }
+
+/* Pista después de la pasada de presentación: dos ondas desde el círculo. */
+@media (prefers-reduced-motion: no-preference) {
+  .cmp.is-pista .cmp-tirador { animation: cmp-pista 1.1s var(--ease-out) 2; }
+  @keyframes cmp-pista {
+    0% { box-shadow: 0 0 0 4px rgba(14, 20, 16, 0.55), 0 0 0 0 rgba(200, 241, 53, 0.55); }
+    100% { box-shadow: 0 0 0 4px rgba(14, 20, 16, 0.55), 0 0 0 22px rgba(200, 241, 53, 0); }
+  }
+}
+
+@media (scripting: none) {
+  .cmp-txts, .cmp-cab { grid-template-columns: minmax(0, 1fr); }
+  .cmp-t--e, .cmp-t--c, .cmp-cab-e, .cmp-cab-c { grid-column: 1; }
+  .cmp-capa--e :is(.cmp-cab, .cmp-t--e), .cmp-capa--c :is(.cmp-cab, .cmp-t--c) { opacity: 1; }
+  .cmp-det { display: block; }
+}

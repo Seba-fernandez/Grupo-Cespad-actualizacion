@@ -1850,9 +1850,12 @@
       </div>
       <!-- Comparador (integración, 2026-12-16): una sola tabla. La estándar va
            abajo; la CESPAD encima, recortada por una franja que se arrastra
-           (o con flechas desde el círculo). Arranca a 3/4: la estándar se lee
-           entera y asoma la CESPAD. Arrastrada a la izquierda, la CESPAD se
-           engancha como un telón a un margen del borde (gestos del celu).
+           (o con flechas desde el círculo). Revisión integral (§2.48): arranca
+           a la mitad, como tabla de dos columnas: la estándar a la izquierda
+           y la CESPAD a la derecha, cada fila con un titular corto y el
+           detalle abajo (sólo en tablet y compu). El rótulo de cada fila va
+           centrado sobre la línea: queda mitad gris, mitad lima. Arrastrada
+           a un lado, la capa de ese lado se engancha como un telón.
            Las dos capas llevan los dos textos (el ajeno invisible) para que
            cada fila mida lo mismo en las dos. Motor: comparador elástico de
            NEXUS (06-motion/micro/comparador-elastico), main.js módulo 09b. -->
@@ -1863,52 +1866,52 @@
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p>
-                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Equipos técnicos capacitados y control de calidad en cada etapa.</span></p>
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Costuras que se levantan</strong><span class="cmp-det">Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Uniones que no se ven</strong><span class="cmp-det">Equipos técnicos capacitados y control de calidad en cada etapa.</span></span></p>
                 </div>
               </li>
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></p>
-                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Piso nivelado y perímetro alineado, en cada obra.</span></p>
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Piso que se hunde</strong><span class="cmp-det">Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Piso nivelado</strong><span class="cmp-det">Piso nivelado y perímetro alineado, en cada obra.</span></span></p>
                 </div>
               </li>
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Estructuras de menor calibre que se deforman con el uso intensivo.</span></p>
-                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></p>
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Estructura que se dobla</strong><span class="cmp-det">Estructuras de menor calibre que se deforman con el uso intensivo.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Calculada por ingeniería</strong><span class="cmp-det">Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></span></p>
                 </div>
               </li>
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></p>
-                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></p>
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Zonas oscuras de noche</strong><span class="cmp-det">Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">LED sin zonas oscuras</strong><span class="cmp-det">Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></span></p>
                 </div>
               </li>
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Ante un problema, te ofrecen un parche que se nota.</span></p>
-                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Postventa directa con nosotros y seguimiento después de entregada la obra.</span></p>
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Un parche que se nota</strong><span class="cmp-det">Ante un problema, te ofrecen un parche que se nota.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Seguimiento directo</strong><span class="cmp-det">Postventa directa con nosotros y seguimiento después de entregada la obra.</span></span></p>
                 </div>
               </li>
               <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
               <li class="cmp-fila" hidden>
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Tramos de distinto tono o brillo, como parches.</span></p>
-                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Mismo lote y sentido de fibra.</span></p>
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Parches de otro tono</strong><span class="cmp-det">Tramos de distinto tono o brillo, como parches.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Mismo lote y fibra</strong><span class="cmp-det">Mismo lote y sentido de fibra.</span></span></p>
                 </div>
               </li>
               <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
               <li class="cmp-fila" hidden>
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Relleno sin control: la cancha se aplasta y se pone dura.</span></p>
-                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Relleno controlado.</span></p>
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Se aplasta y endurece</strong><span class="cmp-det">Relleno sin control: la cancha se aplasta y se pone dura.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Relleno controlado</strong><span class="cmp-det">Relleno controlado.</span></span></p>
                 </div>
               </li>
             </ul>
@@ -1919,52 +1922,52 @@
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p>
-                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Equipos técnicos capacitados y control de calidad en cada etapa.</span></p>
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Costuras que se levantan</strong><span class="cmp-det">Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Uniones que no se ven</strong><span class="cmp-det">Equipos técnicos capacitados y control de calidad en cada etapa.</span></span></p>
                 </div>
               </li>
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></p>
-                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Piso nivelado y perímetro alineado, en cada obra.</span></p>
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Piso que se hunde</strong><span class="cmp-det">Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Piso nivelado</strong><span class="cmp-det">Piso nivelado y perímetro alineado, en cada obra.</span></span></p>
                 </div>
               </li>
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Estructuras de menor calibre que se deforman con el uso intensivo.</span></p>
-                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></p>
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Estructura que se dobla</strong><span class="cmp-det">Estructuras de menor calibre que se deforman con el uso intensivo.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Calculada por ingeniería</strong><span class="cmp-det">Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></span></p>
                 </div>
               </li>
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></p>
-                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></p>
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Zonas oscuras de noche</strong><span class="cmp-det">Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">LED sin zonas oscuras</strong><span class="cmp-det">Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></span></p>
                 </div>
               </li>
               <li class="cmp-fila">
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Ante un problema, te ofrecen un parche que se nota.</span></p>
-                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Postventa directa con nosotros y seguimiento después de entregada la obra.</span></p>
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Un parche que se nota</strong><span class="cmp-det">Ante un problema, te ofrecen un parche que se nota.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Seguimiento directo</strong><span class="cmp-det">Postventa directa con nosotros y seguimiento después de entregada la obra.</span></span></p>
                 </div>
               </li>
               <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
               <li class="cmp-fila" hidden>
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Tramos de distinto tono o brillo, como parches.</span></p>
-                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Mismo lote y sentido de fibra.</span></p>
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Parches de otro tono</strong><span class="cmp-det">Tramos de distinto tono o brillo, como parches.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Mismo lote y fibra</strong><span class="cmp-det">Mismo lote y sentido de fibra.</span></span></p>
                 </div>
               </li>
               <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
               <li class="cmp-fila" hidden>
                 <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h4>
                 <div class="cmp-txts">
-                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Relleno sin control: la cancha se aplasta y se pone dura.</span></p>
-                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Relleno controlado.</span></p>
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Se aplasta y endurece</strong><span class="cmp-det">Relleno sin control: la cancha se aplasta y se pone dura.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Relleno controlado</strong><span class="cmp-det">Relleno controlado.</span></span></p>
                 </div>
               </li>
             </ul>
@@ -1982,7 +1985,7 @@
           <canvas class="cmp-chispas" aria-hidden="true"></canvas>
           <div class="cmp-riel">
             <div class="cmp-tirador" role="slider" tabindex="0" aria-label="Franja de la comparación"
-              aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" aria-valuetext="Se ve la cancha estándar">
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Franja al medio: a la izquierda la cancha estándar, a la derecha la CESPAD">
               <span class="cmp-vs" aria-hidden="true">vs</span>
             </div>
           </div>

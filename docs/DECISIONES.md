@@ -867,6 +867,17 @@ Rama `revision-integral` desde `rediseno-visual` c2936b7. Pedido de Sebas: en el
 - Costo: el botón ya no está siempre a la misma altura entre pasos. Se acepta: lo que está cerca se lee como un mismo grupo, así que el botón pegado a los campos se entiende como "el siguiente paso de esto" (principio de proximidad, NN/g: https://www.nngroup.com/articles/gestalt-proximity/).
 - Verificado: pruebas.py OK en 390 y 1440; capturas de los 3 pasos en 375 y 390.
 - El resto de la revisión (comparativa, orden de las preguntas, secciones ocultas) está en el informe y espera la elección de Sebas.
+
+### 2.48 Comparativa A y orden nuevo del formulario en el celu (2026-12-16)
+Sebas eligió "Comparativa A y orden nuevo" del informe de revisión integral.
+- **Comparativa:** arranca a la mitad como tabla de dos columnas (estándar a la izquierda, CESPAD a la derecha). Cada celda: cruz o tilde en un círculo lleno (óxido / lima), titular de 2 a 4 palabras y el detalle largo debajo, sólo desde 768 px (en el celu la columna mide ~150 px). Fuente: NN/g, tablas comparativas ("avoid full sentences", una columna por opción).
+- **Rótulo de fila:** el ícono va centrado sobre la línea y queda partido (contorno gris / lleno lima); el nombre va a su izquierda en tiza en las dos capas, así la línea no lo pinta de dos colores.
+- **Tirador:** 64 px, flechas opuestas en lima (Baymard: los tiradores sin señal de dirección se usan mal), sombra para despegarlo. Al entrar en pantalla la franja hace una pasada sola (0,66 → 0,34 → 0,5) y el círculo late dos veces; si la persona toca antes, se corta. Con reducir movimiento, nada de eso.
+- **Sin palabras cortadas:** el texto que queda tapado se apaga antes de cortarse (`--cmp-pos`). El imán del telón ahora es igual de los dos lados. La marca de agua CESPAD aparece a la izquierda sólo con el telón lima corrido.
+- **Encabezado de la tabla:** en compu queda sólo para lectores de pantalla (el título grande de arriba ya parte la pantalla en las dos canchas); en celu se ve.
+- **Formulario en el celu:** paso 1 tipo de cancha y de proyecto (se tocan), paso 2 opcional, paso 3 nombre y ciudad con "Enviar consulta por WhatsApp". Se mueve el nodo (no CSS order) para que teclado y lector sigan el orden visible; en tablet y compu queda "Tus datos" primero. Enter en Ciudad envía (`enterkeyhint="send"`). Fuente: Venture Harbour (casos propios, sin estudio controlado).
+- **pruebas.py:** reconoce los dos órdenes del formulario en el celu.
+- Verificado: pruebas.py OK en 390 y 1440 (rama y main); layout sin desborde 375–1440; axe 0 en 390 y sólo el falso positivo de siempre en 1440 (§2.47).
 ---
 
 ## 4. Lo que sigue (fases del plan)

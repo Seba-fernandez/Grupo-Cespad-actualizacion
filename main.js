@@ -1440,7 +1440,7 @@ function initCancha(section) {
      "Paso n de 3" se anuncia (aria-live). Si el teclado tapa el campo
      activo, se corre lo justo (visualViewport). */
   function initPasos() {
-    const fieldsets = $$('.form-paso', form);
+    let fieldsets = $$('.form-paso', form);
     const progreso = $('[data-form-progreso]', form);
     const estado = $('[data-form-estado]', form);
     const atras = $('[data-form-atras]', form);
@@ -1454,6 +1454,25 @@ function initCancha(section) {
     const CAMPOS = 'input, select, textarea';
     let activo = false;
     let actual = 0;
+
+    // Orden en el celu (revisión integral, §2.48): primero lo que se toca
+    // (tipo de cancha y de proyecto), después lo opcional y al final nombre y
+    // ciudad, con el botón de enviar. Empezar por lo fácil y pedir los datos
+    // personales al final (Venture Harbour, formularios por pasos). En tablet
+    // y compu queda el orden de siempre, con "Tus datos" arriba. Se mueve el
+    // nodo (no CSS order) para que el orden del teclado y del lector sea el
+    // mismo que se ve.
+    const datos = fieldsets[0];
+    const ordenar = (celu) => {
+      if (!datos || !acciones) return;
+      if (celu) acciones.before(datos);
+      else progreso.after(datos);
+      fieldsets = $$('.form-paso', form);
+      fieldsets.forEach((fs, i) => {
+        const num = $('.form-paso-num', fs);
+        if (num) num.textContent = String(i + 1);
+      });
+    };
 
     const camposDe = (fs) => $$(CAMPOS, fs);
     const requeridosDe = (fs) => REQUERIDOS.filter((c) => fs.contains($(`#${c.id}`)));
@@ -1530,6 +1549,7 @@ function initCancha(section) {
       const prox = campos[i + 1];
       if (prox) focoDe(prox.closest('[role="radiogroup"]') || prox).focus();
       else if (actual < fieldsets.length - 1) avanzar();
+      else form.requestSubmit?.();
     });
 
     // El teclado del celu no tiene que tapar el campo activo ni quedar
@@ -1562,10 +1582,11 @@ function initCancha(section) {
 
     const modo = () => {
       activo = mq.matches;
+      ordenar(activo);
       form.classList.toggle('form--pasos', activo);
       progreso.hidden = !activo;
       conPista.forEach((el) => {
-        if (activo) el.setAttribute('enterkeyhint', 'next');
+        if (activo) el.setAttribute('enterkeyhint', el.id === 'ciudad' ? 'send' : 'next');
         else el.removeAttribute('enterkeyhint');
       });
       if (activo) {
@@ -1600,8 +1621,10 @@ function initCancha(section) {
    (integración, 2026-12-16). Motor del comparador elástico de NEXUS
    (06-motion/micro/comparador-elastico): resorte, línea que se curva con
    la velocidad, desenfoque con separación de color en la capa que entra
-   y chispas desde la línea. Arranca a 3/4. Arrastrada cerca del margen
-   izquierdo se engancha ahí como un telón (nunca pegada al borde: los
+   y chispas desde la línea. Arranca a la mitad (revisión integral,
+   §2.48): estándar a la izquierda, CESPAD a la derecha. Al entrar en
+   pantalla hace una pasada sola (enseña que se mueve) y el círculo
+   late dos veces. Arrastrada cerca de un margen se engancha ahí como un telón (nunca pegada al borde: los
    gestos de volver del celu viven en los bordes). En el celu se arrastra
    de cualquier lado de la tabla con un gesto horizontal (el vertical
    sigue bajando la página); con mouse, un clic lleva la franja ahí.
@@ -1627,10 +1650,10 @@ function initCancha(section) {
   const K = 0.16, AMORT = 0.74, K_DEDO = 0.38, AMORT_DEDO = 0.62;
   const CURVA_MAX = 0.09;
   const UMBRAL = 0.35;
-  const IMAN = 0.18; // a menos de 18 % del margen izquierdo, se engancha
+  const IMAN = 0.18; // a menos de 18 % de un margen, se engancha
 
   let W = 0, H = 0, MIN = 0.1, MAX = 0.9;
-  let objetivo = 0.75, pos = 0.75, vel = 0, curva = 0;
+  let objetivo = 0.5, pos = 0.5, vel = 0, curva = 0;
   let arrastrando = false, raf = 0, ultimo = 0, intro = true;
   let filtroEn = null, filtroNivel = -1, valorAria = -1;
   const chispas = [];
@@ -1850,7 +1873,7 @@ function initCancha(section) {
     comp.classList.remove('is-arrastrando');
     // Telón: cerca del margen izquierdo se engancha; cerca del derecho, también.
     if (objetivo - MIN < IMAN) objetivo = MIN;
-    else if (MAX - objetivo < IMAN / 2) objetivo = MAX;
+    else if (MAX - objetivo < IMAN) objetivo = MAX;
     despertar();
   };
   comp.addEventListener('pointerup', fin);
@@ -1870,15 +1893,23 @@ function initCancha(section) {
   new ResizeObserver(() => { medir(); }).observe(comp);
   medir();
 
-  // Vaivén de presentación, una vez, al entrar: insinúa que se arrastra.
+  // Pasada de presentación, una vez, al entrar: la franja va hacia la
+  // estándar, cruza hacia la CESPAD y vuelve al medio. Muestra que se mueve
+  // sin una palabra. Al terminar, el círculo late dos veces. Si la persona
+  // toca antes, se corta (intro = false).
   if (!REDUCED_MOTION && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
       if (!es[0].isIntersecting) return;
       io.disconnect();
-      [[0.58, 350], [0.75, 1050]].forEach(([p, t]) => setTimeout(() => {
+      [[0.66, 250], [0.34, 950], [0.5, 1650]].forEach(([p, t]) => setTimeout(() => {
         if (intro) { objetivo = limitar(p); despertar(); }
       }, t));
-    }, { threshold: 0.35 });
+      setTimeout(() => {
+        if (!intro) return;
+        comp.classList.add('is-pista');
+        setTimeout(() => comp.classList.remove('is-pista'), 2400);
+      }, 2300);
+    }, { threshold: 0.45 });
     io.observe(comp);
   }
   document.addEventListener('visibilitychange', () => {

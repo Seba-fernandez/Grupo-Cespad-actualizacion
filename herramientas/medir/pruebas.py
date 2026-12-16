@@ -36,21 +36,39 @@ def formulario(page):
     enviar = form.locator("button[type=submit]")
     deporte = "Pádel" if page.locator("select#deporte").count() else None
     if siguiente.count() and siguiente.is_visible():
-        # Celu, de a un paso (§2.27): cada paso vacío marca sus 2 obligatorios y no avanza.
-        siguiente.click(); page.wait_for_timeout(400)
-        if _marcados(page) != 2:
-            return False, f"paso 1 vacío: {_marcados(page)} marcados (esperaba 2)"
-        page.fill("#nombre", "Prueba Medición"); page.fill("#ciudad", "Córdoba")
-        siguiente.click(); page.wait_for_timeout(500)
-        siguiente.click(); page.wait_for_timeout(400)
-        if _marcados(page) != 2:
-            return False, f"paso 2 vacío: {_marcados(page)} marcados (esperaba 2)"
-        _elegir(page, "deporte", 2); _elegir(page, "proyecto", 1)
-        if _marcados(page) != 0:
-            return False, "elegir una opción no limpió el error"
-        siguiente.click(); page.wait_for_timeout(500)
-        if not enviar.is_visible():
-            return False, "no llegó al paso 3"
+        if page.locator("#nombre").is_visible():
+            # Orden viejo (§2.27): datos, proyecto, opcional.
+            siguiente.click(); page.wait_for_timeout(400)
+            if _marcados(page) != 2:
+                return False, f"paso 1 vacío: {_marcados(page)} marcados (esperaba 2)"
+            page.fill("#nombre", "Prueba Medición"); page.fill("#ciudad", "Córdoba")
+            siguiente.click(); page.wait_for_timeout(500)
+            siguiente.click(); page.wait_for_timeout(400)
+            if _marcados(page) != 2:
+                return False, f"paso 2 vacío: {_marcados(page)} marcados (esperaba 2)"
+            _elegir(page, "deporte", 2); _elegir(page, "proyecto", 1)
+            if _marcados(page) != 0:
+                return False, "elegir una opción no limpió el error"
+            siguiente.click(); page.wait_for_timeout(500)
+            if not enviar.is_visible():
+                return False, "no llegó al paso 3"
+        else:
+            # Orden nuevo (§2.48): proyecto, opcional, datos y enviar.
+            siguiente.click(); page.wait_for_timeout(400)
+            if _marcados(page) != 2:
+                return False, f"paso 1 vacío: {_marcados(page)} marcados (esperaba 2)"
+            _elegir(page, "deporte", 2); _elegir(page, "proyecto", 1)
+            if _marcados(page) != 0:
+                return False, "elegir una opción no limpió el error"
+            siguiente.click(); page.wait_for_timeout(500)
+            page.fill("#mensaje", "Mensaje de prueba")
+            siguiente.click(); page.wait_for_timeout(500)
+            if not enviar.is_visible() or not page.locator("#nombre").is_visible():
+                return False, "no llegó al paso de datos"
+            enviar.click(); page.wait_for_timeout(400)
+            if _marcados(page) != 2 or page.evaluate("window.__abierto"):
+                return False, f"datos vacíos: {_marcados(page)} marcados (esperaba 2)"
+            page.fill("#nombre", "Prueba Medición"); page.fill("#ciudad", "Córdoba")
     else:
         # 1) Vacío: tienen que aparecer los 4 errores y no abrirse WhatsApp.
         enviar.click()
@@ -62,7 +80,8 @@ def formulario(page):
         _elegir(page, "deporte", 2)
         _elegir(page, "proyecto", 1)
     # 2) Completo: arma el link con el número y los datos.
-    page.fill("#mensaje", "Mensaje de prueba")
+    if page.locator("#mensaje").is_visible():
+        page.fill("#mensaje", "Mensaje de prueba")
     enviar.click()
     page.wait_for_timeout(300)
     url = page.evaluate("window.__abierto")
