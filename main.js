@@ -65,7 +65,7 @@ const CONFIG = {
   whatsappSecundario: '',
   whatsappSecundarioDisplay: '',
 
-  // Ruteo opcional por tipo de consulta (value exacto del <select id="deporte">).
+  // Ruteo opcional por tipo de consulta (value exacto de las opciones de #deporte en el formulario).
   // Vacío = todo va al número principal. Descomentá sólo lo que quieras derivar.
   // Sirve para repartir por especialidad SIN que compitan por el mismo lead.
   ruteo: {
@@ -555,16 +555,71 @@ const irA = (() => {
 /* ------------------------------------------------------------
    05. MENÚ MOBILE
    ------------------------------------------------------------ */
+/* Brillo holográfico (integración, 2026-12-16): una banda con el degradé
+   del título (violeta, rosa, durazno y un celeste) cruza el botón en
+   diagonal, de la esquina de abajo a la derecha a la de arriba a la
+   izquierda, con un rebote al final. Una sola vez por botón, después de
+   que aparece. Sólo transform; la capa se borra al terminar. */
+function brilloHolo(el) {
+  if (REDUCED_MOTION || !el || el.querySelector(':scope > .holo')) return;
+  const banda = document.createElement('span');
+  banda.className = 'holo';
+  banda.setAttribute('aria-hidden', 'true');
+  banda.addEventListener('animationend', () => banda.remove(), { once: true });
+  el.append(banda);
+}
+
 (function initMobileMenu() {
   const toggle = $('#nav-toggle');
   const nav = $('#primary-nav');
   if (!toggle || !nav) return;
+  const celu = window.matchMedia('(max-width: 991px)');
+  const items = () => $$('.nav-link:not([hidden]), .nav-cta', nav);
+
+  // Al abrir en celu y tablet: cada botón aparece con el barrido del título
+  // del hero (DiaTextReveal), más corto y de a uno; al terminar Contacto, el
+  // brillo holográfico. Al cerrar, todo vuelve a texto plano.
+  const restaurar = () => {
+    nav.classList.remove('con-barrido');
+    items().forEach((a) => {
+      if (a.dataset.texto && a.firstElementChild?.classList.contains('dia')) a.textContent = a.dataset.texto;
+    });
+  };
+  const revelar = () => {
+    if (REDUCED_MOTION || !celu.matches) return;
+    nav.classList.add('con-barrido');
+    items().forEach((a, i) => {
+      const texto = a.dataset.texto || (a.dataset.texto = a.textContent.trim());
+      const color = document.createElement('span');
+      color.className = 'dia-c';
+      color.setAttribute('aria-hidden', 'true');
+      color.textContent = texto;
+      const real = document.createElement('span');
+      real.className = 'dia-v';
+      const letras = document.createElement('span');
+      letras.textContent = texto;
+      real.append(letras);
+      const dia = document.createElement('span');
+      dia.className = 'dia';
+      dia.style.setProperty('--retardo', `${i * 55}ms`);
+      dia.append(color, real);
+      real.addEventListener('animationend', function fin(e) {
+        if (e.target !== real) return;
+        real.removeEventListener('animationend', fin);
+        if (a.firstElementChild === dia) a.textContent = texto;
+        if (a.classList.contains('nav-cta') && nav.classList.contains('is-open')) brilloHolo(a);
+      });
+      a.replaceChildren(dia);
+    });
+  };
 
   const setOpen = (open) => {
     toggle.classList.toggle('is-open', open);
     nav.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    if (open) revelar();
+    else restaurar();
   };
 
   toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
@@ -584,6 +639,28 @@ const irA = (() => {
       toggle.focus();
     }
   });
+
+  // Si se pasa a compu con el menú abierto, se cierra (si no, queda el estado colgado).
+  celu.addEventListener?.('change', (e) => { if (!e.matches && nav.classList.contains('is-open')) setOpen(false); });
+})();
+
+/* Brillo en los botones de la página: una vez, cuando el botón aparece
+   entero en pantalla (después de su reveal). En compu, Contacto del menú
+   brilla cuando termina la aparición del hero. */
+(function initBrillos() {
+  if (REDUCED_MOTION) return;
+  const cta = $('#primary-nav .nav-cta');
+  const compu = window.matchMedia('(min-width: 992px)');
+  document.addEventListener('cespad:hero', (e) => {
+    if (compu.matches) setTimeout(() => brilloHolo(cta), e.detail.animado ? 2300 : 400);
+  }, { once: true });
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    setTimeout(() => brilloHolo(e.target), e.target.closest('#hero') ? 2000 : 550);
+  }), { threshold: 0.9 });
+  $$('.btn').forEach((b) => io.observe(b));
 })();
 
 /* ------------------------------------------------------------
@@ -1247,7 +1324,14 @@ function initCancha(section) {
     { id: 'proyecto', label: 'Tipo de proyecto' },
   ];
 
-  const valor = (id) => ($(`#${id}`)?.value || '').trim();
+  // Texto o grupo de opciones: form.elements da el valor del radio marcado.
+  const valor = (id) => {
+    const el = form.elements.namedItem(id);
+    return (el && typeof el.value === 'string' ? el.value : '').trim();
+  };
+  // Donde va el foco: en un grupo de opciones, la marcada o la primera.
+  const focoDe = (el) => (el?.getAttribute('role') === 'radiogroup'
+    ? el.querySelector('input:checked') || el.querySelector('input') : el);
 
   const setError = (input, mensaje) => {
     const box = $(`#err-${input.id}`);
@@ -1263,7 +1347,7 @@ function initCancha(section) {
     for (const campo of campos) {
       const input = $(`#${campo.id}`);
       if (!input) continue;
-      const vacio = !input.value.trim();
+      const vacio = !valor(campo.id);
       setError(input, vacio ? `${campo.label} es obligatorio.` : '');
       if (vacio && !primerInvalido) primerInvalido = input;
     }
@@ -1272,7 +1356,8 @@ function initCancha(section) {
 
   // Delegación: input y change burbujean hasta el form.
   const limpiar = (e) => {
-    if (e.target.id && e.target.classList.contains('is-invalid')) setError(e.target, '');
+    const campo = e.target.closest('[role="radiogroup"]') || e.target;
+    if (campo.id && campo.classList.contains('is-invalid')) setError(campo, '');
   };
   form.addEventListener('input', limpiar);
   form.addEventListener('change', limpiar);
@@ -1293,7 +1378,7 @@ function initCancha(section) {
     if (primerInvalido) {
       if (pasos) pasos.mostrarCampo(primerInvalido);
       primerInvalido.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'center' });
-      setTimeout(() => primerInvalido.focus({ preventScroll: true }), 350);
+      setTimeout(() => focoDe(primerInvalido)?.focus({ preventScroll: true }), 350);
       return;
     }
 
@@ -1400,7 +1485,7 @@ function initCancha(section) {
       if (invalido) {
         // La tarjeta mide una pantalla: alineada, se ven el campo y su mensaje.
         alinear();
-        invalido.focus({ preventScroll: true });
+        focoDe(invalido)?.focus({ preventScroll: true });
         return;
       }
       ir(actual + 1);
@@ -1419,9 +1504,12 @@ function initCancha(section) {
       const t = e.target;
       if (!(t instanceof HTMLInputElement)) return;
       e.preventDefault();
-      const campos = camposDe(fieldsets[actual]);
-      const prox = campos[campos.indexOf(t) + 1];
-      if (prox) prox.focus();
+      // Un grupo de opciones cuenta como un solo campo.
+      const campos = camposDe(fieldsets[actual])
+        .filter((c, i, todos) => c.type !== 'radio' || todos.findIndex((o) => o.name === c.name) === i);
+      const i = campos.findIndex((c) => c === t || (t.type === 'radio' && c.name === t.name));
+      const prox = campos[i + 1];
+      if (prox) focoDe(prox.closest('[role="radiogroup"]') || prox).focus();
       else if (actual < fieldsets.length - 1) avanzar();
     });
 
@@ -1484,6 +1572,266 @@ function initCancha(section) {
       },
     };
   }
+})();
+
+/* ------------------------------------------------------------
+   09b. COMPARADOR — una sola tabla con franja que se arrastra
+   (integración, 2026-12-16). Motor del comparador elástico de NEXUS
+   (06-motion/micro/comparador-elastico): resorte, línea que se curva con
+   la velocidad, desenfoque con separación de color en la capa que entra
+   y chispas desde la línea. Arranca a 3/4. Arrastrada cerca del margen
+   izquierdo se engancha ahí como un telón (nunca pegada al borde: los
+   gestos de volver del celu viven en los bordes). En el celu se arrastra
+   de cualquier lado de la tabla con un gesto horizontal (el vertical
+   sigue bajando la página); con mouse, un clic lleva la franja ahí.
+   Círculo: role="slider", flechas 5 % (10 % con Shift), Inicio/Fin.
+   Con "reducir movimiento": sin curva, sin filtro, sin chispas, sin vaivén.
+   ------------------------------------------------------------ */
+(function initComparador() {
+  const comp = $('[data-cmp]');
+  if (!comp) return;
+  const capaE = $('.cmp-capa--e', comp);
+  const capaC = $('.cmp-capa--c', comp);
+  const trazo = $('.cmp-linea path', comp);
+  const riel = $('.cmp-riel', comp);
+  const tirador = $('.cmp-tirador', comp);
+  const lienzo = $('.cmp-chispas', comp);
+  const ctx = lienzo?.getContext('2d');
+  const blur = $('#cmp-mov-blur');
+  const offR = $('#cmp-mov-r');
+  const offGB = $('#cmp-mov-gb');
+  if (!capaE || !capaC || !trazo || !riel || !tirador || !ctx) return;
+
+  const fino = window.matchMedia('(pointer: fine)');
+  // Resorte suelto (teclado, enganche, vaivén) y firme mientras el dedo arrastra: sin retraso.
+  const K = 0.16, AMORT = 0.74, K_DEDO = 0.38, AMORT_DEDO = 0.62;
+  const CURVA_MAX = 0.09;
+  const UMBRAL = 0.35;
+  const IMAN = 0.18; // a menos de 18 % del margen izquierdo, se engancha
+
+  let W = 0, H = 0, MIN = 0.1, MAX = 0.9;
+  let objetivo = 0.75, pos = 0.75, vel = 0, curva = 0;
+  let arrastrando = false, raf = 0, ultimo = 0, intro = true;
+  let filtroEn = null, filtroNivel = -1, valorAria = -1;
+  const chispas = [];
+
+  const limitar = (v) => Math.min(MAX, Math.max(MIN, v));
+
+  function medir() {
+    W = comp.clientWidth;
+    H = comp.clientHeight;
+    if (!W || !H) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const seguro = (parseFloat(getComputedStyle(comp).getPropertyValue('--cmp-seguro')) || 3.5) * rem;
+    MIN = Math.min(0.45, seguro / W);
+    MAX = 1 - MIN;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    lienzo.width = Math.round(W * dpr);
+    lienzo.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    objetivo = limitar(objetivo);
+    pos = limitar(pos);
+    riel.style.left = '0';
+    pintar();
+  }
+
+  function pintar(yTirador) {
+    const x = pos * W;
+    const c = REDUCED_MOTION ? 0 : curva;
+    const my = H / 2;
+    const cx = (x + c).toFixed(1);
+    const xs = x.toFixed(1);
+    trazo.setAttribute('d', `M ${xs} 0 Q ${cx} ${my} ${xs} ${H}`);
+    capaC.style.clipPath = `path('M ${W} 0 L ${xs} 0 Q ${cx} ${my} ${xs} ${H} L ${W} ${H} Z')`;
+    riel.style.transform = `translate3d(${xs}px, 0, 0)`;
+    // El círculo va sobre la curva: en una cuadrática con el control al medio, y = t·H.
+    const t = yTirador == null ? 0.5 : Math.min(1, Math.max(0, yTirador / H));
+    tirador.style.translate = c ? `${(2 * t * (1 - t) * c).toFixed(1)}px 0` : '';
+    comp.classList.toggle('is-enganchado', pos <= MIN + 0.004);
+    const v = Math.round(pos * 100);
+    if (v !== valorAria) {
+      valorAria = v;
+      tirador.setAttribute('aria-valuenow', String(v));
+      tirador.setAttribute('aria-valuetext',
+        pos <= MIN + 0.01 ? 'Franja a la izquierda: se ve la cancha CESPAD entera'
+          : pos >= MAX - 0.01 ? 'Franja a la derecha: se ve la cancha estándar entera'
+            : `Franja al ${v} %: a la izquierda la cancha estándar, a la derecha la CESPAD`);
+    }
+  }
+
+  // Filtro sólo en la capa que entra y sólo mientras se mueve (es caro). Escalonado
+  // en 6 niveles: no se reescribe el filtro en cada cuadro.
+  function efectos(vx) {
+    const activo = !REDUCED_MOTION && blur && Math.abs(vx) > UMBRAL;
+    const nivel = activo ? Math.min(6, Math.ceil(Math.abs(vx) / 6)) : 0;
+    const entra = vx < 0 ? capaC : capaE; // a la izquierda entra la CESPAD
+    if (!nivel) {
+      if (filtroEn) { filtroEn.style.filter = ''; filtroEn = null; filtroNivel = -1; }
+      return;
+    }
+    if (filtroEn && filtroEn !== entra) filtroEn.style.filter = '';
+    if (nivel !== filtroNivel || filtroEn !== entra) {
+      const f = nivel / 6;
+      const desenf = fino.matches ? 10 : 6;
+      const dir = Math.sign(vx);
+      blur.setAttribute('stdDeviation', `${(desenf * f).toFixed(1)} 0`);
+      offR.setAttribute('dx', (6 * f * dir).toFixed(1));
+      offGB.setAttribute('dx', (-6 * f * dir).toFixed(1));
+      entra.style.filter = 'url(#cmp-mov)';
+      filtroEn = entra;
+      filtroNivel = nivel;
+    }
+  }
+
+  function soltarChispas(vx, yMedio) {
+    if (REDUCED_MOTION || Math.abs(vx) < 2) return;
+    const n = Math.min(fino.matches ? 6 : 3, Math.floor(Math.abs(vx) / 3));
+    const x = pos * W;
+    for (let i = 0; i < n; i++) {
+      const t = Math.random();
+      const px = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * (x + curva) + t * t * x;
+      const py = t * H;
+      chispas.push({
+        x: px, y: py,
+        vx: Math.sign(vx) * (1.5 + Math.random() * Math.abs(vx) * 0.25),
+        vy: (py - yMedio) / H * 2 + (Math.random() - 0.5) * 1.2,
+        vida: 1, dec: 0.022 + Math.random() * 0.02, r: 0.8 + Math.random() * 1.6,
+      });
+    }
+  }
+
+  function pintarChispas(dt) {
+    ctx.clearRect(0, 0, W, H);
+    const x = pos * W;
+    for (let i = chispas.length - 1; i >= 0; i--) {
+      const p = chispas[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= Math.pow(0.94, dt); p.vy = p.vy * Math.pow(0.96, dt) + 0.03 * dt;
+      p.vida -= p.dec * dt;
+      if (p.vida <= 0) { chispas.splice(i, 1); continue; }
+      ctx.globalAlpha = p.vida * 0.9;
+      ctx.fillStyle = p.x > x ? '#c8f135' : '#ebebe5'; // lima del lado CESPAD, tiza del lado estándar
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (0.6 + p.vida * 0.4), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function cuadro(ahora) {
+    // Lecturas primero (una por cuadro), escrituras después.
+    const rc = comp.getBoundingClientRect();
+    const rt = tirador.getBoundingClientRect();
+    const yTirador = rt.top + rt.height / 2 - rc.top;
+    const dt = Math.min(3, ultimo ? (ahora - ultimo) / 16.667 : 1);
+    ultimo = ahora;
+    const antes = pos * W;
+    if (REDUCED_MOTION) { pos = objetivo; vel = 0; }
+    else {
+      const k = arrastrando ? K_DEDO : K, a = arrastrando ? AMORT_DEDO : AMORT;
+      vel = (vel + (objetivo - pos) * W * k * dt) * Math.pow(a, dt);
+      pos = limitar(pos + (vel * dt) / W);
+    }
+    const vx = (pos * W - antes) / dt;
+    const curvaObj = Math.max(-1, Math.min(1, -vx / 30)) * CURVA_MAX * W;
+    curva += (curvaObj - curva) * Math.min(1, 0.35 * dt);
+    pintar(yTirador);
+    efectos(vx);
+    soltarChispas(vx, H / 2);
+    pintarChispas(dt);
+    const quieto = Math.abs(objetivo - pos) * W < 0.3 && Math.abs(vel) < 0.05 && Math.abs(curva) < 0.3 && !chispas.length;
+    if (quieto && !arrastrando) {
+      pos = objetivo; curva = 0; pintar(yTirador); efectos(0); ctx.clearRect(0, 0, W, H);
+      raf = 0; ultimo = 0;
+      return;
+    }
+    raf = requestAnimationFrame(cuadro);
+  }
+  const despertar = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(cuadro); };
+
+  // ---- Arrastre ----
+  let puntero = null, tipo = '', x0 = 0, y0 = 0, pos0 = 0;
+  const irA = (clientX) => {
+    objetivo = limitar((clientX - comp.getBoundingClientRect().left) / W);
+    despertar();
+  };
+  const empezar = (e) => {
+    arrastrando = true; intro = false;
+    comp.classList.add('is-arrastrando');
+    try { comp.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya suelto */ }
+    x0 = e.clientX; pos0 = objetivo;
+    despertar();
+  };
+  comp.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || puntero !== null) return;
+    if (e.target.closest('a')) return;
+    puntero = e.pointerId; tipo = e.pointerType; x0 = e.clientX; y0 = e.clientY;
+    const enTirador = tirador.contains(e.target);
+    if (tipo === 'mouse') {
+      e.preventDefault(); // sin selección de texto al arrastrar
+      empezar(e);
+      if (!enTirador) irA(e.clientX);
+      else tirador.focus({ preventScroll: true });
+    } else if (enTirador) {
+      empezar(e);
+    }
+    // Dedo sobre la tabla: se decide en el primer movimiento (horizontal = arrastre).
+  });
+  comp.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== puntero) return;
+    if (!arrastrando) {
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) empezar(e);
+      else if (Math.abs(dy) > 10) puntero = null; // es scroll: no se toca la franja
+      return;
+    }
+    if (tipo === 'mouse') irA(e.clientX);
+    else { objetivo = limitar(pos0 + (e.clientX - x0) / W); despertar(); }
+  });
+  const fin = (e) => {
+    if (e.pointerId !== puntero) return;
+    puntero = null;
+    if (!arrastrando) return;
+    arrastrando = false;
+    comp.classList.remove('is-arrastrando');
+    // Telón: cerca del margen izquierdo se engancha; cerca del derecho, también.
+    if (objetivo - MIN < IMAN) objetivo = MIN;
+    else if (MAX - objetivo < IMAN / 2) objetivo = MAX;
+    despertar();
+  };
+  comp.addEventListener('pointerup', fin);
+  comp.addEventListener('pointercancel', fin);
+  comp.addEventListener('lostpointercapture', fin);
+
+  tirador.addEventListener('keydown', (e) => {
+    const paso = e.shiftKey ? 0.1 : 0.05;
+    const mapa = { ArrowLeft: -paso, ArrowDown: -paso, ArrowRight: paso, ArrowUp: paso, PageDown: -0.25, PageUp: 0.25 };
+    if (e.key in mapa) objetivo = limitar(objetivo + mapa[e.key]);
+    else if (e.key === 'Home') objetivo = MIN;
+    else if (e.key === 'End') objetivo = MAX;
+    else return;
+    e.preventDefault(); intro = false; despertar();
+  });
+
+  new ResizeObserver(() => { medir(); }).observe(comp);
+  medir();
+
+  // Vaivén de presentación, una vez, al entrar: insinúa que se arrastra.
+  if (!REDUCED_MOTION && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      [[0.58, 350], [0.75, 1050]].forEach(([p, t]) => setTimeout(() => {
+        if (intro) { objetivo = limitar(p); despertar(); }
+      }, t));
+    }, { threshold: 0.35 });
+    io.observe(comp);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; ultimo = 0; }
+    else despertar();
+  });
+  // Mientras se baja la página el círculo se corre por sticky: la curva sigue en 0 quieta.
 })();
 
 /* ------------------------------------------------------------

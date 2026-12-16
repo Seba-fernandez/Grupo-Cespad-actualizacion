@@ -29,8 +29,8 @@ def formulario(page):
     # 2) Completo: arma el link con el número y los datos.
     page.fill("#nombre", "Prueba Medición")
     page.fill("#ciudad", "Córdoba")
-    page.select_option("#deporte", index=2)
-    page.select_option("#proyecto", index=1)
+    page.locator("#deporte input").nth(2).check()
+    page.locator("#proyecto input").nth(1).check()
     page.fill("#mensaje", "Mensaje de prueba")
     form.locator("button[type=submit]").click()
     page.wait_for_timeout(300)

@@ -1796,83 +1796,151 @@
           <span class="vs-bajada-1">El precio inicial no siempre refleja el costo real.</span> Comparalo con lo que recibís
           cuando trabajás con nosotros.
         </p>
-        <!-- Un lado por cancha (§2.30). En compu las dos listas comparten filas
-             (subgrid) y el rótulo de la estándar va al medio; en celu son dos
-             bloques apilados con el VS en la costura. -->
-        <div class="vs-tabla">
-          <div class="vs-lado vs-lado--e">
-            <h3 class="vs-cab">Cancha estándar</h3>
-            <ul class="vs-filas" role="list">
-              <li class="vs-fila">
-                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h4>
-                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p>
+      </div>
+      <!-- Comparador (integración, 2026-12-16): una sola tabla. La estándar va
+           abajo; la CESPAD encima, recortada por una franja que se arrastra
+           (o con flechas desde el círculo). Arranca a 3/4: la estándar se lee
+           entera y asoma la CESPAD. Arrastrada a la izquierda, la CESPAD se
+           engancha como un telón a un margen del borde (gestos del celu).
+           Las dos capas llevan los dos textos (el ajeno invisible) para que
+           cada fila mida lo mismo en las dos. Motor: comparador elástico de
+           NEXUS (06-motion/micro/comparador-elastico), main.js módulo 09b. -->
+      <div class="cmp" data-cmp>
+          <div class="cmp-capa cmp-capa--e">
+            <h3 class="cmp-cab"><span class="cmp-cab-e">Cancha estándar</span><span class="cmp-cab-c" aria-hidden="true">Cancha CESPAD</span></h3>
+            <ul class="cmp-filas" role="list">
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Equipos técnicos capacitados y control de calidad en cada etapa.</span></p>
+                </div>
               </li>
-              <li class="vs-fila">
-                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h4>
-                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></p>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Piso nivelado y perímetro alineado, en cada obra.</span></p>
+                </div>
               </li>
-              <li class="vs-fila">
-                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h4>
-                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Estructuras de menor calibre que se deforman con el uso intensivo.</span></p>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Estructuras de menor calibre que se deforman con el uso intensivo.</span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></p>
+                </div>
               </li>
-              <li class="vs-fila">
-                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h4>
-                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></p>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></p>
+                </div>
               </li>
-              <li class="vs-fila">
-                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h4>
-                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Ante un problema, te ofrecen un parche que se nota.</span></p>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Ante un problema, te ofrecen un parche que se nota.</span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Postventa directa con nosotros y seguimiento después de entregada la obra.</span></p>
+                </div>
               </li>
-              <!-- A CONFIRMAR con Marcelo antes de mostrar (las dos filas ocultas, en los dos lados) -->
-              <li class="vs-fila" hidden>
-                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h4>
-                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Tramos de distinto tono o brillo, como parches.</span></p>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
+              <li class="cmp-fila" hidden>
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Tramos de distinto tono o brillo, como parches.</span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Mismo lote y sentido de fibra.</span></p>
+                </div>
               </li>
-              <li class="vs-fila" hidden>
-                <h4 class="vs-rot"><span class="vs-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h4>
-                <p class="vs-celda vs-celda--e"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Relleno sin control: la cancha se aplasta y se pone dura.</span></p>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
+              <li class="cmp-fila" hidden>
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Relleno sin control: la cancha se aplasta y se pone dura.</span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Relleno controlado.</span></p>
+                </div>
               </li>
             </ul>
           </div>
-          <div class="vs-choque" aria-hidden="true"><span class="vs-x">vs</span></div>
-          <div class="vs-lado vs-lado--c">
-            <h3 class="vs-cab">Cancha CESPAD</h3>
-            <ul class="vs-filas" role="list">
-              <li class="vs-fila">
-                <h4 class="vs-rot">Uniones</h4>
-                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Equipos técnicos capacitados y control de calidad en cada etapa.</span></p>
+          <div class="cmp-capa cmp-capa--c">
+            <h3 class="cmp-cab"><span class="cmp-cab-e" aria-hidden="true">Cancha estándar</span><span class="cmp-cab-c">Cancha CESPAD</span></h3>
+            <ul class="cmp-filas" role="list">
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Equipos técnicos capacitados y control de calidad en cada etapa.</span></p>
+                </div>
               </li>
-              <li class="vs-fila">
-                <h4 class="vs-rot">Base</h4>
-                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Piso nivelado y perímetro alineado, en cada obra.</span></p>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Piso nivelado y perímetro alineado, en cada obra.</span></p>
+                </div>
               </li>
-              <li class="vs-fila">
-                <h4 class="vs-rot">Estructura</h4>
-                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></p>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Estructuras de menor calibre que se deforman con el uso intensivo.</span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></p>
+                </div>
               </li>
-              <li class="vs-fila">
-                <h4 class="vs-rot">Iluminación</h4>
-                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></p>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></p>
+                </div>
               </li>
-              <li class="vs-fila">
-                <h4 class="vs-rot">Postventa</h4>
-                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Postventa directa con nosotros y seguimiento después de entregada la obra.</span></p>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Ante un problema, te ofrecen un parche que se nota.</span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Postventa directa con nosotros y seguimiento después de entregada la obra.</span></p>
+                </div>
               </li>
-              <!-- A CONFIRMAR con Marcelo antes de mostrar (las dos filas ocultas, en los dos lados) -->
-              <li class="vs-fila" hidden>
-                <h4 class="vs-rot">Tono y brillo</h4>
-                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Mismo lote y sentido de fibra.</span></p>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
+              <li class="cmp-fila" hidden>
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Tramos de distinto tono o brillo, como parches.</span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Mismo lote y sentido de fibra.</span></p>
+                </div>
               </li>
-              <li class="vs-fila" hidden>
-                <h4 class="vs-rot">Desgaste</h4>
-                <p class="vs-celda vs-celda--c"><svg class="icon vs-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Relleno controlado.</span></p>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
+              <li class="cmp-fila" hidden>
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span>Relleno sin control: la cancha se aplasta y se pone dura.</span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span>Relleno controlado.</span></p>
+                </div>
               </li>
             </ul>
-            <p class="vs-pie">
+          </div>
+          <svg class="cmp-filtro" width="0" height="0" aria-hidden="true" focusable="false">
+            <filter id="cmp-mov" x="-4%" y="0" width="108%" height="100%" color-interpolation-filters="sRGB">
+              <feGaussianBlur id="cmp-mov-blur" in="SourceGraphic" stdDeviation="0 0" result="bl"/>
+              <feColorMatrix in="bl" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+              <feOffset id="cmp-mov-r" in="r" dx="0" result="ro"/>
+              <feColorMatrix in="bl" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb"/>
+              <feOffset id="cmp-mov-gb" in="gb" dx="0" result="gbo"/>
+              <feBlend in="ro" in2="gbo" mode="screen"/>
+            </filter>
+          </svg>
+          <svg class="cmp-linea" aria-hidden="true" focusable="false"><path/></svg>
+          <canvas class="cmp-chispas" aria-hidden="true"></canvas>
+          <div class="cmp-riel">
+            <div class="cmp-tirador" role="slider" tabindex="0" aria-label="Franja de la comparación"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" aria-valuetext="Se ve la cancha estándar">
+              <span class="cmp-vs" aria-hidden="true">vs</span>
+            </div>
+          </div>
+      </div>
+      <div class="vs-cierre">
+        <p class="vs-pie">
               Cada dato específico por deporte lo ves arriba en la sección de <a href="#deportes">Deportes</a>.
             </p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -2200,63 +2268,60 @@
             </div>
           </fieldset>
 
+          <!-- Opciones a la vista (integración, 2026-12-16): botones de opción en
+               vez de <select>. Con pocas opciones se ven todas sin abrir nada y la
+               pregunta queda siempre arriba (Baymard: los desplegables son mala
+               elección con pocas opciones). Son radios nativos: teclado con flechas
+               y lectores de pantalla sin código extra. Los opcionales pasan al
+               paso 3, así el paso 2 sólo pide lo obligatorio. -->
           <fieldset class="form-paso">
             <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">2</span>Tu proyecto</legend>
-            <div class="form-fila">
+            <div class="form-fila form-fila--opciones">
               <div class="form-group">
-                <label class="form-label" for="deporte">
-                  ¿Qué tipo de cancha te interesa? <span class="required-mark" aria-hidden="true">*</span>
-                </label>
-                <select class="form-input form-select" id="deporte" name="deporte" required aria-required="true"
-                  aria-describedby="err-deporte">
-                  <option value="">Elegí una opción</option>
-                  <option value="Fútbol">Fútbol</option>
-                  <option value="Pádel">Pádel</option>
-                  <option value="Tenis">Tenis</option>
-                  <option value="Rugby">Rugby</option>
-                  <option value="Hockey">Hockey</option>
-                  <option value="Parquización / Espacios verdes">Parquización / Espacios verdes</option>
-                  <option value="Otro">Otro / No lo sé aún</option>
-                </select>
+                <p class="form-label" id="lbl-deporte">¿Qué tipo de cancha te interesa? <span class="required-mark" aria-hidden="true">*</span></p>
+                <div class="form-opciones" id="deporte" role="radiogroup" aria-labelledby="lbl-deporte" aria-required="true" aria-describedby="err-deporte">
+                  <label class="form-opcion"><input type="radio" name="deporte" value="Fútbol" /><span>Fútbol</span></label>
+                  <label class="form-opcion"><input type="radio" name="deporte" value="Pádel" /><span>Pádel</span></label>
+                  <label class="form-opcion"><input type="radio" name="deporte" value="Tenis" /><span>Tenis</span></label>
+                  <label class="form-opcion"><input type="radio" name="deporte" value="Rugby" /><span>Rugby</span></label>
+                  <label class="form-opcion"><input type="radio" name="deporte" value="Hockey" /><span>Hockey</span></label>
+                  <label class="form-opcion"><input type="radio" name="deporte" value="Parquización / Espacios verdes" /><span>Parquización / Espacios verdes</span></label>
+                  <label class="form-opcion"><input type="radio" name="deporte" value="Otro" /><span>Otro / No lo sé aún</span></label>
+                </div>
                 <span class="form-error" id="err-deporte" role="alert"></span>
               </div>
               <div class="form-group">
-                <label class="form-label" for="proyecto">
-                  Tipo de proyecto <span class="required-mark" aria-hidden="true">*</span>
-                </label>
-                <select class="form-input form-select" id="proyecto" name="proyecto" required aria-required="true"
-                  aria-describedby="err-proyecto">
-                  <option value="">Elegí una opción</option>
-                  <option value="Club / complejo deportivo">Club / complejo deportivo</option>
-                  <option value="Casa particular">Casa particular</option>
-                  <option value="Jardín / bar / espacio urbano">Jardín / bar / espacio urbano</option>
-                  <option value="Municipio / institución">Municipio / institución</option>
-                  <option value="Otro">Otro</option>
-                </select>
+                <p class="form-label" id="lbl-proyecto">Tipo de proyecto <span class="required-mark" aria-hidden="true">*</span></p>
+                <div class="form-opciones" id="proyecto" role="radiogroup" aria-labelledby="lbl-proyecto" aria-required="true" aria-describedby="err-proyecto">
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Club / complejo deportivo" /><span>Club / complejo deportivo</span></label>
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Casa particular" /><span>Casa particular</span></label>
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Jardín / bar / espacio urbano" /><span>Jardín / bar / espacio urbano</span></label>
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Municipio / institución" /><span>Municipio / institución</span></label>
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Otro" /><span>Otro</span></label>
+                </div>
                 <span class="form-error" id="err-proyecto" role="alert"></span>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="etapa">
-                  ¿En qué etapa estás? <span class="label-opcional">(opcional)</span>
-                </label>
-                <select class="form-input form-select" id="etapa" name="etapa">
-                  <option value="">Elegí una opción</option>
-                  <option value="Recién explorando ideas">Recién explorando ideas</option>
-                  <option value="Comparando presupuestos">Comparando presupuestos</option>
-                  <option value="Listo para avanzar">Listo para avanzar</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="espacio">
-                  Espacio aproximado disponible <span class="label-opcional">(opcional)</span>
-                </label>
-                <input class="form-input" type="text" id="espacio" name="espacio" placeholder="Ej: 20m x 10m" />
               </div>
             </div>
           </fieldset>
 
           <fieldset class="form-paso">
             <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">3</span>Contanos más <span class="label-opcional">(opcional)</span></legend>
+            <div class="form-fila form-fila--opciones">
+              <div class="form-group">
+                <p class="form-label" id="lbl-etapa">¿En qué etapa estás?</p>
+                <div class="form-opciones" id="etapa" role="radiogroup" aria-labelledby="lbl-etapa">
+                  <label class="form-opcion"><input type="radio" name="etapa" value="Recién explorando ideas" /><span>Recién explorando ideas</span></label>
+                  <label class="form-opcion"><input type="radio" name="etapa" value="Comparando presupuestos" /><span>Comparando presupuestos</span></label>
+                  <label class="form-opcion"><input type="radio" name="etapa" value="Listo para avanzar" /><span>Listo para avanzar</span></label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="espacio">
+                  Espacio aproximado disponible
+                </label>
+                <input class="form-input" type="text" id="espacio" name="espacio" placeholder="Ej: 20m x 10m" />
+              </div>
+            </div>
             <div class="form-group">
               <label class="form-label" for="mensaje">
                 Comentario
