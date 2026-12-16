@@ -5184,10 +5184,10 @@ button {
   .form--pasos {
     --form-pad: var(--space-20);
     --paso-desde: var(--space-24);
-    /* svh y no dvh: con la barra del navegador a la vista la tarjeta
-       entra entera, y no cambia de alto mientras se scrollea. */
-    min-height: calc(100vh - var(--header-h) - var(--space-24));
-    min-height: calc(100svh - var(--header-h) - var(--space-24));
+    /* Sin alto mínimo (revisión integral, 2026-12-16): la tarjeta mide lo
+       que mide el paso, así el botón queda justo debajo de los campos y no
+       al fondo de la pantalla con un hueco en el medio. Si el paso es más
+       alto que la pantalla, el pie sigue pegado abajo (sticky). */
     padding: var(--form-pad) var(--form-pad) 0;
     scroll-margin-top: calc(var(--header-h) + var(--space-12));
   }
@@ -5291,8 +5291,8 @@ button {
     animation: form-paso-entra var(--tab-dur) var(--ease-tab) both;
   }
 
-  /* Pie con el botón principal: va al fondo de la tarjeta y, si la tarjeta
-     pasa el alto de la pantalla, queda pegado abajo. El degradé de arriba
+  /* Pie con el botón principal: va justo después de los campos y, si la
+     tarjeta pasa el alto de la pantalla, queda pegado abajo. El degradé de arriba
      esfuma los campos que pasan por detrás. */
   .form--pasos .form-acciones {
     position: sticky;
