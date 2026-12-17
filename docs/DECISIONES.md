@@ -932,6 +932,7 @@ Pedido de Sebas: no alcanza con filtrar; para cada recomendación descartada, bu
 | Fundir Por qué elegirnos | Tres frases que podría decir cualquiera | Pasarlas a cifras reales; no se puede sin los datos de Marcelo (años, obras, garantía) | Espera a Marcelo |
 
 Verificado: pruebas.py OK, layout sin desborde de 375 a 1440, axe 0 en 14 tamaños.
+- **Pendiente de Marcelo:** el plazo de 24 h ya figuraba en Contacto, pero Marcelo no lo confirmó. Sebas eligió pasarlo así (17/12/2026); si el plazo real es otro, se cambia en la nota del formulario y en la lista de Contacto.
 ---
 
 ## 4. Lo que sigue (fases del plan)
