@@ -39,6 +39,9 @@ jobs:
         env:
           CESPAD_MOTOR: ${{ matrix.motor }}
           AXE_JS: ${{ github.workspace }}/node_modules/axe-core/axe.min.js
+        # Corren los dos aunque el primero falle; el paso falla si falló alguno.
         run: |
-          python herramientas/medir/pruebas.py --sitio rama
-          python herramientas/medir/motores.py
+          r=0
+          python herramientas/medir/pruebas.py --sitio rama || r=1
+          python herramientas/medir/motores.py || r=1
+          exit $r

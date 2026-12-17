@@ -46,7 +46,7 @@ DESBORDE = """() => document.documentElement.scrollWidth - document.documentElem
 def ruido(texto):
     # Las fallas de carga se cuentan aparte por URL (abajo), sin el /_vercel/insights
     # que sólo existe en Vercel ni Clarity, que la prueba bloquea.
-    return any(x in texto for x in ("clarity", "Failed to load resource", "ERR_FAILED", "net::"))
+    return any(x in texto for x in ("clarity", "_clck", "_clsk", "Failed to load resource", "ERR_FAILED", "net::"))
 
 
 def abrir(browser, ancho, alto, **extra):
@@ -159,6 +159,24 @@ def cartas(browser, url):
                                     f"Nosotros {r['t']} · velo {r['velo']} · errores {errores or 0}")
 
 
+def reveals(browser, url, ancho):
+    """Con "reducir movimiento", todo lo que aparece al bajar tiene que quedar visible."""
+    ctx, page, errores = abrir(browser, ancho, comun.ALTOS.get(ancho, 900), reduced_motion="reduce")
+    page.goto(url, wait_until="load")
+    page.wait_for_timeout(800)
+    comun.recorrer(page)
+    page.wait_for_timeout(1500)
+    r = page.evaluate("""() => {
+      const ocultos = [...document.querySelectorAll('[data-reveal]')].filter((e) =>
+        !e.closest('[hidden]') && parseFloat(getComputedStyle(e).opacity) < 0.99);
+      return { n: ocultos.length, cuadros: window.gsap ? gsap.ticker.frame : -1,
+        ej: ocultos.slice(0, 4).map((e) => String(e.className).slice(0, 30) + ' op=' + getComputedStyle(e).opacity +
+          ' vis=' + e.classList.contains('is-visible') + ' top=' + Math.round(e.getBoundingClientRect().top)) };
+    }""")
+    ctx.close()
+    return r["n"] == 0 and not errores, f"ocultos {r['n']} · cuadros de GSAP {r['cuadros']} · {r['ej']} · errores {errores or 0}"
+
+
 def main():
     fallas = 0
     with comun.sitios() as urls, sync_playwright() as pw:
@@ -169,6 +187,7 @@ def main():
         resultados.append(("deportes celu", *deportes(browser, url)))
         resultados += [(f"comparativa {a}", *comparativa(browser, url, a, h)) for a, h in ((390, 844), (1440, 900))]
         resultados.append(("cartas 1440", *cartas(browser, url)))
+        resultados += [(f"reducir movimiento {a}", *reveals(browser, url, a)) for a in (390, 1440)]
         browser.close()
     for nombre, ok, detalle in resultados:
         fallas += not ok
