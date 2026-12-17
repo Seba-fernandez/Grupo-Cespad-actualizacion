@@ -942,6 +942,12 @@ Rama `deportes-como-antes` desde `rediseno-visual` 2927568. Pedido de Sebas (cel
 - **Fluidez:** deslice con CPU 6 veces más lenta, tres corridas: 37,6 a 40,9 cuadros por segundo contra 33,8 a 38 del deslice lateral.
 - **Menú hamburguesa:** el barrido de cada botón pasa de 0,46 a 0,56 s y el escalonado de 55 a 65 ms.
 - **Verificado:** pruebas.py OK, axe 0 y toques ≥24 px en 14 tamaños, ráfaga de toques sin tarjetas solapadas ni borrosas.
+### 2.54 Deportes: barrido al deslizar, propio (2026-12-17)
+Rama `deportes-como-antes`. Pedido de Sebas: sobre el armado de §2.53, la distorsión de un carrusel tipo "smear" (el de 21st.dev es pago: no se copió ni se miró su código; esto está hecho desde cero con la misma idea general) y que siga igual de fluido.
+- **Qué hace:** mientras la pista se mueve, cada tarjeta visible se inclina con la cola atrás (hasta 4°) y se estira desde el borde que va adelante (hasta 4,5 %); la foto se estira más adentro de su marco (hasta 16 %) y aparece un filo rosa y celeste en los bordes. Todo sale de la velocidad del scroll de la pista (un deslice rápido del dedo, 1,6 px/ms, es el máximo); sube rápido y baja con un resorte corto al frenar. El dedo y el snap siguen siendo los nativos.
+- **Rendimiento:** la primera versión escribía variables CSS en la pista y cada cuadro recalculaba el estilo de todo lo que tiene adentro (30 cuadros por segundo con CPU ×6). Ahora escribe `transform` y `opacity` en línea sólo en las tarjetas que se ven: 45 a 54 cuadros por segundo, igual que sin barrido (46 a 55) y por encima del deslice lateral (46 a 49).
+- **Límites:** sólo hasta 991 px; con "reducir movimiento" no corre; en equipos modestos (`html.liviano`) queda sólo la inclinación, sin estirar la foto ni el filo.
+- **Verificado:** pruebas.py OK, axe 0 y toques ≥24 px en 14 tamaños, Deportes entra en 100dvh igual que en §2.53, ráfaga de toques sin tarjetas solapadas.
 ---
 
 ## 4. Lo que sigue (fases del plan)

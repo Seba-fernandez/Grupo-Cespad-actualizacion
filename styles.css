@@ -6961,3 +6961,30 @@ button[type="submit"][hidden] + .form-nota { display: none; }
     clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
   }
 }
+
+/* ============================================================
+   §2.54 · Deportes: barrido al deslizar (propio). main.js mide la
+   velocidad del scroll de la pista y, sólo mientras se mueve, escribe
+   transform en cada tarjeta y su foto. La tarjeta se inclina
+   con la cola atrás y se estira desde el borde que va adelante; la foto se
+   estira más adentro de su marco, y aparece un filo rosa y celeste. Sólo
+   transform y opacity: lo pinta el compositor. Al frenar todo vuelve a 0.
+   ============================================================ */
+@media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
+  /* El estilo de cada cuadro lo pone main.js en línea; acá sólo el filo. */
+  .con-pista .deportes-card > .deporte-detail { position: relative; will-change: transform; }
+  .con-pista .deportes-card .deporte-detail-img { will-change: transform; }
+  .barrido-filo {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 3px 0 0 rgba(255, 60, 140, 0.6), inset -3px 0 0 rgba(60, 210, 255, 0.6);
+    opacity: 0;
+    will-change: opacity;
+  }
+}
+@media (min-width: 992px), (prefers-reduced-motion: reduce) {
+  .barrido-filo { display: none; }
+}

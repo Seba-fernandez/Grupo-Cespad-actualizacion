@@ -1355,6 +1355,94 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
+   06b. DEPORTES — barrido al deslizar (§2.54, propio, desde cero)
+   Mientras la pista de tarjetas se mueve, cada tarjeta se inclina y se
+   estira hacia el lado contrario al movimiento, la foto se estira un poco
+   más adentro de su marco (como una toma con barrido) y aparece un filo
+   rosa y celeste en los bordes. Todo sale de la velocidad del scroll de la
+   pista: JS escribe transform y opacity en cada tarjeta, su foto y su filo
+   (nada que obligue a recalcular el resto), y eso lo pinta el compositor. Al frenar vuelve a cero
+   con un resorte corto. Sólo hasta 991 px y sin "reducir movimiento".
+   ------------------------------------------------------------ */
+(function initBarridoDeportes() {
+  const pista = $('#deportes .deportes-card');
+  if (!pista || REDUCED_MOTION) return;
+  const celu = window.matchMedia('(max-width: 991px)');
+  const VEL_MAX = 1.6;   // px/ms que cuentan como barrido completo (un deslice rápido del dedo)
+  // Se escribe directo en cada tarjeta, su foto y su filo. Una variable CSS
+  // en la pista obligaba a recalcular el estilo de todo lo que tiene adentro
+  // en cada cuadro (medido: de 50 a 30 cuadros por segundo con CPU x6).
+  const piezas = $$('.deporte-detail', pista).map((d) => {
+    const filo = document.createElement('span');
+    filo.className = 'barrido-filo';
+    filo.setAttribute('aria-hidden', 'true');
+    d.append(filo);
+    return { d, img: $('.deporte-detail-img', d), filo };
+  });
+  const liviano = () => document.documentElement.classList.contains('liviano');
+  let ultimoX = pista.scrollLeft, ultimoT = 0, valor = 0, objetivo = 0, cuadro = 0, quieto = 0, activo = false;
+
+  const poner = (v) => {
+    const a = Math.min(1, Math.abs(v));
+    const origen = v >= 0 ? '0% 50%' : '100% 50%'; // se estira desde el borde que va adelante
+    const tarjeta = `skewX(${(-4 * v).toFixed(2)}deg) scaleX(${(1 + 0.045 * a).toFixed(4)})`;
+    const lento = liviano();
+    const foto = lento ? '' : `scaleX(${(1 + 0.16 * a).toFixed(4)})`;
+    const filo = lento ? '0' : (a * 0.9).toFixed(3);
+    // Sólo las tarjetas que se ven (la actual y la que entra): menos
+    // escrituras por cuadro. Las demás quedan en reposo.
+    const ancho = pista.clientWidth || 1;
+    const desde = Math.floor(pista.scrollLeft / ancho) - 1;
+    piezas.forEach((p, i) => {
+      const ve = i >= desde && i <= desde + 3;
+      if (!ve) { if (p.puesto) reposo(p); return; }
+      p.puesto = true;
+      p.d.style.transformOrigin = origen;
+      p.d.style.transform = tarjeta;
+      if (p.img) { p.img.style.transformOrigin = origen; p.img.style.transform = foto; }
+      p.filo.style.opacity = filo;
+    });
+  };
+  const reposo = (p) => {
+    p.puesto = false;
+    p.d.style.transform = ''; p.d.style.transformOrigin = '';
+    if (p.img) { p.img.style.transform = ''; p.img.style.transformOrigin = ''; }
+    p.filo.style.opacity = '';
+  };
+  const limpiar = () => {
+    activo = false;
+    piezas.forEach((p) => { if (p.puesto) reposo(p); });
+  };
+
+  const paso = (t) => {
+    cuadro = 0;
+    const dt = Math.max(1, t - (ultimoT || t - 16));
+    const x = pista.scrollLeft;
+    const vel = (x - ultimoX) / dt;
+    ultimoX = x; ultimoT = t;
+    if (Math.abs(vel) > 0.02) { objetivo = Math.max(-1, Math.min(1, vel / VEL_MAX)); quieto = 0; }
+    else { quieto += dt; objetivo = 0; }
+    // Sube rápido y baja un poco más lento: el barrido se nota al soltar.
+    valor += (objetivo - valor) * (Math.abs(objetivo) > Math.abs(valor) ? 0.45 : 0.18);
+    if (Math.abs(valor) < 0.004 && quieto > 80) { valor = 0; limpiar(); ultimoT = 0; return; }
+    poner(valor);
+    cuadro = requestAnimationFrame(paso);
+  };
+
+  pista.addEventListener('scroll', () => {
+    if (!celu.matches) return;
+    if (!activo) {
+      activo = true;
+      ultimoX = pista.scrollLeft; ultimoT = 0;
+    }
+    if (!cuadro) cuadro = requestAnimationFrame(paso);
+  }, { passive: true });
+  celu.addEventListener?.('change', () => {
+    if (!celu.matches) { cancelAnimationFrame(cuadro); cuadro = 0; valor = 0; limpiar(); }
+  });
+})();
+
+/* ------------------------------------------------------------
    07. FORMULARIO → WhatsApp
    En el celu (hasta 767 px) va de a un paso por vez: barra de
    progreso, Atrás / Siguiente, validación por paso con los mismos
