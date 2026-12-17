@@ -4858,7 +4858,7 @@ button {
   --dia-dur: 1.5s;
   --dia-banda: 0.34;
   --dia-margen: calc(0.1em + 0.75rem);
-  --dia-espera: 3s;
+  --dia-espera: 5s;
   --dia-curva: cubic-bezier(0.65, 0, 0.35, 1);
   --apretar: 120ms cubic-bezier(0.4, 0, 0.6, 1);
 }
@@ -6491,7 +6491,9 @@ main > [tabindex="-1"]:focus {
   text-shadow: 0 1px 2px var(--cielo-velo), 0 1px 10px rgba(6, 16, 31, 0.22);
 }
 
-.parq-carrusel,
+/* §2.55: la sombra va sólo en la foto. Puesta también en la caja del
+   carrusel, dibujaba un panel translúcido debajo de la foto, detrás de los
+   puntos. */
 .parq-viewport {
   box-shadow: var(--sombra-2);
 }
@@ -6931,24 +6933,31 @@ button[type="submit"][hidden] + .form-nota { display: none; }
 .hero-subtitle { color: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-text)); }
 
 /* §2.53 · Deportes entra en una pantalla del celu (100dvh): título, bajada,
-   tarjeta y tabs. Con la tarjeta de antes el contenido mide unos 650 px;
-   el aire de arriba y abajo baja de 112 a 48 px y el contenido queda
-   centrado en la pantalla. En celus más bajos (760 y 700 px de alto) se
-   acorta sólo el aire; la tarjeta no cambia. */
+   tarjeta y tabs. §2.55: el contenido va abajo y todo el aire que sobra
+   queda arriba del título, que es donde vive la cancha pintada de fondo
+   (initCancha mide ese aire). Con el contenido centrado el aire de arriba
+   quedaba en 48 a 97 px y casi todo debajo del menú fijo: la cancha no se
+   veía. En 390 x 844 ahora tiene unos 110 px, todos debajo del menú. En
+   celus más bajos (760 y 700 px de alto) el aire se achica y la cancha se angosta o no aparece;
+   la tarjeta no cambia. */
 @media (max-width: 767px) {
   #deportes {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding-block: var(--space-48);
+    justify-content: flex-end;
+    padding-top: var(--space-48);
+    /* Desde el menú o un ícono del hero la sección queda debajo del menú
+       fijo (scroll-margin-top): abajo se reserva ese alto para que los tabs
+       no queden cortados al llegar. */
+    padding-bottom: calc(var(--header-h) + var(--space-16));
   }
 }
 @media (max-width: 767px) and (max-height: 760px) {
-  #deportes { padding-block: var(--space-24); }
+  #deportes { padding-top: var(--space-16); padding-bottom: calc(var(--header-h) + var(--space-8)); }
   #deportes .section-header { margin-bottom: var(--space-24); }
 }
 @media (max-width: 767px) and (max-height: 700px) {
-  #deportes { padding-block: var(--space-16); }
+  #deportes { padding-top: var(--space-16); padding-bottom: var(--space-16); }
   #deportes .section-header { margin-bottom: var(--space-16); }
 }
 /* Debajo de 390 px de ancho la pastilla de colores (rótulo + 4 círculos de
@@ -6972,8 +6981,8 @@ button[type="submit"][hidden] + .form-nota { display: none; }
    ============================================================ */
 @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
   /* El estilo de cada cuadro lo pone main.js en línea; acá sólo el filo. */
-  .con-pista .deportes-card > .deporte-detail { position: relative; will-change: transform; }
-  .con-pista .deportes-card .deporte-detail-img { will-change: transform; }
+  /* will-change lo pone main.js sólo mientras dura el gesto (§2.55). */
+  .con-pista .deportes-card > .deporte-detail { position: relative; }
   .barrido-filo {
     position: absolute;
     inset: 0;
@@ -6982,9 +6991,30 @@ button[type="submit"][hidden] + .form-nota { display: none; }
     pointer-events: none;
     box-shadow: inset 3px 0 0 rgba(255, 60, 140, 0.6), inset -3px 0 0 rgba(60, 210, 255, 0.6);
     opacity: 0;
-    will-change: opacity;
   }
 }
 @media (min-width: 992px), (prefers-reduced-motion: reduce) {
   .barrido-filo { display: none; }
+}
+
+/* ============================================================
+   §2.55 · Deportes en el celu: la tarjeta centrada.
+   Pedido de Sebas: la tarjeta del deporte que está en foto queda en el
+   centro de la pantalla, al cargar y al pasar de una a otra. Mismo tamaño
+   de tarjeta que antes (el ancho menos el asomo); el asomo se reparte en
+   los dos costados, así se ve un filo de la anterior y de la siguiente.
+   Sólo cambia el relleno de la pista: las paradas del scroll siguen
+   siendo las mismas, así que tabs, indicador y barrido no se tocan.
+   ============================================================ */
+@media (max-width: 991px) {
+  .con-pista .deportes-card {
+    padding-inline: calc(var(--container-pad) + var(--asomo) / 2);
+    scroll-padding-inline: calc(var(--container-pad) + var(--asomo) / 2);
+    grid-auto-columns: 100%;
+  }
+
+  .con-pista .deportes-tabs {
+    justify-self: center;
+    margin-inline: auto;
+  }
 }

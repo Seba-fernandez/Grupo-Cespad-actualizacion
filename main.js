@@ -811,7 +811,8 @@ function initCancha(section) {
   function armar() {
     const W = section.clientWidth;
     const Z = Math.round(cabeza.getBoundingClientRect().top - section.getBoundingClientRect().top - 12);
-    if (!W || Z < 40) return;
+    // §2.55: en celus bajos el aire de arriba no alcanza y no hay cancha.
+    if (!W || Z < 40) { capa.style.height = '0px'; clave = ''; return; }
     const k = `${W}x${Z}`;
     if (k === clave) return;
     clave = k;
@@ -852,6 +853,7 @@ function initCancha(section) {
   // arranca primero; las líneas de más abajo, los arcos y los puntos, después.
   function pintar(todos) {
     for (const id of todos ? Object.keys(svgs) : [actual]) {
+      if (!svgs[id]) continue;   // todavía sin armar (sin aire para la cancha)
       const q = dibujo[id] || 0;
       svgs[id].querySelectorAll('path').forEach((p) => {
         const a = +p.dataset.a * 0.7;
@@ -1369,52 +1371,48 @@ function initCancha(section) {
   if (!pista || REDUCED_MOTION) return;
   const celu = window.matchMedia('(max-width: 991px)');
   const VEL_MAX = 1.6;   // px/ms que cuentan como barrido completo (un deslice rápido del dedo)
-  // Se escribe directo en cada tarjeta, su foto y su filo. Una variable CSS
-  // en la pista obligaba a recalcular el estilo de todo lo que tiene adentro
-  // en cada cuadro (medido: de 50 a 30 cuadros por segundo con CPU x6).
+  // §2.55 · Más liviano (en el celu de Sebas daba tirones): sólo se mueve la
+  // tarjeta, ya no su foto por separado, y las capas del compositor existen
+  // únicamente mientras dura el gesto y en las tarjetas que se ven. Antes
+  // quedaban 15 capas fijas con fotos grandes (5 tarjetas x tarjeta, foto y
+  // filo), que en un Android son memoria de GPU todo el rato.
   const piezas = $$('.deporte-detail', pista).map((d) => {
     const filo = document.createElement('span');
     filo.className = 'barrido-filo';
     filo.setAttribute('aria-hidden', 'true');
     d.append(filo);
-    return { d, img: $('.deporte-detail-img', d), filo };
+    return { d, filo, puesto: false };
   });
   const liviano = () => document.documentElement.classList.contains('liviano');
-  let ultimoX = pista.scrollLeft, ultimoT = 0, valor = 0, objetivo = 0, cuadro = 0, quieto = 0, activo = false;
+  let ultimoX = pista.scrollLeft, ultimoT = 0, valor = 0, objetivo = 0, cuadro = 0, quieto = 0;
+  let paso = 0;
+  const medir = () => {
+    paso = piezas.length > 1 ? piezas[1].d.offsetLeft - piezas[0].d.offsetLeft : pista.clientWidth;
+  };
+
+  const reposo = (p) => {
+    p.puesto = false;
+    p.d.style.transform = ''; p.d.style.willChange = '';
+    p.filo.style.opacity = ''; p.filo.style.willChange = '';
+  };
+  const limpiar = () => piezas.forEach((p) => { if (p.puesto) reposo(p); });
 
   const poner = (v) => {
     const a = Math.min(1, Math.abs(v));
-    const origen = v >= 0 ? '0% 50%' : '100% 50%'; // se estira desde el borde que va adelante
-    const tarjeta = `skewX(${(-4 * v).toFixed(2)}deg) scaleX(${(1 + 0.045 * a).toFixed(4)})`;
-    const lento = liviano();
-    const foto = lento ? '' : `scaleX(${(1 + 0.16 * a).toFixed(4)})`;
-    const filo = lento ? '0' : (a * 0.9).toFixed(3);
-    // Sólo las tarjetas que se ven (la actual y la que entra): menos
-    // escrituras por cuadro. Las demás quedan en reposo.
-    const ancho = pista.clientWidth || 1;
-    const desde = Math.floor(pista.scrollLeft / ancho) - 1;
+    // Centro fijo: la tarjeta se inclina y se estira sin correrse de su lugar.
+    const tarjeta = `skewX(${(-4 * v).toFixed(2)}deg) scaleX(${(1 + 0.04 * a).toFixed(4)})`;
+    const filo = liviano() ? '0' : (a * 0.9).toFixed(3);
+    if (!paso) medir();
+    const actual = Math.round(pista.scrollLeft / (paso || 1));
     piezas.forEach((p, i) => {
-      const ve = i >= desde && i <= desde + 3;
-      if (!ve) { if (p.puesto) reposo(p); return; }
-      p.puesto = true;
-      p.d.style.transformOrigin = origen;
+      if (Math.abs(i - actual) > 1) { if (p.puesto) reposo(p); return; }
+      if (!p.puesto) { p.puesto = true; p.d.style.willChange = 'transform'; p.filo.style.willChange = 'opacity'; }
       p.d.style.transform = tarjeta;
-      if (p.img) { p.img.style.transformOrigin = origen; p.img.style.transform = foto; }
       p.filo.style.opacity = filo;
     });
   };
-  const reposo = (p) => {
-    p.puesto = false;
-    p.d.style.transform = ''; p.d.style.transformOrigin = '';
-    if (p.img) { p.img.style.transform = ''; p.img.style.transformOrigin = ''; }
-    p.filo.style.opacity = '';
-  };
-  const limpiar = () => {
-    activo = false;
-    piezas.forEach((p) => { if (p.puesto) reposo(p); });
-  };
 
-  const paso = (t) => {
+  const cuadroSig = (t) => {
     cuadro = 0;
     const dt = Math.max(1, t - (ultimoT || t - 16));
     const x = pista.scrollLeft;
@@ -1426,20 +1424,42 @@ function initCancha(section) {
     valor += (objetivo - valor) * (Math.abs(objetivo) > Math.abs(valor) ? 0.45 : 0.18);
     if (Math.abs(valor) < 0.004 && quieto > 80) { valor = 0; limpiar(); ultimoT = 0; return; }
     poner(valor);
-    cuadro = requestAnimationFrame(paso);
+    cuadro = requestAnimationFrame(cuadroSig);
   };
 
   pista.addEventListener('scroll', () => {
     if (!celu.matches) return;
-    if (!activo) {
-      activo = true;
-      ultimoX = pista.scrollLeft; ultimoT = 0;
+    if (!cuadro) {
+      if (!ultimoT) ultimoX = pista.scrollLeft;
+      cuadro = requestAnimationFrame(cuadroSig);
     }
-    if (!cuadro) cuadro = requestAnimationFrame(paso);
   }, { passive: true });
+  window.addEventListener('resize', () => { paso = 0; }, { passive: true });
   celu.addEventListener?.('change', () => {
-    if (!celu.matches) { cancelAnimationFrame(cuadro); cuadro = 0; valor = 0; limpiar(); }
+    if (!celu.matches) { cancelAnimationFrame(cuadro); cuadro = 0; valor = 0; ultimoT = 0; limpiar(); }
   });
+})();
+
+/* §2.55 · Las fotos de Deportes se piden antes de que se vean. Con
+   loading="lazy" dentro de la pista horizontal el navegador recién pedía la
+   de fútbol cuando la tarjeta ya estaba en pantalla, y en el celu se veía
+   el hueco un buen rato. Ahora, cuando la sección está a una pantalla y
+   media, las cinco pasan a eager (pádel y tenis ya venían cargadas). */
+(function initFotosDeportes() {
+  const seccion = $('#deportes');
+  if (!seccion) return;
+  const fotos = $$('.deporte-detail-img', seccion);
+  // decode(): la foto queda decodificada antes de entrar, así el primer cuadro
+  // en que aparece no tiene que hacerlo en medio del deslice.
+  const pedir = () => fotos.forEach((img) => {
+    if (img.loading !== 'eager') img.loading = 'eager';
+    if (img.decode) img.decode().catch(() => {});
+  });
+  if (!('IntersectionObserver' in window)) { pedir(); return; }
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); pedir(); }
+  }, { rootMargin: '150% 0px' });
+  io.observe(seccion);
 })();
 
 /* ------------------------------------------------------------
@@ -2468,7 +2488,8 @@ function initCancha(section) {
   if (REDUCED_MOTION || !document.fonts ||
       !window.matchMedia('(scripting: enabled)').matches) { mostrar(); return; }
 
-  // El CSS la muestra solo a los --dia-espera (3 s) si esto no llegó:
+  // El CSS la muestra solo a los --dia-espera (5 s, §2.55: con 3 s un 4G lento
+  // ya la había mostrado quieta cuando llegaba main.js) si esto no llegó:
   // pasado ese margen ya no se arranca, para no taparla otra vez.
   const espera = parseFloat(getComputedStyle(document.documentElement)
     .getPropertyValue('--dia-espera')) * 1000 || 3000;
