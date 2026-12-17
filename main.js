@@ -164,22 +164,38 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
   const conGsap = (el) => (GSAP_OK || FUNDIDO) && 'reveal' in el.dataset && !titulos.has(el);
   const pendientes = new Set(); // escondidos, esperando entrar
 
+  // §2.50 · Partir un título (SplitText con máscara por renglón) obliga a
+  // medir el texto. Antes se partían todos al cargar y otra vez cuando
+  // llegaban las fuentes: dos tareas largas que en un celu lento sumaban
+  // bloqueo. Ahora cada título se parte recién cuando le falta una
+  // pantalla para entrar; hasta ahí sólo queda transparente.
+  let cerca = null;
+  const partirTitulo = (el) => {
+    const estado = titulos.get(el);
+    if (!estado || estado.partido) return;
+    estado.partido = true;
+    cerca?.unobserve(el);
+    el.style.opacity = '';
+    SplitText.create(el, {
+      type: 'lines', mask: 'lines', autoSplit: true, maskClass: 'sp-mask',
+      onSplit(self) {
+        // Si el título todavía no entró queda en pausa: se oculta en el primer cuadro.
+        estado.tw = gsap.from(self.lines, {
+          yPercent: 110, duration: 0.6, ease: 'power3.out', stagger: 0.08,
+          paused: !estado.entro,
+          onComplete: () => self.revert(),
+        });
+        return estado.tw;
+      },
+    });
+  };
+
   const esconder = (el) => {
     pendientes.add(el);
     if (titulos.has(el)) {
-      const estado = titulos.get(el);
-      SplitText.create(el, {
-        type: 'lines', mask: 'lines', autoSplit: true, maskClass: 'sp-mask',
-        onSplit(self) {
-          // Si el título todavía no entró queda en pausa: se oculta en el primer cuadro.
-          estado.tw = gsap.from(self.lines, {
-            yPercent: 110, duration: 0.6, ease: 'power3.out', stagger: 0.08,
-            paused: !estado.entro,
-            onComplete: () => self.revert(),
-          });
-          return estado.tw;
-        },
-      });
+      el.style.opacity = '0';
+      if (cerca) cerca.observe(el);
+      else partirTitulo(el);
     } else if (conGsap(el)) {
       sinTransicion([el]);
       gsap.set(el, { opacity: 0, ...(FUNDIDO ? {} : DESDE[el.dataset.reveal] || { y: 10 }) });
@@ -216,7 +232,11 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
     const estado = titulos.get(el);
     if (estado) {
       estado.entro = true;
-      if (estado.tw) animado ? estado.tw.play() : estado.tw.progress(1);
+      if (!estado.partido) {
+        // Llegó sin partirse (salto o bajada muy rápida).
+        if (animado) partirTitulo(el);
+        else { estado.partido = true; cerca?.unobserve(el); el.style.opacity = ''; }
+      } else if (estado.tw) animado ? estado.tw.play() : estado.tw.progress(1);
     } else if (conGsap(el)) {
       gsap.killTweensOf(el);
       if (animado) {
@@ -238,6 +258,10 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
     targets.forEach((el) => activar(el, false));
     return;
   }
+
+  cerca = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) partirTitulo(entry.target);
+  }, { rootMargin: '0px 0px 100% 0px' });
 
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
