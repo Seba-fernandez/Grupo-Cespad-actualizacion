@@ -919,6 +919,19 @@ Rama `mejoras-control-general` desde `rediseno-visual` 9e5e4b8. Pedido de Sebas:
 - **Fotos angostas de 180 px:** en el celu parado la foto se ajusta por alto y sólo se ve el centro (unos 96 px de la foto original), así que el recorte bajó de 300 a 180 px: las cinco pasan de 83 a 51 KB. La de tenis, que es la que Chrome toma como LCP, se precarga.
 - **Medido** (servidor local tipo Vercel, Lighthouse 12, tres corridas): rendimiento celu 96 a 99, mediana 97 (rediseno-visual: 93 a 96); bloqueo al cargar 90 a 200 ms (antes 190 a 270); LCP 2,0 a 2,1 s; CLS 0. Compu 100 en las cuatro. `privacidad.html` 100 en las cuatro en celu y compu. axe 0 y toques ≥24 px en 14 tamaños en las dos páginas; pruebas.py OK.
 - **Por qué no llega a 100 en el celu:** el LCP simulado (2,0 s) es la foto de una franja del hero, y para 100 tendría que bajar a cerca de 1,2 s. Eso sólo sale sacando o demorando las fotos del hero, que son el diseño. El resto de la diferencia es ruido de este equipo: la misma página varía 3 puntos entre corridas.
+### 2.52 Segunda vuelta: alternativas para las 6 descartadas (2026-12-17)
+Pedido de Sebas: no alcanza con filtrar; para cada recomendación descartada, buscar qué problema real quería resolver y una alternativa que lo resuelva sin romper lo decidido.
+
+| Descartada | Problema real | Alternativa | Estado |
+|---|---|---|---|
+| 24 h bajo el botón del hero | La duda de "¿me contestan?" antes de pedir | Decirlo donde la duda pesa, al enviar: la nota del formulario pasa a "Se abre WhatsApp con tus datos listos. Te respondemos en menos de 24 h, sin compromiso." (la promesa ya estaba en Contacto) | **Aplicada** |
+| Agrandar la frase del hero | Sobre las fotos se leía apagada | Mismo tamaño y peso (sigue un escalón abajo del kicker), color un paso más claro | **Aplicada** |
+| Tabs arriba o asomo de la siguiente | No se nota que hay cinco deportes ni que se desliza | La bajada dice cómo: "Deslizá la foto o elegí tu deporte para ver cada cancha." Cero cambio de armado | **Aplicada** |
+| Nosotros a la izquierda | Párrafos centrados largos | Ya tiene `text-wrap: pretty`, frases clave en negrita y medida de 36 rem; son dos párrafos cortos | Sin alternativa mejor |
+| Proceso compacto | Casi dos pantallas en el celu | El aire ya bajó de 112 a 72 px (§2.45) y los pasos que crecen necesitan recorrido. Apretar más le quita el efecto | Sin alternativa mejor |
+| Fundir Por qué elegirnos | Tres frases que podría decir cualquiera | Pasarlas a cifras reales; no se puede sin los datos de Marcelo (años, obras, garantía) | Espera a Marcelo |
+
+Verificado: pruebas.py OK, layout sin desborde de 375 a 1440, axe 0 en 14 tamaños.
 ---
 
 ## 4. Lo que sigue (fases del plan)

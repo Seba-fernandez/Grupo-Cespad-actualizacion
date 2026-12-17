@@ -7235,3 +7235,9 @@ button[type="submit"][hidden] + .form-nota { display: none; }
   will-change: transform, opacity;
 }
 @keyframes hero-pz { to { opacity: 1; transform: none; } }
+
+/* §2.52 · La frase del hero ("Del club profesional al patio de tu casa")
+   sigue en su escalón (16 px, 400, debajo del kicker de 18 px y 600), pero
+   un paso más clara: sobre las franjas de foto se leía apagada. La jerarquía
+   la marcan tamaño y peso, no el gris. */
+.hero-subtitle { color: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-text)); }
