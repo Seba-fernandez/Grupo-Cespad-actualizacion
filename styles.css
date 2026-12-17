@@ -6156,7 +6156,7 @@ main > [tabindex="-1"]:focus {
 
   /* El barrido reemplaza la entrada de a uno */
   .nav.is-open.con-barrido > * { animation: none; }
-  .nav .dia { --dia-dur: 0.46s; --dia-margen: 0.35em; }
+  .nav .dia { --dia-dur: 0.56s; --dia-margen: 0.35em; } /* §2.53: +100 ms */
   .nav .dia :is(.dia-v, .dia-v > span, .dia-c) { animation-delay: var(--retardo, 0s); }
 }
 
@@ -6565,104 +6565,16 @@ main > [tabindex="-1"]:focus {
   }
 }
 
-/* Celu: la foto se ve entera, con sólo el nombre del deporte encima.
-   Debajo, en la superficie de la tarjeta: la bajada, los colores (donde
-   hay) y el botón, que queda siempre abajo de todo (todas las tarjetas de
-   la pista miden lo mismo, así el botón no salta entre deportes). */
+/* §2.53 · Deportes en celu como en la ronda 9 (§2.37): nombre, bajada y
+   colores sobre la foto, tarjeta de unos 380 px con la siguiente asomando
+   y paso con el scroll nativo de la pista. Del pulido posterior se queda
+   sólo el botón centrado y en un renglón. */
 @media (max-width: 767px) {
-  .deporte-detail {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .deporte-detail-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .deporte-detail-hero .deporte-detail-img {
-    grid-area: 1 / 1;
-    height: clamp(16rem, 76vw, 22rem);
-    border-radius: 0;
-  }
-
-  /* Degradé corto sólo detrás del nombre. */
-  .deporte-detail-hero::after {
-    content: '';
-    grid-area: 1 / 1;
-    align-self: end;
-    height: 42%;
-    background: linear-gradient(to top, rgba(14, 20, 16, 0.72), rgba(14, 20, 16, 0));
-    pointer-events: none;
-  }
-
-  .deporte-detail-hero-overlay {
-    display: contents;
-  }
-
-  .deporte-detail-title {
-    grid-area: 1 / 1;
-    align-self: end;
-    position: relative;
-    z-index: 1;
-    padding: 0 var(--space-20) var(--space-16);
-    text-shadow: 0 1px 2px rgba(4, 8, 5, 0.35);
-  }
-
-  .deporte-detail-desc-inline {
-    grid-row: 2;
-    padding: var(--space-16) var(--space-20) 0;
-    font-size: var(--text-base);
-    color: var(--color-text-muted);
-  }
-
-  /* Colores en una fila, debajo del texto: ya no tapan la foto ni se
-     salen de la tarjeta en celus angostos. */
-  .deporte-colores {
-    align-self: stretch;
-    justify-self: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-8);
-    margin: var(--space-16) var(--space-20) 0;
-    padding: 0;
-    background: none;
-  }
-
-  .deporte-colores-label {
-    padding-left: 0;
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-  }
-
-  /* El rótulo siempre arriba y los círculos debajo, en todas las tarjetas
-     (antes pádel, con 4 colores, bajaba de renglón y tenis no: cada tarjeta
-     tenía otra forma). */
-  .deporte-colores {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    row-gap: var(--space-8);
-  }
-
-  .deporte-colores-label {
-    flex-basis: 100%;
-  }
-
   .deportes .deporte-detail-body > .btn {
     justify-content: center;
     padding-inline: var(--space-16);
     font-size: 1.0625rem;
     text-align: center;
-  }
-
-  .deporte-detail-hero {
-    margin-bottom: var(--space-20);
-  }
-
-  .deporte-detail-body > .btn {
-    margin: auto var(--space-20) var(--space-20);
-    align-self: stretch;
   }
 }
 
@@ -6682,124 +6594,7 @@ main > [tabindex="-1"]:focus {
 .liviano .por-que-item { background: rgba(15, 20, 12, 0.92); }
 .liviano .insumos-panel { background: rgba(14, 19, 11, 0.92); }
 
-/* ============================================================
-   Integración, ronda 3 (2026-12-16, DECISIONES §2.45).
-   Deportes en celu y tablet: cartas apiladas. Cada tarjeta ocupa el ancho
-   del contenido, centrada (antes medía 36 px menos para dejar asomar la
-   siguiente y quedaba corrida). La siguiente espera escondida detrás, más
-   chica; al deslizar sale de atrás con un desenfoque corto, un filo de
-   aberración cromática y una leve torsión, y la que se va se achica hacia
-   la izquierda con los mismos efectos. Lo mueve el scroll de la pista
-   (animation-timeline: view(x)), no JS: el dedo sigue siendo nativo y los
-   tabs siguen igual. Sin soporte o con "reducir movimiento": pasan de
-   costado, una por vez.
-   ============================================================ */
-@media (max-width: 991px) {
-  .deportes-panel { --asomo: 0px; }
-
-  .con-pista .deportes-card {
-    grid-auto-columns: 100%;
-  }
-
-  .con-pista .deportes-tabs {
-    width: 100%;
-  }
-}
-
-@supports (animation-timeline: view(x)) {
-  @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
-    .con-pista .deportes-card > .deporte-detail {
-      position: relative;
-      z-index: 3;
-      transform-origin: 50% 50%;
-      animation: dep-pila linear both;
-      animation-timeline: view(x);
-    }
-
-    .liviano .con-pista .deportes-card > .deporte-detail {
-      animation-name: dep-pila-liviana;
-    }
-
-    /* Filo de aberración cromática: un borde rosa a un lado y celeste al
-       otro, pintado una sola vez; sólo se anima su opacidad (compositor).
-       Con drop-shadow en el filtro el gesto caía a un tercio de cuadros en
-       un celu lento. */
-    .con-pista .deportes-card > .deporte-detail::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-      border-radius: inherit;
-      pointer-events: none;
-      box-shadow: inset 3px 0 0 rgba(255, 60, 140, 0.55), inset -3px 0 0 rgba(60, 210, 255, 0.55);
-      opacity: 0;
-      animation: dep-filo linear both;
-      animation-timeline: view(x);
-    }
-
-    .liviano .con-pista .deportes-card > .deporte-detail::after {
-      content: none;
-    }
-  }
-}
-
-@keyframes dep-filo {
-  entry 0% { opacity: 1; }
-  entry 100%, exit 0% { opacity: 0; }
-  exit 100% { opacity: 1; }
-}
-
-/* La que entra arranca escondida detrás de la actual (un ancho más el
-   espacio entre tarjetas hacia la izquierda) y se arma en el lugar; la que
-   sale se achica hacia la izquierda. z-index sube y baja en el medio del
-   gesto: la que se va queda arriba hasta la mitad. */
-@keyframes dep-pila {
-  entry 0% {
-    z-index: 1;
-    opacity: 0.55;
-    transform: perspective(900px) translateX(calc(-100% - var(--container-pad))) rotateY(-9deg) scale(0.86);
-    filter: blur(4px);
-  }
-  entry 100% {
-    z-index: 3;
-    opacity: 1;
-    transform: perspective(900px) translateX(0) rotateY(0deg) scale(1);
-    filter: blur(0);
-  }
-  exit 0% {
-    z-index: 3;
-    opacity: 1;
-    transform: perspective(900px) translateX(0) rotateY(0deg) scale(1);
-    filter: blur(0);
-  }
-  exit 100% {
-    z-index: 1;
-    opacity: 0;
-    transform: perspective(900px) translateX(18%) rotateY(9deg) scale(0.86);
-    filter: blur(4px);
-  }
-}
-
-/* Equipo modesto: el mismo apilado sin filtros (sólo transform y opacity,
-   que hace el compositor). */
-@keyframes dep-pila-liviana {
-  entry 0% {
-    z-index: 1;
-    opacity: 0.55;
-    transform: translateX(calc(-100% - var(--container-pad))) scale(0.86);
-  }
-  entry 100%, exit 0% {
-    z-index: 3;
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-  exit 100% {
-    z-index: 1;
-    opacity: 0;
-    transform: translateX(18%) scale(0.86);
-  }
-}
-
+/* Integración, ronda 3 (§2.45): las cartas apiladas de Deportes se sacaron en §2.53. */
 /* Comparativa (ronda 3, §2.46): arrancando a 3/4 el lado CESPAD mostraba
    palabras cortadas en celu y un panel vacío en compu. Mientras sólo asoma,
    el texto CESPAD queda oculto y se ve la marca de agua vertical arriba,
@@ -6993,113 +6788,6 @@ main > [tabindex="-1"]:focus {
 }
 
 /* ============================================================
-   Deportes en celu y tablet: deslice lateral (2026-12-16, DECISIONES §2.49).
-   Reemplaza las cartas apiladas de §2.45. Pedido de Sebas: nada de baraja,
-   movimiento de costado con el dedo, sin borroso al tocar; la tarjeta que
-   se va, al llegar al borde izquierdo, se achica un poco, redondea apenas
-   más las esquinas y muestra un filo de aberración cromática sutil sólo en
-   ese tramo. La que entra llega limpia. Sin filtros (blur) en ningún
-   momento: eran lo que mareaba y lo que quedaba a medias al tocar varias
-   pestañas seguidas. Lo mueve el scroll nativo (view(x)).
-   ============================================================ */
-@supports (animation-timeline: view(x)) {
-  @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
-    .con-pista .deportes-card > .deporte-detail {
-      z-index: auto;
-      transform-origin: 100% 50%;
-      animation: dep-lateral linear both;
-      animation-timeline: view(x);
-    }
-
-    .liviano .con-pista .deportes-card > .deporte-detail {
-      animation-name: dep-lateral-liviana;
-    }
-
-    .con-pista .deportes-card > .deporte-detail::after {
-      animation: dep-filo-sale linear both;
-      animation-timeline: view(x);
-    }
-  }
-}
-
-@keyframes dep-lateral {
-  entry 0%, exit 0% {
-    opacity: 1;
-    transform: none;
-    border-radius: var(--radius-lg);
-  }
-  exit 100% {
-    opacity: 0.55;
-    transform: scale(0.9);
-    border-radius: calc(var(--radius-lg) + 0.5rem);
-  }
-}
-
-@keyframes dep-lateral-liviana {
-  entry 0%, exit 0% { opacity: 1; transform: none; }
-  exit 100% { opacity: 0.55; transform: scale(0.9); }
-}
-
-/* El filo aparece apenas la tarjeta empieza a irse y se apaga antes de
-   salir del todo: un destello, no un estado. */
-@keyframes dep-filo-sale {
-  entry 0%, exit 0% { opacity: 0; }
-  exit 30% { opacity: 0.75; }
-  exit 100% { opacity: 0.2; }
-}
-
-/* Comparativa, ronda 2026-12-16 (DECISIONES §2.49).
-   1) Desenfoque sólo junto a la franja: una banda angosta que sigue a la
-      línea y desenfoca lo que tiene detrás (backdrop-filter), con los bordes
-      esfumados; su opacidad la sube la velocidad (main.js). Antes el filtro
-      iba sobre toda la capa CESPAD y la sección entera se distorsionaba.
-   2) Titulares con la letra de los botones (Sofia Sans Extra Condensed,
-      itálica, 800, mayúsculas) y dos renglones reservados en el celu: todas
-      las celdas miden lo mismo y la tabla se lee pareja. */
-.cmp-velo {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
-  width: 4.5rem;
-  margin-left: -2.25rem;
-  pointer-events: none;
-  opacity: 0;
-  -webkit-backdrop-filter: blur(5px) saturate(1.3);
-  backdrop-filter: blur(5px) saturate(1.3);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
-  transition: opacity 0.18s linear;
-  will-change: transform, opacity;
-}
-.liviano .cmp-velo { display: none; }
-@media (prefers-reduced-motion: reduce) { .cmp-velo { display: none; } }
-@media (scripting: none) { .cmp-velo { display: none; } }
-
-.cmp-tt {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 1.3rem;
-  line-height: 1.02;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.cmp-t { align-items: center; }
-@media (max-width: 767px) {
-  .cmp-tt { min-height: 2.04em; display: flex; align-items: center; }
-}
-@media (min-width: 768px) {
-  .cmp-t { align-items: flex-start; }
-  .cmp-tt { font-size: 1.6rem; }
-  .cmp-marca { margin-top: 0.1rem; }
-}
-@media (min-width: 992px) {
-  .cmp-tt { font-size: clamp(1.6rem, 2vw, 2rem); }
-}
-
-/* ============================================================
    Comparativa en compu: antes y después en el mismo lugar
    (2026-12-17, DECISIONES §2.50, elegido por Sebas).
    En compu las dos columnas ya se veían enteras y deslizar no sumaba.
@@ -7241,3 +6929,35 @@ button[type="submit"][hidden] + .form-nota { display: none; }
    un paso más clara: sobre las franjas de foto se leía apagada. La jerarquía
    la marcan tamaño y peso, no el gris. */
 .hero-subtitle { color: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-text)); }
+
+/* §2.53 · Deportes entra en una pantalla del celu (100dvh): título, bajada,
+   tarjeta y tabs. Con la tarjeta de antes el contenido mide unos 650 px;
+   el aire de arriba y abajo baja de 112 a 48 px y el contenido queda
+   centrado en la pantalla. En celus más bajos (760 y 700 px de alto) se
+   acorta sólo el aire; la tarjeta no cambia. */
+@media (max-width: 767px) {
+  #deportes {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--space-48);
+  }
+}
+@media (max-width: 767px) and (max-height: 760px) {
+  #deportes { padding-block: var(--space-24); }
+  #deportes .section-header { margin-bottom: var(--space-24); }
+}
+@media (max-width: 767px) and (max-height: 700px) {
+  #deportes { padding-block: var(--space-16); }
+  #deportes .section-header { margin-bottom: var(--space-16); }
+}
+/* Debajo de 390 px de ancho la pastilla de colores (rótulo + 4 círculos de
+   44 px) medía más que la tarjeta y se salía por la izquierda. El rótulo
+   queda para lectores de pantalla; los círculos se explican solos sobre la
+   foto y siguen midiendo 44 px. */
+@media (max-width: 389px) {
+  .deporte-colores-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+}

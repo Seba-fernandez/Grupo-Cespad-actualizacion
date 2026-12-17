@@ -933,6 +933,15 @@ Pedido de Sebas: no alcanza con filtrar; para cada recomendación descartada, bu
 
 Verificado: pruebas.py OK, layout sin desborde de 375 a 1440, axe 0 en 14 tamaños.
 - **Plazo de 24 h confirmado por Sebas (17/12/2026).** Figura en la nota del formulario y en la lista de Contacto; si cambia, se cambia en los dos.
+### 2.53 Deportes en celu vuelve al armado de la ronda 9 y menú un poco más lento (2026-12-17)
+Rama `deportes-como-antes` desde `rediseno-visual` 2927568. Pedido de Sebas (celu): las tarjetas de Deportes quedaron mal; la descripción debajo de la foto empuja los botones fuera de la pantalla (regla de 100dvh, §1), el paso entre tarjetas no tiene fluidez, y le gustaba el tamaño y la disposición de antes. Además, el barrido del menú hamburguesa unos milisegundos más largo.
+- **De dónde venía:** el pulido del 16/12 (§2.44) bajó la descripción y los colores debajo de la foto (la tarjeta pasó de unos 375 a 570 px de alto); §2.45 cambió el asomo por cartas apiladas y §2.49 por el deslice lateral con achique. Ninguna de esas tres entraba en una pantalla con título y tabs.
+- **Vuelve el armado de §2.32/§2.37:** nombre, bajada y pastilla de colores sobre la foto; tarjeta de 345 a 362 px; la siguiente asoma a la derecha; paso con el scroll nativo de la pista y la que no está elegida apagada al 0,4. Se sacaron los tres bloques de CSS (§2.44 celu, §2.45 y §2.49). Del pulido se quedan el botón centrado en un renglón, los tabs centrados, las sombras y el arreglo de toques rápidos en JS.
+- **100dvh:** en celu la sección se centra en la pantalla con 48 px de aire (antes 112); hasta 760 px de alto, 24 px, y hasta 700 px, 16 px. Medido (título a tabs): 360×740, 375×667, 390×844, 414×896 y 430×932 entran. 320×568 no entra (faltan unos 100 px); no se achicó la tarjeta para no volver a tapar la bajada.
+- **Colores en celus angostos:** debajo de 390 px la pastilla (rótulo y 4 círculos de 44 px) era más ancha que la tarjeta y se salía por la izquierda. El rótulo queda sólo para lectores de pantalla; los círculos siguen de 44 px.
+- **Fluidez:** deslice con CPU 6 veces más lenta, tres corridas: 37,6 a 40,9 cuadros por segundo contra 33,8 a 38 del deslice lateral.
+- **Menú hamburguesa:** el barrido de cada botón pasa de 0,46 a 0,56 s y el escalonado de 55 a 65 ms.
+- **Verificado:** pruebas.py OK, axe 0 y toques ≥24 px en 14 tamaños, ráfaga de toques sin tarjetas solapadas ni borrosas.
 ---
 
 ## 4. Lo que sigue (fases del plan)

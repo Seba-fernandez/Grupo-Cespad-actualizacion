@@ -634,7 +634,7 @@ function brilloHolo(el) {
       real.append(letras);
       const dia = document.createElement('span');
       dia.className = 'dia';
-      dia.style.setProperty('--retardo', `${i * 55}ms`);
+      dia.style.setProperty("--retardo", `${i * 65}ms`);
       dia.append(color, real);
       real.addEventListener('animationend', function fin(e) {
         if (e.target !== real) return;
