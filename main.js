@@ -105,9 +105,21 @@ if (LIVIANO) document.documentElement.classList.add('liviano');
 // "reducir movimiento" no se oculta ni se anima nada: todo queda visible.
 const GSAP_OK = !REDUCED_MOTION && !!(window.gsap && window.SplitText);
 if (GSAP_OK) gsap.registerPlugin(SplitText);
-// Ronda 8: con "reducir movimiento" las apariciones son sólo un fundido
-// corto (sin subir ni correrse, sin partir títulos). Sin GSAP, nada.
+// Ronda 8: con "reducir movimiento" las apariciones eran un fundido corto.
+// Desde §2.57 con esa preferencia todo se muestra de entrada (ver
+// initScrollEffects); FUNDIDO queda por si otra pieza lo usa.
 const FUNDIDO = REDUCED_MOTION && !!window.gsap;
+// §2.57 · Lo que mide al cambiar de tamaño corre en el cuadro siguiente.
+// Si cambia el tamaño de algo dentro del mismo aviso del ResizeObserver,
+// Safari lo marca como error ("ResizeObserver loop…"). Un cuadro después no
+// se nota y el aviso no aparece. Junta varios avisos seguidos en uno.
+const alCuadro = (fn) => {
+  let pedido = 0;
+  return () => {
+    if (pedido) return;
+    pedido = requestAnimationFrame(() => { pedido = 0; fn(); });
+  };
+};
 // Las piezas con transition en CSS pelean con GSAP cuadro a cuadro: se apaga
 // mientras corre y se devuelve al terminar (clearProps deja el CSS original).
 const sinTransicion = (els) => els.forEach((e) => { e.style.transition = 'none'; });
@@ -586,7 +598,7 @@ const irA = (() => {
     requestAnimationFrame(() => { pedido = false; dibujar(); });
   }, { passive: true });
   window.addEventListener('resize', medir, { passive: true });
-  if ('ResizeObserver' in window) new ResizeObserver(medir).observe(document.body);
+  if ('ResizeObserver' in window) new ResizeObserver(alCuadro(medir)).observe(document.body);
   if (document.readyState === 'complete') medir();
   else window.addEventListener('load', medir, { once: true });
   medir();
@@ -910,7 +922,7 @@ function initCancha(section) {
 
   capa.replaceChildren();
   armar();
-  new ResizeObserver(armar).observe(section);
+  new ResizeObserver(alCuadro(armar)).observe(section);
 
   if (REDUCED_MOTION) {
     // Sin movimiento: cada cancha ya está pintada, sólo cambia cuál se ve.
@@ -1130,7 +1142,7 @@ function initCancha(section) {
   marcar(actual, true);
   ubicar();
   if ('ResizeObserver' in window) {
-    const ro = new ResizeObserver(() => ubicar());
+    const ro = new ResizeObserver(alCuadro(() => ubicar()));
     ro.observe(pista);
     if (tablist) ro.observe(tablist);
   }
@@ -2090,7 +2102,7 @@ function initCancha(section) {
   // Celu y tablet: dos columnas desde la mitad (§2.48).
   const compu = window.matchMedia('(min-width: 992px)');
   const reposo = () => (compu.matches ? MIN : 0.5);
-  new ResizeObserver(() => { medir(); }).observe(comp);
+  new ResizeObserver(alCuadro(() => { medir(); })).observe(comp);
   medir();
   objetivo = pos = reposo();
   pintar();

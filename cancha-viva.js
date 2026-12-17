@@ -270,7 +270,13 @@
       gl.uniform1f(uf.uDpr, dpr);
     }
     medir();
-    if ('ResizeObserver' in window) new ResizeObserver(medir).observe(seccion);
+    // §2.57 · Medir en el cuadro siguiente: Safari marca como error cambiar
+    // el tamaño del lienzo dentro del mismo aviso del ResizeObserver.
+    let pedidoRO = 0;
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      if (pedidoRO) return;
+      pedidoRO = requestAnimationFrame(() => { pedidoRO = 0; medir(); });
+    }).observe(seccion);
 
     // Cursor suavizado: se acerca al puntero real y la fuerza se apaga sola.
     var puntero = { x: -9999, y: -9999, f: 0, tx: -9999, ty: -9999, tf: 0 };
