@@ -847,19 +847,6 @@ Sebas eligió seguir con el diseño; el contenido real queda para Marcelo.
 - **Aire en celu:** Nosotros, Parquización, Por qué elegirnos, Proceso y Contacto pasan de 112 a 72 px arriba y abajo; Deportes, hero y cierre igual.
 - **Cierre en celu:** el hueco de la cancha animada cubre todo el ancho del texto, que ya no queda sobre las rayas.
 
-## 3. Lecciones de proceso
-
-- **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
-  hayas cambiado nada". Mostrar antes/después con capturas.
-- **Comparar con imágenes, Sebas elige.** Tipografía y lima salieron así y
-  funcionó. Para cambios de copy o de identidad, comparar antes de aplicar.
-- **Videos sólo si los pide.** Capturas fijas alcanzan.
-- **Una variable por vez** (ya estaba en el punto 11 del contexto: el
-  rediseño 4C se rechazó por cambiar todo junto).
-- **Medir contra `main` cada bloque:** CLS, LCP, fps, formulario hasta
-  WhatsApp, tabs con teclado, "reducir movimiento", desborde en 375–1440.
-
-
 ### 2.47 Revisión integral: formulario del celu sin hueco (2026-12-16)
 Rama `revision-integral` desde `rediseno-visual` c2936b7. Pedido de Sebas: en el celu el formulario "se alarga mucho el final y se separa el botón".
 - Causa: `.form--pasos` tenía `min-height` de una pantalla (100svh menos el header), así que en el paso 1 (dos campos) quedaban unos 380 px vacíos entre los campos y "Siguiente".
@@ -957,6 +944,32 @@ Rama `deportes-como-antes`. Sebas probó la vista previa en su celu Android y ma
 - **La foto de fútbol tardaba mucho:** con `loading="lazy"` dentro de la pista horizontal, el navegador recién la pedía cuando la tarjeta ya estaba en pantalla. Ahora, a pantalla y media de la sección, las cinco pasan a `eager` y se decodifican antes de entrar.
 - **El hero no se animó en la primera carga de la vista previa:** reproducido con 4G lento y CPU ×4 en frío: main.js llegaba a los 3,0 s y el hero se rendía a los 2,6 s (`--dia-espera` de 3 s menos 0,4) y aparecía quieto. El margen pasa a 5 s: con esa misma red se anima en las tres corridas (arranca a los 3,2 a 3,3 s). En 4G rápido sigue arrancando a los 1,0 a 1,4 s. El costo: si main.js no llega nunca, la marca aparece quieta a los 5 s en vez de a los 3.
 - **Verificado:** pruebas.py OK, axe 0, toques ≥24 px y sin desborde en 14 tamaños, consola sin errores, ráfaga de toques, teclado y cambio de tamaño sin tarjetas solapadas; tablet centrada y compu sin cambios.
+### 2.56 Revisión de todas las etapas antes de publicar (2026-12-17)
+Pedido de Sebas: controlar la "ensalada" de cambios como QA y analista, correr cada etapa aparte, ver si algo bueno quedó pisado y si hay contradicciones de diseño, composición, copy, fuentes o colocación.
+- **Cómo:** se levantaron 10 etapas (producción 83b9791, 94268bd, 0c0e973, 549bb3c, c2936b7, cd75978, c7b3773, 9e5e4b8, 2927568 y 0dbccef) y se capturó cada sección en 390 y 1440 px, con su texto y sus fuentes. Se compararon por píxel etapa contra etapa, y el texto y las fuentes de cada una contra la anterior. Además se revisaron las líneas que borró cada commit.
+- **Pisado, y vuelto:** §2.53 sacó por error el bloque de la comparativa de §2.49 (estaba en el mismo tramo del archivo que el deslice lateral de Deportes). Se habían perdido dos pedidos de Sebas: los titulares con la letra de los botones y el desenfoque sólo junto a la franja (`.cmp-velo` quedaba sin estilo). Vuelve en el mismo lugar de la cascada, antes de §2.50. Comparado contra 2927568: en 1440 px la sección queda idéntica píxel por píxel; en el celu, igual salvo el menú fijo y el tirador, que en la captura caen en otro lugar.
+- **Contradicción de composición (compu, §2.50):** con la franja enganchada a la izquierda la línea cortaba por la mitad los íconos de los rótulos y el tirador tapaba "Estructura"; a 992 px el texto de la estándar llegaba a la línea. Las filas dejan la línea, medio tirador y aire de los dos lados.
+- **Alineación (celu, §2.55):** con la tarjeta de Deportes centrada, los tabs quedaban más anchos que ella (regla de la ronda 2 para la tarjeta corrida). Ahora miden lo mismo y los bordes coinciden, como pedía §2.32.
+- **Copy:** "Te asesoramos sin costo" en Proceso pasa a "sin cargo", como en el resto de la página. El plazo de 24 h y "todo el país / toda Argentina" coinciden en todos lados.
+- **Revisado y sin cambios:** fuentes de botones, títulos, tabs y comparativa iguales en todas las secciones desde §2.44; el botón de Parquización nunca estuvo centrado (el texto de la sección va a la izquierda y el botón lo sigue). Las ramas `deportes-como-antes`, `mejoras-control-general` y `revision-integral` ya están enteras dentro de `rediseno-visual`.
+- **Para publicar:** `rediseno-visual` suma `.vercelignore`, así que al pasar a `main` dejan de publicarse las notas internas (`*.md`, `docs/`, `herramientas/`). El PR #1 (`vercelignore-notas`, abierto desde el 1/11) queda cubierto por eso.
+
+## 3. Lecciones de proceso
+
+- **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
+  hayas cambiado nada". Mostrar antes/después con capturas.
+- **Comparar con imágenes, Sebas elige.** Tipografía y lima salieron así y
+  funcionó. Para cambios de copy o de identidad, comparar antes de aplicar.
+- **Videos sólo si los pide.** Capturas fijas alcanzan.
+- **Una variable por vez** (ya estaba en el punto 11 del contexto: el
+  rediseño 4C se rechazó por cambiar todo junto).
+- **Medir contra `main` cada bloque:** CLS, LCP, fps, formulario hasta
+  WhatsApp, tabs con teclado, "reducir movimiento", desborde en 375–1440.
+- **Al sacar un bloque de CSS, mirar qué secciones toca, no sólo su
+  título.** §2.53 borró la comparativa junto con Deportes. Antes de cerrar
+  una etapa: comparar texto, fuentes y capturas de cada sección contra la
+  etapa anterior (§2.56).
+
 ---
 
 ## 4. Lo que sigue (fases del plan)

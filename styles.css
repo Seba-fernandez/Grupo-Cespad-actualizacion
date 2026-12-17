@@ -6789,6 +6789,61 @@ main > [tabindex="-1"]:focus {
   .cmp-det { display: block; }
 }
 
+/* §2.56 · Vuelve el bloque de la comparativa de §2.49 (desenfoque sólo junto
+   a la franja y titulares con la letra de los botones). Se había ido por
+   error en §2.53 junto con el deslice lateral de Deportes, que estaba en el
+   mismo tramo del archivo. */
+/* Comparativa, ronda 2026-12-16 (DECISIONES §2.49).
+   1) Desenfoque sólo junto a la franja: una banda angosta que sigue a la
+      línea y desenfoca lo que tiene detrás (backdrop-filter), con los bordes
+      esfumados; su opacidad la sube la velocidad (main.js). Antes el filtro
+      iba sobre toda la capa CESPAD y la sección entera se distorsionaba.
+   2) Titulares con la letra de los botones (Sofia Sans Extra Condensed,
+      itálica, 800, mayúsculas) y dos renglones reservados en el celu: todas
+      las celdas miden lo mismo y la tabla se lee pareja. */
+.cmp-velo {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 4.5rem;
+  margin-left: -2.25rem;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(5px) saturate(1.3);
+  backdrop-filter: blur(5px) saturate(1.3);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent);
+  transition: opacity 0.18s linear;
+  will-change: transform, opacity;
+}
+.liviano .cmp-velo { display: none; }
+@media (prefers-reduced-motion: reduce) { .cmp-velo { display: none; } }
+@media (scripting: none) { .cmp-velo { display: none; } }
+
+.cmp-tt {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.02;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.cmp-t { align-items: center; }
+@media (max-width: 767px) {
+  .cmp-tt { min-height: 2.04em; display: flex; align-items: center; }
+}
+@media (min-width: 768px) {
+  .cmp-t { align-items: flex-start; }
+  .cmp-tt { font-size: 1.6rem; }
+  .cmp-marca { margin-top: 0.1rem; }
+}
+@media (min-width: 992px) {
+  .cmp-tt { font-size: clamp(1.6rem, 2vw, 2rem); }
+}
+
 /* ============================================================
    Comparativa en compu: antes y después en el mismo lugar
    (2026-12-17, DECISIONES §2.50, elegido por Sebas).
@@ -6807,6 +6862,11 @@ main > [tabindex="-1"]:focus {
     grid-template-columns: 15rem minmax(0, 1fr);
     align-items: center;
     column-gap: var(--space-32);
+    /* §2.56: con la franja enganchada a la izquierda (--cmp-seguro) el
+       tirador tapaba un rótulo y la línea cortaba los íconos por la mitad; a
+       la derecha (992 px) el texto de la estándar llegaba a la línea. Las
+       filas dejan la línea, medio tirador y aire de los dos lados. */
+    padding-inline: calc(var(--cmp-seguro) + var(--cmp-tir) / 2 + var(--space-16) - var(--cmp-pad));
   }
   .cmp-rot {
     grid-template-columns: auto minmax(0, 1fr);
@@ -7013,7 +7073,11 @@ button[type="submit"][hidden] + .form-nota { display: none; }
     grid-auto-columns: 100%;
   }
 
+  /* Tabs del mismo ancho que la tarjeta y centrados como ella: los dos
+     bordes quedan alineados (§2.32), sin el escalón que dejaba la tarjeta
+     más angosta que los tabs. */
   .con-pista .deportes-tabs {
+    width: calc(100% - var(--asomo));
     justify-self: center;
     margin-inline: auto;
   }
