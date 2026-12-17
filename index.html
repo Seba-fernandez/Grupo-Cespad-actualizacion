@@ -40,7 +40,8 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin
     href="fonts/sofia-sans.woff2" />
 
-  <link rel="preload" as="image" href="img/aereo-hockey.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/aereo-rugby-angosta.webp" fetchpriority="high" media="(max-width: 767px) and (orientation: portrait)" />
+  <link rel="preload" as="image" href="img/aereo-rugby.webp" fetchpriority="high" media="(min-width: 768px), (orientation: landscape)" />
 
   <!-- ============================================================
        CSS CRÍTICO — above-the-fold (header + hero) inline para
@@ -1342,8 +1343,11 @@
       <div class="sport-selector" role="group" aria-label="Deportes que trabajamos">
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-padel.webp" alt="" width="640" height="1100"
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-padel-angosta.webp" width="300" height="921" />
+            <img class="sport-panel-img" src="img/aereo-padel.webp" alt="" width="640" height="1100"
             decoding="async" fetchpriority="low" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="padel"
@@ -1355,8 +1359,11 @@
         </div>
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-tenis.webp" alt="" width="640" height="1100"
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-tenis-angosta.webp" width="300" height="965" />
+            <img class="sport-panel-img" src="img/aereo-tenis.webp" alt="" width="640" height="1100"
             decoding="async" fetchpriority="low" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="tenis"
@@ -1368,8 +1375,11 @@
         </div>
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-futbol.webp" alt="" width="640" height="1100"
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-futbol-angosta.webp" width="300" height="964" />
+            <img class="sport-panel-img" src="img/aereo-futbol.webp" alt="" width="640" height="1100"
             decoding="async" fetchpriority="low" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="futbol"
@@ -1381,8 +1391,11 @@
         </div>
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-rugby.webp" alt="" width="640" height="1100"
-            decoding="async" fetchpriority="low" />
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-rugby-angosta.webp" width="300" height="935" />
+            <img class="sport-panel-img" src="img/aereo-rugby.webp" alt="" width="640" height="1100"
+            decoding="async" fetchpriority="high" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="rugby"
@@ -1394,8 +1407,11 @@
         </div>
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-hockey.webp" alt="" width="640" height="1100"
-            decoding="async" fetchpriority="high" />
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-hockey-angosta.webp" width="300" height="793" />
+            <img class="sport-panel-img" src="img/aereo-hockey.webp" alt="" width="640" height="1100"
+            decoding="async" fetchpriority="low" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="hockey"

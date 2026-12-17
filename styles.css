@@ -7180,3 +7180,20 @@ button[type="submit"][hidden] + .form-nota { display: none; }
   .cmp-t { gap: var(--space-4); }
   .cmp-marca { width: 1.25rem; height: 1.25rem; }
 }
+/* Con una columna el formulario va pegado a su título (el hueco de 64 px
+   lo alejaba); la lista de contacto queda debajo del formulario. */
+@media (max-width: 991px) {
+  .contacto-inner { gap: var(--space-32); }
+  .contacto-inner > div > :last-child { margin-bottom: 0; }
+  .contact-info--abajo { padding-top: var(--space-16); }
+}
+/* Las pestañas de Deportes usan las mismas fotos del hero de fondo: en el
+   celu parado, la versión angosta que ya bajó el hero (si no, bajaban las
+   dos). */
+@media (max-width: 767px) and (orientation: portrait) {
+  .deportes-tab[data-sport="padel"]  { --tab-foto: url('img/aereo-padel-angosta.webp'); }
+  .deportes-tab[data-sport="tenis"]  { --tab-foto: url('img/aereo-tenis-angosta.webp'); }
+  .deportes-tab[data-sport="futbol"] { --tab-foto: url('img/aereo-futbol-angosta.webp'); }
+  .deportes-tab[data-sport="rugby"]  { --tab-foto: url('img/aereo-rugby-angosta.webp'); }
+  .deportes-tab[data-sport="hockey"] { --tab-foto: url('img/aereo-hockey-angosta.webp'); }
+}

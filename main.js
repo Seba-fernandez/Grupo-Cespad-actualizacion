@@ -1466,6 +1466,25 @@ function initCancha(section) {
      tarjeta se alinea debajo del header, el foco va al primer campo y
      "Paso n de 3" se anuncia (aria-live). Si el teclado tapa el campo
      activo, se corre lo justo (visualViewport). */
+  // §2.50 · Con una sola columna (menos de 992 px) el botón "Pedí tu
+  // presupuesto" caía en el título y la lista de contacto empujaba el
+  // formulario una pantalla más abajo. Ahí la lista va después del
+  // formulario; en compu vuelve a su columna. Se mueve el nodo para que
+  // teclado y lector sigan el orden que se ve.
+  (function ordenarContacto() {
+    const lista = $('#contacto .contact-info');
+    const casa = lista?.parentElement;
+    if (!lista || !casa) return;
+    const una = window.matchMedia('(max-width: 991px)');
+    const aplicar = () => {
+      if (una.matches) form.after(lista);
+      else casa.append(lista);
+      lista.classList.toggle('contact-info--abajo', una.matches);
+    };
+    aplicar();
+    una.addEventListener?.('change', aplicar);
+  })();
+
   function initPasos() {
     let fieldsets = $$('.form-paso', form);
     const progreso = $('[data-form-progreso]', form);
