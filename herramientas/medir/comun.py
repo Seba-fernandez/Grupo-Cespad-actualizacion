@@ -92,10 +92,11 @@ def cpu_lenta(page, factor=4):
 
 def recorrer(page, paso=None, pausa=120):
     """Baja la página entera de a una pantalla para disparar reveals y lazy-load."""
-    alto = page.evaluate("document.documentElement.scrollHeight")
     paso = paso or page.viewport_size["height"] * 0.8
     y = 0
-    while y < alto:
+    # El alto se vuelve a medir en cada paso: secciones con content-visibility
+    # o fotos que cargan cambian el largo de la página mientras se baja.
+    while y < page.evaluate("document.documentElement.scrollHeight"):
         page.evaluate(f"window.scrollTo(0, {y})")
         page.wait_for_timeout(pausa)
         y += paso

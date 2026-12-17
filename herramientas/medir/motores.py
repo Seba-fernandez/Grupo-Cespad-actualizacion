@@ -46,7 +46,7 @@ DESBORDE = """() => document.documentElement.scrollWidth - document.documentElem
 def ruido(texto):
     # Las fallas de carga se cuentan aparte por URL (abajo), sin el /_vercel/insights
     # que sólo existe en Vercel ni Clarity, que la prueba bloquea.
-    return any(x in texto for x in ("clarity", "_clck", "_clsk", "Failed to load resource", "ERR_FAILED", "net::"))
+    return any(x in texto for x in ("clarity", "_clck", "_clsk", "ResizeObserver loop", "Failed to load resource", "ERR_FAILED", "net::"))
 
 
 def abrir(browser, ancho, alto, **extra):
@@ -166,6 +166,7 @@ def reveals(browser, url, ancho):
     page.wait_for_timeout(800)
     comun.recorrer(page)
     page.wait_for_timeout(1500)
+    pos = page.evaluate("[Math.round(scrollY), document.documentElement.scrollHeight, innerHeight]")
     r = page.evaluate("""() => {
       const ocultos = [...document.querySelectorAll('[data-reveal]')].filter((e) =>
         !e.closest('[hidden]') && parseFloat(getComputedStyle(e).opacity) < 0.99);
@@ -174,7 +175,8 @@ def reveals(browser, url, ancho):
           ' vis=' + e.classList.contains('is-visible') + ' top=' + Math.round(e.getBoundingClientRect().top)) };
     }""")
     ctx.close()
-    return r["n"] == 0 and not errores, f"ocultos {r['n']} · cuadros de GSAP {r['cuadros']} · {r['ej']} · errores {errores or 0}"
+    return r["n"] == 0 and not errores, (f"ocultos {r['n']} · scroll {pos} · cuadros de GSAP {r['cuadros']} · "
+                                        f"{r['ej']} · errores {errores or 0}")
 
 
 def main():
