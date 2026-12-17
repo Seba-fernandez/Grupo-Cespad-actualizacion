@@ -957,6 +957,8 @@ Pedido de Sebas: controlar la "ensalada" de cambios como QA y analista, correr c
 ### 2.57 Pruebas en WebKit (Safari) y Firefox (2026-12-17)
 Pedido de Sebas: correr las pruebas también en Safari y Firefox. La sesión en la nube no puede bajar navegadores (la descarga de Playwright está cerrada ahí), así que corren en GitHub: la acción **Navegadores** prueba Chromium, WebKit y Firefox con `pruebas.py` y un script nuevo, `motores.py` (errores, desborde, toques, axe, hero, Deportes en el celu, comparativa y cartas, incluido el respaldo en JS donde no hay `animation-timeline`). `comun.py` elige el motor con `CESPAD_MOTOR`; Firefox no emula "celu", así que ahí cuenta el ancho y el toque. Resultados en el pedido de cambio de la rama `pruebas-navegadores`.
 
+Resultado: Firefox 162 y Chromium pasan todo (Firefox ya soporta `animation-timeline`). WebKit pasa todo menos "reducir movimiento": Parquización, Por qué elegirnos y varios títulos quedaban transparentes, porque con esa preferencia WebKit no avisaba al bajar y nunca se mostraban. Arreglo en `main.js` (initScrollEffects): con "reducir movimiento" no se esconde nada, todo se muestra desde el principio y los números aparecen ya completos. Se pierde el fundido de 0,3 s de §2.33, que igual era lo mínimo; es lo más seguro para quien pide menos movimiento. Límite honesto: WebKit en Linux no es el Safari de un iPhone (fuentes, GPU, scroll), y no hay prueba en teléfonos reales.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

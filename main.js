@@ -253,6 +253,19 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
     }
   };
 
+  // §2.57 · Con "reducir movimiento" no se esconde nada: todo queda visible
+  // desde el principio, sin depender de que el navegador avise al bajar. En
+  // WebKit (Safari) con esa preferencia, Parquización y Por qué elegirnos
+  // quedaban transparentes porque el aviso no llegaba. Antes había un fundido
+  // de 0,3 s (§2.33): lo que se pierde es ese fundido, nada más.
+  if (REDUCED_MOTION) {
+    targets.forEach((el) => {
+      if ('reveal' in el.dataset) el.classList.add('is-visible');
+      if ('count' in el.dataset) countUp(el);
+    });
+    return;
+  }
+
   // Fallback: sin IntersectionObserver mostramos todo de una.
   if (!('IntersectionObserver' in window)) {
     targets.forEach((el) => activar(el, false));
