@@ -40,7 +40,7 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin
     href="fonts/sofia-sans.woff2" />
 
-  <link rel="preload" as="image" href="img/aereo-tenis.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/aereo-hockey.webp" fetchpriority="high" />
 
   <!-- ============================================================
        CSS CRÍTICO — above-the-fold (header + hero) inline para
@@ -1343,7 +1343,7 @@
 
         <div class="sport-panel">
           <img class="sport-panel-img" src="img/aereo-padel.webp" alt="" width="640" height="1100"
-            decoding="async" />
+            decoding="async" fetchpriority="low" />
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="padel"
@@ -1356,7 +1356,7 @@
 
         <div class="sport-panel">
           <img class="sport-panel-img" src="img/aereo-tenis.webp" alt="" width="640" height="1100"
-            decoding="async" />
+            decoding="async" fetchpriority="low" />
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="tenis"
@@ -1369,7 +1369,7 @@
 
         <div class="sport-panel">
           <img class="sport-panel-img" src="img/aereo-futbol.webp" alt="" width="640" height="1100"
-            decoding="async" />
+            decoding="async" fetchpriority="low" />
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="futbol"
@@ -1382,7 +1382,7 @@
 
         <div class="sport-panel">
           <img class="sport-panel-img" src="img/aereo-rugby.webp" alt="" width="640" height="1100"
-            decoding="async" />
+            decoding="async" fetchpriority="low" />
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="rugby"
@@ -1395,7 +1395,7 @@
 
         <div class="sport-panel">
           <img class="sport-panel-img" src="img/aereo-hockey.webp" alt="" width="640" height="1100"
-            decoding="async" />
+            decoding="async" fetchpriority="high" />
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="hockey"
@@ -2379,6 +2379,7 @@
               Siguiente<svg class="icon form-siguiente-icono" aria-hidden="true"><use href="#i-flecha-der" /></svg>
             </button>
             <button type="submit" class="btn btn--primary btn--full">Enviar consulta por&nbsp;WhatsApp</button>
+            <p class="form-nota" id="form-nota">Se abre WhatsApp con tus datos listos para enviar. Sin compromiso.</p>
           </div>
         </form>
 

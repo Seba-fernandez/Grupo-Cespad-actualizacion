@@ -1387,6 +1387,27 @@ function initCancha(section) {
   form.addEventListener('input', limpiar);
   form.addEventListener('change', limpiar);
 
+  // Destildar (2026-12-17, pedido de Sebas): tocar de nuevo la opción elegida
+  // la saca, como esperan quienes vienen de casillas. Sólo con puntero: con
+  // teclado las flechas cambian de opción como en cualquier radio. Si la
+  // pregunta es obligatoria, el aviso aparece al avanzar, como siempre.
+  let estabaMarcado = null;
+  form.addEventListener('pointerdown', (e) => {
+    const opcion = e.target.closest('.form-opcion');
+    const radio = opcion && $('input[type="radio"]', opcion);
+    estabaMarcado = radio && radio.checked ? radio : null;
+  });
+  form.addEventListener('click', (e) => {
+    // El clic en el texto de la opción llega dos veces (rótulo y radio):
+    // se actúa sólo en el del radio. Con teclado no hay pointerdown, así
+    // que estabaMarcado queda en null y no se destilda nada.
+    const radio = e.target;
+    if (!estabaMarcado || radio !== estabaMarcado) return;
+    estabaMarcado = null;
+    radio.checked = false;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
   const pasos = initPasos();
 
   form.addEventListener('submit', (e) => {
@@ -1879,7 +1900,9 @@ function initCancha(section) {
     arrastrando = false;
     comp.classList.remove('is-arrastrando');
     // Telón: cerca del margen izquierdo se engancha; cerca del derecho, también.
-    if (objetivo - MIN < IMAN) objetivo = MIN;
+    // En compu (§2.50) siempre va a un extremo: CESPAD entera o estándar entera.
+    if (window.matchMedia('(min-width: 992px)').matches) objetivo = objetivo < 0.5 ? MIN : MAX;
+    else if (objetivo - MIN < IMAN) objetivo = MIN;
     else if (MAX - objetivo < IMAN) objetivo = MAX;
     despertar();
   };
@@ -1897,8 +1920,17 @@ function initCancha(section) {
     e.preventDefault(); intro = false; despertar();
   });
 
+  // Compu (§2.50, elegido por Sebas): antes y después en el mismo lugar.
+  // Arranca con el telón a la izquierda (se ve la CESPAD entera); al tirar
+  // del telón hacia la derecha aparece la estándar en el mismo renglón.
+  // Celu y tablet: dos columnas desde la mitad (§2.48).
+  const compu = window.matchMedia('(min-width: 992px)');
+  const reposo = () => (compu.matches ? MIN : 0.5);
   new ResizeObserver(() => { medir(); }).observe(comp);
   medir();
+  objetivo = pos = reposo();
+  pintar();
+  compu.addEventListener?.('change', () => { medir(); objetivo = reposo(); despertar(); });
 
   // Pasada de presentación, una vez, al entrar: la franja va hacia la
   // estándar, cruza hacia la CESPAD y vuelve al medio. Muestra que se mueve
@@ -1908,7 +1940,8 @@ function initCancha(section) {
     const io = new IntersectionObserver((es) => {
       if (!es[0].isIntersecting) return;
       io.disconnect();
-      [[0.66, 250], [0.34, 950], [0.5, 1650]].forEach(([p, t]) => setTimeout(() => {
+      const pasada = compu.matches ? [[MAX, 300], [MIN, 1900]] : [[0.66, 250], [0.34, 950], [0.5, 1650]];
+      pasada.forEach(([p, t]) => setTimeout(() => {
         if (intro) { objetivo = limitar(p); despertar(); }
       }, t));
       setTimeout(() => {

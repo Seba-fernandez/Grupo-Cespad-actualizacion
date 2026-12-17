@@ -7098,3 +7098,85 @@ main > [tabindex="-1"]:focus {
 @media (min-width: 992px) {
   .cmp-tt { font-size: clamp(1.6rem, 2vw, 2rem); }
 }
+
+/* ============================================================
+   Comparativa en compu: antes y después en el mismo lugar
+   (2026-12-17, DECISIONES §2.50, elegido por Sebas).
+   En compu las dos columnas ya se veían enteras y deslizar no sumaba.
+   Ahora cada fila tiene el rótulo a la izquierda y un solo lugar para el
+   texto: la CESPAD y la estándar están en el mismo sitio, una en cada
+   capa. Arranca con el telón enganchado a la izquierda (se ve la CESPAD
+   entera); al tirar hacia la derecha, la estándar va apareciendo en el
+   mismo renglón y los textos se cruzan con un fundido mientras la línea
+   pasa por encima (nunca palabras partidas). Reversible: este bloque y la
+   línea de reposo de main.js.
+   ============================================================ */
+@media (min-width: 992px) {
+  .cmp-fila {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-32);
+  }
+  .cmp-rot {
+    grid-template-columns: auto minmax(0, 1fr);
+    margin: 0;
+  }
+  .cmp-capa--e .cmp-rot, .cmp-capa--c .cmp-rot { justify-items: start; }
+  .cmp-rot .cmp-ico { grid-column: 1; justify-self: start; }
+  .cmp-capa--e .cmp-rot { color: var(--color-gris-tit); }
+  .cmp-capa--c .cmp-rot { color: var(--color-accent); }
+  .cmp-txts { grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
+  .cmp-t--e, .cmp-t--c { grid-column: 1; grid-row: 1; }
+
+  /* El texto ocupa más o menos del 28 % al 76 % del ancho. La CESPAD se
+     apaga antes de que la línea llegue a su primera letra y la estándar se
+     enciende recién cuando la línea pasó la última: nunca hay dos textos
+     mezclados ni palabras partidas. Al soltar, la franja va a un extremo
+     (main.js): siempre queda un estado limpio, CESPAD o estándar. */
+  .cmp-capa--e :is(.cmp-cab, .cmp-t--e) {
+    opacity: clamp(0, calc((var(--cmp-pos, 0.05) - 0.78) * 12.5), 1);
+  }
+  .cmp-capa--c :is(.cmp-cab, .cmp-t--c) {
+    opacity: clamp(0, calc((0.2 - var(--cmp-pos, 0.05)) * 12.5), 1);
+  }
+  /* Con el telón enganchado no hay marca de agua: el telón es la pista. */
+  .cmp-capa--c .cmp-filas::after { display: none; }
+}
+
+/* Formulario (2026-12-17, §2.50): una línea bajo el botón de enviar que
+   dice qué pasa al tocarlo y que no compromete (Baymard y NN/g: decir qué
+   pasa después baja la duda del último paso). Se ve sólo con el botón. */
+.form-nota {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+button[type="submit"][hidden] + .form-nota { display: none; }
+
+/* Contacto en compu (2026-12-17, §2.50): en la columna angosta el título iba
+   a 3 renglones ("Pedí tu / presupuesto / sin cargo"). A 48 px entra en 2
+   de 992 a 1920 px, medido. */
+@media (min-width: 992px) {
+  #contacto .section-title { font-size: 3rem; }
+}
+
+/* §2.50 · En el celu el tirador (64 px) queda fijo a media pantalla
+   sobre la línea, así que tapaba el final del texto de la izquierda y la
+   marca de la derecha. Cada columna deja libre medio tirador y un poco
+   más contra la línea. */
+@media (max-width: 767px) {
+  .cmp-cab, .cmp-txts { column-gap: calc(var(--cmp-tir) + 0.5rem); }
+}
+/* En 320 a 374 px la columna no llega a 120 px: tirador de 52 px (sigue
+   por encima de los 44 px de toque) y titular un poco más chico, para que
+   "Estructura" entre en un renglón y nada pise la línea ni el borde. */
+@media (max-width: 374px) {
+  .cmp { --cmp-tir: 3.25rem; }
+  .cmp-cab, .cmp-txts { column-gap: calc(var(--cmp-tir) + 0.25rem); }
+  .cmp-tt { font-size: 1.08rem; }
+  .cmp-t { gap: var(--space-4); }
+  .cmp-marca { width: 1.25rem; height: 1.25rem; }
+}

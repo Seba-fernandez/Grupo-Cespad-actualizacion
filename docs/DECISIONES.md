@@ -886,6 +886,16 @@ Rama `ronda-comparativa-deportes` desde `rediseno-visual` cd75978. Pedido de Seb
 - **Comparativa:** el desenfoque ya no va sobre toda la capa CESPAD: una banda de 72 px que sigue a la línea (`.cmp-velo`, `backdrop-filter`, bordes esfumados) se enciende con la velocidad, y el lienzo dibuja dos filos de color junto a la línea. Se sacó el filtro SVG de la capa. Titulares con la letra de los botones (Sofia Sans Extra Condensed itálica 800, mayúsculas) y dos renglones reservados en el celu para que todas las celdas midan igual.
 - **Medido:** pruebas.py OK; sin desborde 375–1440; CLS 0; LCP 356/380 ms; 60 fps al bajar la página. Deslice de Deportes con CPU ×6: 26 fps, igual que las cartas apiladas con el mismo método; sacar el redondeo animado sólo sube a 28, así que queda (lo pidió Sebas).
 - **Pendiente de decisión:** qué hace el deslizador en compu, donde ya se ven las dos columnas.
+### 2.50 Control general y cierre de la rama (2026-12-17)
+Pedido de Sebas: control general con métricas de cada capa, dejar `rediseno-visual` al 100 % y dar pie al panel.
+- **Medido antes:** Lighthouse celu 63 con el servidor local sin comprimir; 87 con un servidor que imita a Vercel (brotli y las cabeceras de `vercel.json`). Compu 100.
+- **Rendimiento:** el hero precargaba la foto de tenis; ahora precarga la de hockey (15 KB, la más liviana) con `fetchpriority="high"` y baja la prioridad de las otras cuatro. Celu 96, LCP 2,1 s, CLS 0; compu 100 en las cuatro categorías.
+- **Antes y después en compu (Sebas eligió la primera opción):** desde 992 px cada fila es rótulo + un solo texto; la franja arranca casi cerrada y al soltarla siempre va a un extremo, así nunca se ven los dos textos mezclados. En el celu y la tablet queda la tabla de dos columnas. Reversible: se borra el bloque §2.50 de `styles.css` y las dos líneas de `reposo()` en `main.js`.
+- **Formulario:** tocar de nuevo una opción ya marcada la destilda (con el dedo o el mouse; con teclado, las flechas cambian y Espacio no destilda, como un radio común). Debajo del botón, "Se abre WhatsApp con tus datos listos para enviar. Sin compromiso." (Baymard y NN/g: decir qué pasa al enviar baja el abandono).
+- **Título de Contacto:** 3 renglones en compu; con 3rem queda en 2 de 992 a 1920 px.
+- **Comparativa en el celu:** el tirador fijo a media pantalla tapaba el final del texto de la izquierda. Cada columna deja libre medio tirador contra la línea; de 320 a 374 px tirador de 52 px y titular más chico.
+- **Verificado:** axe 0 en 14 tamaños (320×568 a 1920×1080, incluidos tres horizontales), ningún toque menor a 24 px, sin desborde, consola limpia salvo Clarity (bloqueado por la red de la prueba). html-validate sólo marca `role="list"` (a propósito, por VoiceOver) y los colores con `role=radio`. pruebas.py OK en 390 y 1440. Respuesta a toques (INP aproximado): 136 ms celu con CPU ×4, 168 ms compu.
+- **Panel:** lo que la web captura hoy y lo que falta, en `docs/PANEL-DATOS.md`.
 ---
 
 ## 4. Lo que sigue (fases del plan)
