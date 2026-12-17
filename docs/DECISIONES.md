@@ -954,6 +954,9 @@ Pedido de Sebas: controlar la "ensalada" de cambios como QA y analista, correr c
 - **Revisado y sin cambios:** fuentes de botones, títulos, tabs y comparativa iguales en todas las secciones desde §2.44; el botón de Parquización nunca estuvo centrado (el texto de la sección va a la izquierda y el botón lo sigue). Las ramas `deportes-como-antes`, `mejoras-control-general` y `revision-integral` ya están enteras dentro de `rediseno-visual`.
 - **Para publicar:** `rediseno-visual` suma `.vercelignore`, así que al pasar a `main` dejan de publicarse las notas internas (`*.md`, `docs/`, `herramientas/`). El PR #1 (`vercelignore-notas`, abierto desde el 1/11) queda cubierto por eso.
 
+### 2.57 Pruebas en WebKit (Safari) y Firefox (2026-12-17)
+Pedido de Sebas: correr las pruebas también en Safari y Firefox. La sesión en la nube no puede bajar navegadores (la descarga de Playwright está cerrada ahí), así que corren en GitHub: la acción **Navegadores** prueba Chromium, WebKit y Firefox con `pruebas.py` y un script nuevo, `motores.py` (errores, desborde, toques, axe, hero, Deportes en el celu, comparativa y cartas, incluido el respaldo en JS donde no hay `animation-timeline`). `comun.py` elige el motor con `CESPAD_MOTOR`; Firefox no emula "celu", así que ahí cuenta el ancho y el toque. Resultados en el pedido de cambio de la rama `pruebas-navegadores`.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

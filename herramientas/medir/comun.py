@@ -57,20 +57,31 @@ def sitios(ref_main="origin/main"):
         subprocess.run(["git", "-C", str(RAIZ), "worktree", "remove", "--force", str(wt)], check=False)
 
 
+# CESPAD_MOTOR: chromium (por defecto), webkit (el motor de Safari) o firefox.
+# WebKit y Firefox los baja `python -m playwright install --with-deps webkit firefox`
+# (lo hace la acción "Navegadores" en GitHub; ver README).
+MOTOR = os.environ.get("CESPAD_MOTOR", "chromium")
+
+
 def navegador(pw):
+    if MOTOR != "chromium":
+        return getattr(pw, MOTOR).launch()
     ruta = CHROMIUM if os.path.exists(CHROMIUM) else None
     return pw.chromium.launch(executable_path=ruta, args=["--no-sandbox", "--disable-dev-shm-usage"] if os.environ.get("CESPAD_CHROMIUM") else [])
 
 
 def contexto(browser, ancho, escala=1, **extra):
     celu = ancho < 768
-    return browser.new_context(
+    opciones = dict(
         viewport={"width": ancho, "height": ALTOS.get(ancho, 900)},
         device_scale_factor=escala,
-        is_mobile=celu,
         has_touch=celu,
         **extra,
     )
+    # Firefox no emula "celu" (is_mobile): queda el ancho y el toque.
+    if MOTOR != "firefox":
+        opciones["is_mobile"] = celu
+    return browser.new_context(**opciones)
 
 
 def cpu_lenta(page, factor=4):
