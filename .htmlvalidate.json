@@ -1,0 +1,7 @@
+{
+  "extends": ["html-validate:standard", "html-validate:a11y"],
+  "rules": {
+    "no-redundant-role": "off",
+    "prefer-native-element": "off"
+  }
+}

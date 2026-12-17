@@ -2285,22 +2285,60 @@ function initCancha(section) {
   const hero = $('.hero-content');
   if (!seccion || !hero) return;
   const listo = () => seccion.classList.add('hero-listo');
-  const partir = (el, type, desde, delay, stagger, duration) => {
+  // §2.51 · Antes: SplitText + un tween de GSAP por letra (unas 50). En un
+  // celu lento eso eran dos tareas largas (~290 ms) justo al cargar, casi
+  // todo el bloqueo que medía Lighthouse. Ahora se parte a mano (sólo crear
+  // spans) y cada pieza anima con una animación CSS de transform y opacity,
+  // que corre en el compositor sin pasar por JS en cada cuadro. Misma
+  // partitura: desplazamiento, demora, escalonado, duración y la curva de
+  // expo.out (cubic-bezier(0.16, 1, 0.3, 1)). Al terminar vuelve a texto plano.
+  const partir = (el, porLetra, dx, delay, stagger, duration) => {
     if (!el) return;
-    SplitText.create(el, {
-      type, autoSplit: true,
-      onSplit(self) {
-        return gsap.from(type === 'words' ? self.words : self.chars, {
-          ...desde, opacity: 0, duration, stagger, delay, ease: 'expo.out',
-          onComplete: () => self.revert(),
-        });
-      },
+    const texto = el.textContent;
+    const leido = document.createElement('span');
+    leido.className = 'hero-leido';
+    leido.textContent = texto.trim();
+    const visto = document.createElement('span');
+    visto.setAttribute('aria-hidden', 'true');
+    let i = 0;
+    const pieza = (txt) => {
+      const s = document.createElement('span');
+      s.className = 'hero-pz';
+      s.textContent = txt;
+      s.style.setProperty('--d', `${(delay + i * stagger).toFixed(3)}s`);
+      i += 1;
+      return s;
+    };
+    // Palabras separadas por espacios comunes; el &nbsp; queda dentro de la
+    // palabra, así no se corta el renglón donde no se cortaba.
+    texto.trim().split(/[ \t\n\r]+/).forEach((palabra, n, todas) => {
+      if (porLetra) {
+        const w = document.createElement('span');
+        w.className = 'hero-pal';
+        for (const letra of palabra) w.append(pieza(letra));
+        visto.append(w);
+      } else {
+        visto.append(pieza(palabra));
+      }
+      if (n < todas.length - 1) visto.append(' ');
     });
+    el.style.setProperty('--hero-dx', `${dx}px`);
+    el.style.setProperty('--hero-dur', `${duration}s`);
+    el.replaceChildren(leido, visto);
+    el.classList.add('hero-partido');
+    const fin = (delay + (i - 1) * stagger + duration) * 1000 + 100;
+    setTimeout(() => {
+      el.replaceChildren(texto);
+      el.classList.remove('hero-partido');
+      el.style.removeProperty('--hero-dx');
+      el.style.removeProperty('--hero-dur');
+    }, fin);
   };
+
   document.addEventListener('cespad:hero', (e) => {
     if (!e.detail.animado || !GSAP_OK) { listo(); return; }
-    partir($('.hero-kicker', hero), 'words,chars', { x: -28 }, 0.35, 0.012, 0.8);
-    partir($('.hero-subtitle', hero), 'words', { x: 36 }, 0.7, 0.06, 0.8);
+    partir($('.hero-kicker', hero), true, -28, 0.35, 0.012, 0.8);
+    partir($('.hero-subtitle', hero), false, 36, 0.7, 0.06, 0.8);
     const boton = $('.btn', hero);
     const iconos = $$('.hero .sport-panel-content');
     const flecha = $('.hero .scroll-arrow');

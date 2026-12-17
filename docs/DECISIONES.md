@@ -898,6 +898,27 @@ Pedido de Sebas: control general con métricas de cada capa, dejar `rediseno-vis
 - **Comparativa en el celu:** el tirador fijo a media pantalla tapaba el final del texto de la izquierda. Cada columna deja libre medio tirador contra la línea; de 320 a 374 px tirador de 52 px y titular más chico.
 - **Verificado:** axe 0 en 14 tamaños (320×568 a 1920×1080, incluidos tres horizontales), ningún toque menor a 24 px, sin desborde, consola limpia salvo Clarity (bloqueado por la red de la prueba). html-validate sólo marca `role="list"` (a propósito, por VoiceOver) y los colores con `role=radio`. pruebas.py OK en 390 y 1440. Respuesta a toques (INP aproximado): 136 ms celu con CPU ×4, 168 ms compu.
 - **Panel:** lo que la web captura hoy y lo que falta, en `docs/PANEL-DATOS.md`.
+### 2.51 Recomendaciones del control general, chocadas contra lo decidido (2026-12-17)
+Rama `mejoras-control-general` desde `rediseno-visual` 9e5e4b8. Pedido de Sebas: que ninguna recomendación pise o contradiga lo ya decidido ni los estándares de diseño y arquitectura de la información; comparar cada una con el porqué de la rama; aplicar sólo lo que quede en pie, en una rama aparte para mergear o descartar. Las páginas por proyecto quedan para cuando haya proyectos reales.
+
+| # | Recomendación del informe | Lo decidido y por qué | Conclusión |
+|---|---|---|---|
+| 1 | Aviso de privacidad | Nada lo contradice. Clarity graba sesiones; Ley 25.326 | **Aplicada:** `privacidad.html` y un enlace dentro de la nota del formulario y en el pie (sin elemento nuevo junto al botón) |
+| 2 | Botón de presupuesto al cierre de la comparativa | La línea "Cada dato específico… Deportes" no tiene decisión escrita; mandaba para atrás en el punto de más intención | **Aplicada como enlace de texto**, no como botón: la vista no suma una segunda acción con el color reservado (checklist de NEXUS §2) |
+| 3 | "Te respondemos en menos de 24 h" bajo el botón del hero | §2.9 bajó el hero de 4 a 3 bloques de texto a propósito; §2.33 tiene la partitura de entrada; Contacto ya lo dice | **Descartada** |
+| 4 | Agrandar "Del club profesional al patio de tu casa" | §2.9: marca, qué y dónde, una frase. Agrandarla compite con el qué y dónde (máximo 3 tamaños por vista). Ya está en la cinta | **Descartada** |
+| 5 | Tabs de Deportes arriba o asomo de la siguiente | §2.32: los tabs abajo los pidió Sebas para que se vea la foto; §2.45: el asomo corría la tarjeta 36 px a la izquierda; §2.37: Sebas pidió volver a los tabs con foto | **Descartada** |
+| 6 | Nosotros alineado a la izquierda en el celu | §2.18: medida de 36 rem centrada, igual que Contacto. Son párrafos cortos tipo manifiesto | **Descartada** (impacto bajo, rompería la coherencia con Contacto) |
+| 7 | Proceso más compacto en el celu | Fase 4: "pasos que crecen" y alto natural; el aire ya se bajó de 112 a 72 px | **Descartada** |
+| 8 | Fundir Por qué elegirnos con la comparativa | §2.15: se queda como "la insignia de calidad"; ya se descartó fundirla (maquetas O2/O3) | **Descartada** |
+| 9 | Pruebas automáticas en cada cambio | Nada lo contradice; el repo es público (Actions sin costo) | **Aplicada:** `.github/workflows/calidad.yml` (html-validate y sintaxis de JS, menos de un minuto, acciones fijadas por commit) |
+| 10 | Prueba con VoiceOver y TalkBack | Necesita una persona con el teléfono | Queda para Sebas |
+
+**Rendimiento sin sacar efectos** (pedido de Sebas: subir lo que quedaba debajo de 100):
+- **Entrada del hero en CSS:** el kicker letra por letra y la bajada palabra por palabra pasaban por SplitText y un tween de GSAP por pieza (unas 50): dos tareas largas de unos 290 ms al cargar en un celu 4 veces más lento. Ahora se parten a mano (crear spans) y cada pieza anima con `@keyframes` de transform y opacity, que corre en el compositor. Misma partitura (desplazamiento, demora, escalonado, 0,8 s y la curva de expo.out, `cubic-bezier(0.16, 1, 0.3, 1)`); el texto para lectores va entero aparte y al terminar vuelve a texto plano. Botón, íconos y flecha siguen con GSAP (son 7 elementos).
+- **Fotos angostas de 180 px:** en el celu parado la foto se ajusta por alto y sólo se ve el centro (unos 96 px de la foto original), así que el recorte bajó de 300 a 180 px: las cinco pasan de 83 a 51 KB. La de tenis, que es la que Chrome toma como LCP, se precarga.
+- **Medido** (servidor local tipo Vercel, Lighthouse 12, tres corridas): rendimiento celu 96 a 99, mediana 97 (rediseno-visual: 93 a 96); bloqueo al cargar 90 a 200 ms (antes 190 a 270); LCP 2,0 a 2,1 s; CLS 0. Compu 100 en las cuatro. `privacidad.html` 100 en las cuatro en celu y compu. axe 0 y toques ≥24 px en 14 tamaños en las dos páginas; pruebas.py OK.
+- **Por qué no llega a 100 en el celu:** el LCP simulado (2,0 s) es la foto de una franja del hero, y para 100 tendría que bajar a cerca de 1,2 s. Eso sólo sale sacando o demorando las fotos del hero, que son el diseño. El resto de la diferencia es ruido de este equipo: la misma página varía 3 puntos entre corridas.
 ---
 
 ## 4. Lo que sigue (fases del plan)

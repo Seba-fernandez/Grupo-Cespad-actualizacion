@@ -11,6 +11,7 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 - **Revisión integral (2026-12-16, rama `revision-integral` desde `rediseno-visual` c2936b7):** informe punto por punto en un Claude Doc; formulario del celu sin hueco entre campos y botón (§2.47). Sebas eligió la comparativa A (dos columnas desde la mitad, titulares cortos, tirador con flechas y pasada sola al entrar) y el orden nuevo del formulario en el celu (§2.48). Las secciones ocultas siguen ocultas hasta tener datos de Marcelo.
 - **Ronda 2026-12-16 noche (rama `ronda-comparativa-deportes`, §2.49):** Deportes de costado sin cartas ni blur, comparativa con desenfoque sólo junto a la línea y titulares con la letra de los botones. Falta decidir qué hace el deslizador en compu.
 - **Control general 2026-12-17 (§2.50):** Lighthouse celu 96 / 100 / 100 / 100, compu 100 en las cuatro; axe 0 en 14 tamaños. Antes y después en compu, destildar en el formulario, nota bajo el botón. Lo que necesita el panel: `docs/PANEL-DATOS.md`.
+- **Rama `mejoras-control-general` (§2.51, sin mergear):** recomendaciones del control chocadas contra lo decidido; quedan privacidad, enlace al presupuesto al cierre de la comparativa y control automático en GitHub Actions. Entrada del hero en CSS y fotos angostas de 180 px: celu mediana 97, compu 100.
 - **Rama de trabajo:** `rediseno-visual` (bloques 12 a 18b y fase 3). `main` es lo
   publicado. El merge lo decide Sebas.
 - **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fases 1

@@ -7197,3 +7197,41 @@ button[type="submit"][hidden] + .form-nota { display: none; }
   .deportes-tab[data-sport="rugby"]  { --tab-foto: url('img/aereo-rugby-angosta.webp'); }
   .deportes-tab[data-sport="hockey"] { --tab-foto: url('img/aereo-hockey-angosta.webp'); }
 }
+
+/* ============================================================
+   §2.51 · Página de privacidad (privacidad.html). Texto largo de una
+   columna: medida de 38 rem, cuerpo 1rem/1,7, títulos con la letra de
+   títulos. Sin hero, sin animación, sin main.js.
+   ============================================================ */
+.legal-header { padding-block: var(--space-24); }
+.legal-volver { display: inline-flex; align-items: center; gap: var(--space-12); color: var(--color-text); text-decoration: none; font-family: var(--font-display, inherit); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 1.25rem; min-height: 44px; }
+.legal-volver img { width: 2.25rem; height: 2.25rem; }
+.legal { max-width: 38rem; padding-block: var(--space-32) var(--space-64); line-height: 1.7; }
+.legal h1 { font-family: var(--font-display, inherit); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: clamp(2.25rem, 8vw, 3.5rem); line-height: 1.05; margin: 0 0 var(--space-8); }
+.legal h2 { font-family: var(--font-display, inherit); font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 1.5rem; line-height: 1.15; margin: var(--space-32) 0 var(--space-8); }
+.legal p, .legal li { margin: 0 0 var(--space-12); color: var(--color-text); }
+.legal ul { padding-left: 1.25rem; margin: 0 0 var(--space-12); }
+.legal a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+.legal-fecha { color: var(--color-gris-txt, var(--color-text)); font-size: var(--text-sm); }
+.legal-fin { margin-top: var(--space-32); }
+/* Enlaces a la privacidad: discretos, con subrayado (no dependen sólo del
+   color, WCAG 1.4.1) y del color del texto que los rodea. */
+.form-nota a, .footer-copy a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+.footer-copy a { margin-left: 0.35em; }
+
+/* §2.51 · Entrada del hero (kicker letra por letra, bajada palabra por
+   palabra) en CSS: corre en el compositor. Los tiempos los pone main.js
+   en --d, --hero-dx y --hero-dur. El texto para lectores va aparte, entero. */
+.hero-partido .hero-leido {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.hero-partido .hero-pal { display: inline-block; white-space: nowrap; }
+.hero-partido .hero-pz {
+  display: inline-block;
+  opacity: 0;
+  transform: translateX(var(--hero-dx, 0));
+  animation: hero-pz var(--hero-dur, 0.8s) cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
+  will-change: transform, opacity;
+}
+@keyframes hero-pz { to { opacity: 1; transform: none; } }
