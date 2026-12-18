@@ -7157,3 +7157,50 @@ img.foto-espera {
   border-width: 0 0.13em 0.13em 0;
   rotate: 45deg;
 }
+
+/* §2.60 · Sin el destello azul o gris del navegador al tocar, en toda la
+   web. Cada control tiene su propia respuesta (:active acá en el CSS o el
+   hundido y el líquido de main.js 12b). El aro de foco para teclado
+   (:focus-visible) queda: lo necesita quien navega con teclado (WCAG 2.4.7)
+   y no aparece al tocar ni al hacer clic. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Líquido de los botones que llevan a WhatsApp y del envío. */
+.btn .btn-liquido {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.18) 70%, rgba(255, 255, 255, 0) 100%);
+  transform: scale(0);
+}
+
+.btn:not(.btn--primary):has(> .btn-liquido) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn.is-enviando .btn-envio-texto {
+  animation: envio-latido 1.1s ease-in-out infinite;
+}
+
+@keyframes envio-latido {
+  50% { opacity: 0.62; }
+}
+
+/* §2.60 · Barra de scroll: la del sistema, con los colores de la marca.
+   No se arma una propia: en el celu iOS y Android ya muestran su indicador
+   al bajar (y una barra fija arrastrable competiría con los gestos de los
+   bordes); en compu la del sistema es la que funciona con rueda, teclado,
+   lectores de pantalla y "mostrar siempre las barras" de cada persona.
+   Acá sólo se le da el lima sobre el verde noche, fina. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(200, 241, 53, 0.55) transparent;
+  }
+}
+

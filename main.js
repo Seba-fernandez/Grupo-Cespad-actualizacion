@@ -1773,6 +1773,7 @@ function initCancha(section) {
     // Sin 'noopener' en los features: con él window.open devuelve null
     // siempre, el fallback corría igual y WhatsApp se abría dos veces.
     medirWhatsapp('formulario');
+    form.dispatchEvent(new CustomEvent('cespad:enviando'));
     const ventana = window.open(url, '_blank');
     if (ventana) ventana.opener = null;
     else window.location.href = url; // fallback si el navegador bloquea el popup
@@ -2029,6 +2030,11 @@ function initCancha(section) {
   const chispas = [];
 
   const limitar = (v) => Math.min(MAX, Math.max(MIN, v));
+  // §2.60 · Regla de Sebas: al llegar al tope y seguir tirando hay
+  // resistencia. Mientras el dedo arrastra, la franja pasa el tope cada vez
+  // menos (curva de goma, hasta 6 % del ancho) y al soltar vuelve sola.
+  const goma6 = (x) => (1 - 1 / ((x * 0.55) / 0.06 + 1)) * 0.06;
+  const blando = (v) => (v < MIN ? MIN - goma6(MIN - v) : v > MAX ? MAX + goma6(v - MAX) : v);
   // Safari viejo y algunos navegadores de TV no aceptan path(): ahí el corte
   // va recto con inset(), sin la curva.
   const conCurva = window.CSS && CSS.supports && CSS.supports('clip-path', "path('M 0 0 L 1 0 L 1 1 Z')");
@@ -2182,7 +2188,7 @@ function initCancha(section) {
     else {
       const k = arrastrando ? K_DEDO : K, a = arrastrando ? AMORT_DEDO : AMORT;
       vel = (vel + (objetivo - pos) * W * k * dt) * Math.pow(a, dt);
-      pos = limitar(pos + (vel * dt) / W);
+      pos = arrastrando ? blando(pos + (vel * dt) / W) : limitar(pos + (vel * dt) / W);
     }
     const vx = (pos * W - antes) / dt;
     velLinea = vx;
@@ -2240,7 +2246,7 @@ function initCancha(section) {
       return;
     }
     if (tipo === 'mouse') irA(e.clientX);
-    else { objetivo = limitar(pos0 + (e.clientX - x0) / W); despertar(); }
+    else { objetivo = blando(pos0 + (e.clientX - x0) / W); despertar(); }
   });
   const fin = (e) => {
     if (e.pointerId !== puntero) return;
@@ -2450,7 +2456,9 @@ function initCancha(section) {
     // Resistencia en las puntas: se mueve un tercio y se nota que no hay más.
     const d = e.clientX - inicioX;
     const enPunta = (d > 0 && indice === 0) || (d < 0 && indice === slides.length - 1);
-    arrastre = enPunta ? d / 3 : d;
+    // §2.60 · Misma curva de goma que la pista de Deportes (cada vez cuesta más).
+    const ancho = viewport.clientWidth || 1;
+    arrastre = enPunta ? Math.sign(d) * (1 - 1 / ((Math.abs(d) * 0.55) / ancho + 1)) * ancho : d;
     render();
   });
 
@@ -2967,6 +2975,98 @@ function initCancha(section) {
     io.observe(el);
   });
 
+})();
+
+/* ------------------------------------------------------------
+   12b. TOQUES (§2.60, pedido de Sebas)
+   Nada muestra el destello del navegador al tocar (lo apaga el CSS:
+   -webkit-tap-highlight-color). A cambio, cada control responde con lo suyo:
+   - Tabs de Deportes, colores y menú: se hunden un poco al apretar y vuelven
+     con un rebote corto (sólo scale, lo hace el compositor). Los demás
+     controles ya tenían su :active en el CSS.
+   - Botones que llevan a WhatsApp y el envío del formulario: desde el punto
+     que tocó el dedo crece un "líquido" claro adentro del botón mientras
+     está apretado. Al enviar el formulario el botón dice "Abriendo
+     WhatsApp…" y vuelve a su texto cuando la persona regresa a la página.
+     No se demora la apertura: los navegadores bloquean una ventana que se
+     abre tarde.
+   Con "reducir movimiento" no hay hundido ni líquido (el CSS de :active
+   sigue marcando el toque).
+   ------------------------------------------------------------ */
+(function initToques() {
+  if (REDUCED_MOTION) return;
+  const HUNDIBLES = '.deportes-tab, .color-swatch, .nav-toggle';
+  const LIQUIDOS = '#contact-form button[type="submit"], .btn[data-wa-link], .btn[href*="whatsapp"]';
+
+  // Hundido con rebote
+  let hundido = null, apriete = null;
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest?.(HUNDIBLES);
+    if (!el || !el.animate) return;
+    hundido = el;
+    apriete = el.animate([{ scale: 1 }, { scale: 0.94 }], { duration: 110, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' });
+  }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => {
+    if (!hundido) return;
+    const el = hundido; hundido = null;
+    apriete?.cancel(); apriete = null;
+    el.animate([{ scale: 0.94 }, { scale: 1 }], { duration: 380, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+  }, { passive: true }));
+
+  // Líquido desde el punto de toque
+  const liquido = (btn) => {
+    let capa = btn.querySelector(':scope > .btn-liquido');
+    if (!capa) {
+      capa = document.createElement('span');
+      capa.className = 'btn-liquido';
+      capa.setAttribute('aria-hidden', 'true');
+      btn.append(capa);
+    }
+    return capa;
+  };
+  let lleno = null;
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest?.(LIQUIDOS);
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const capa = liquido(btn);
+    const radio = Math.hypot(Math.max(e.clientX - r.left, r.right - e.clientX), Math.max(e.clientY - r.top, r.bottom - e.clientY));
+    capa.style.left = `${e.clientX - r.left - radio}px`;
+    capa.style.top = `${e.clientY - r.top - radio}px`;
+    capa.style.width = capa.style.height = `${radio * 2}px`;
+    capa.getAnimations().forEach((a) => a.cancel());
+    capa.animate([{ transform: 'scale(0)', opacity: 1 }, { transform: 'scale(1)', opacity: 1 }],
+      { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    lleno = capa;
+  }, { passive: true });
+  const vaciar = () => {
+    if (!lleno) return;
+    const capa = lleno; lleno = null;
+    capa.getAnimations().forEach((a) => a.cancel());
+    capa.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }],
+      { duration: 360, easing: 'ease-out' });
+  };
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, vaciar, { passive: true }));
+
+  // Envío del formulario: aviso en el botón mientras se abre WhatsApp
+  const form = $('#contact-form');
+  const enviar = form && $('button[type="submit"]', form);
+  if (!enviar) return;
+  const texto = enviar.innerHTML;
+  let volver = 0;
+  const restaurar = () => {
+    clearTimeout(volver);
+    enviar.classList.remove('is-enviando');
+    enviar.innerHTML = texto;
+  };
+  // Lo dispara el submit del formulario sólo cuando pasó la validación (main.js 07).
+  form.addEventListener('cespad:enviando', () => {
+    enviar.style.minWidth = `${enviar.offsetWidth}px`;
+    enviar.classList.add('is-enviando');
+    enviar.innerHTML = '<span class="btn-envio-texto">Abriendo WhatsApp…</span>';
+    volver = setTimeout(restaurar, 4000);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && enviar.classList.contains('is-enviando')) setTimeout(restaurar, 600); });
 })();
 
 /* ------------------------------------------------------------
