@@ -3406,12 +3406,15 @@ button {
 /* --- Botones: imán y apretado acolchonado ---
    main.js mueve --mag-x/--mag-y (sólo con mouse). Al apretar se hunde
    rápido (120 ms) y vuelve lento con un rebote mínimo (460 ms). */
+/* §2.60 · translate (2D) y no translate3d: en reposo un 3D obligaba a cada
+   botón a ser una capa aparte de la placa de video (9 capas fijas, y las
+   piezas que se les cruzaban también). Al moverse el navegador lo sube solo. */
 .btn {
   --mag-x: 0px;
   --mag-y: 0px;
   --lift: 0px;
   --press: 1;
-  transform: translate3d(var(--mag-x), calc(var(--mag-y) + var(--lift)), 0) scale(var(--press));
+  transform: translate(var(--mag-x), calc(var(--mag-y) + var(--lift))) scale(var(--press));
   transition:
     background-color var(--transition-fast),
     color var(--transition-fast),
@@ -3424,7 +3427,7 @@ button {
 .btn--outline:hover,
 .btn--outline:focus-visible {
   --lift: -2px;
-  transform: translate3d(var(--mag-x), calc(var(--mag-y) + var(--lift)), 0) scale(var(--press));
+  transform: translate(var(--mag-x), calc(var(--mag-y) + var(--lift))) scale(var(--press));
 }
 
 .btn:active {
@@ -5436,7 +5439,10 @@ button {
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;   /* el borde no dispara el "atrás" del navegador */
+  /* §2.60: none (antes contain) apaga el rebote propio del navegador, que en
+     cada sistema es distinto o no está; la resistencia la hace main.js igual
+     en todos. Sigue sin disparar el "atrás" del navegador. */
+  overscroll-behavior-x: none;
   scrollbar-width: none;
 }
 
@@ -7077,12 +7083,24 @@ button[type="submit"][hidden] + .form-nota { display: none; }
     z-index: 4;
     border-radius: inherit;
     pointer-events: none;
-    box-shadow: inset 3px 0 0 rgba(255, 60, 140, 0.6), inset -3px 0 0 rgba(60, 210, 255, 0.6);
+    /* §2.60 · Borde de vidrio al correr (como el vidrio líquido de la revista,
+       pero quieto y barato): un filo claro y translúcido por dentro y, apenas
+       corrida hacia cada lado, una línea rosa y una celeste (la aberración de
+       color). Sutil: se ve al deslizar y desaparece al frenar. */
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+      inset 0 0 14px 2px rgba(255, 255, 255, 0.10),
+      inset 2px 0 0 rgba(255, 70, 160, 0.38),
+      inset -2px 0 0 rgba(70, 205, 255, 0.38),
+      inset 0 2px 0 rgba(255, 70, 160, 0.16),
+      inset 0 -2px 0 rgba(70, 205, 255, 0.16);
     opacity: 0;
+    display: none; /* §2.60: existe sólo mientras la pista se mueve (.barriendo) */
   }
+  .deportes-card.barriendo .barrido-filo { display: block; }
 }
 @media (min-width: 992px), (prefers-reduced-motion: reduce) {
-  .barrido-filo { display: none; }
+  .barrido-filo { display: none !important; }
 }
 
 /* ============================================================

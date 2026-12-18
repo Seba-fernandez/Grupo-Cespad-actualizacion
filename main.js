@@ -1017,8 +1017,17 @@ function initCancha(section) {
   const precargar = (i) => { pedir(i); pedir(i - 1); pedir(i + 1); };
   const precargarTodo = () => details.forEach((_, i) => pedir(i));
 
+  /** Sólo el tab encendido (para el deslice). */
+  let tabEncendido = -1;
+  function marcarTab(i) {
+    if (i === tabEncendido) return;
+    tabEncendido = i;
+    tabs.forEach((tab, k) => tab.classList.toggle('is-active', k === i));
+  }
+
   /** Estado del deporte elegido: tabs, paneles, cancha y color del campo. */
   function marcar(i, forzar = false) {
+    tabEncendido = i;
     if (i === actual && !forzar) return;
     actual = i;
     tabs.forEach((tab, k) => {
@@ -1093,7 +1102,11 @@ function initCancha(section) {
     if (pista.clientWidth !== anchoMedido) return;
     const p = progreso();
     moverIndicador(p);
-    if (destino < 0) marcar(Math.round(p));
+    // §2.60 · Mientras el dedo desliza sólo se mueve el indicador y cambia el
+    // tab encendido (barato). Lo pesado (paneles inert, cancha pintada, color
+    // del campo, fotos) espera a que la pista frene: antes pasaba en la mitad
+    // del deslice y ese cuadro se trababa, también en un iPhone.
+    if (destino < 0) marcarTab(Math.round(p));
     clearTimeout(quieto);
     quieto = setTimeout(asentar, 140); // respaldo de scrollend (Safari)
   }
@@ -1123,8 +1136,13 @@ function initCancha(section) {
     i = Math.max(0, Math.min(n - 1, i));
     const salto = Math.abs(i - actual);
     const lado = Math.sign(i - actual) || 1;
-    marcar(i);
-    if (salto === 0 || Math.abs(pista.scrollLeft - paradas[i]) < 1) return;
+    if (salto === 0 || Math.abs(pista.scrollLeft - paradas[i]) < 1) { marcar(i); return; }
+    // §2.60 · Al tocar un tab primero arranca el movimiento y se enciende el
+    // tab; el resto del estado (paneles, cancha, campo) va en el cuadro
+    // siguiente, así el toque responde en el mismo cuadro. asentar() lo
+    // vuelve a confirmar al llegar.
+    marcarTab(i);
+    requestAnimationFrame(() => marcar(i));
     destino = i;
     destinoHasta = performance.now() + 900;
     if (suave && salto === 1 && !REDUCED_MOTION) {
@@ -1176,6 +1194,69 @@ function initCancha(section) {
   }, { rootMargin: '50% 0px' }).observe(section);
   pista.addEventListener('pointerdown', precargarTodo, { once: true, passive: true });
   pista.addEventListener('wheel', precargarTodo, { once: true, passive: true });
+
+  // --- Resistencia en los extremos (regla de Sebas, §2.60) ---------------
+  // Al llegar a la primera o la última foto y seguir tirando, la pista se
+  // corre cada vez menos (la curva de goma de iOS: 1 - 1/(x·0,55/ancho + 1)) y
+  // al soltar vuelve con un resorte corto. Si llega de un envión, rebota
+  // apenas. Sólo transform en la pista: lo mueve el compositor.
+  const goma = (x, ancho) => (1 - 1 / ((Math.abs(x) * 0.55) / ancho + 1)) * ancho * Math.sign(x);
+  let rb = null, rbAnim = null;
+  const ponerGoma = (px) => { pista.style.transform = px ? `translate3d(${px.toFixed(1)}px, 0, 0)` : ''; };
+  const soltarGoma = () => {
+    if (!rb || !rb.px) { rb = null; return; }
+    const desde = rb.px;
+    rb = null;
+    ponerGoma(0);
+    if (REDUCED_MOTION || !pista.animate) return;
+    rbAnim = pista.animate([{ transform: `translate3d(${desde.toFixed(1)}px, 0, 0)` }, { transform: 'none' }],
+      { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  };
+  pista.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    rbAnim?.cancel();
+    rb = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, eje: '', origen: null, px: 0 };
+  }, { passive: true });
+  pista.addEventListener('touchmove', (e) => {
+    if (!rb || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    if (!rb.eje) {
+      const dx = t.clientX - rb.x0, dy = t.clientY - rb.y0;
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      rb.eje = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    if (rb.eje !== 'x') return;
+    const max = pista.scrollWidth - pista.clientWidth;
+    const alInicio = pista.scrollLeft <= 0.5, alFin = pista.scrollLeft >= max - 0.5;
+    if (rb.origen === null) {
+      if (!alInicio && !alFin) return;
+      rb.origen = t.clientX;
+    }
+    let d = t.clientX - rb.origen;
+    if ((alInicio && d < 0) || (alFin && d > 0) || (!alInicio && !alFin)) d = 0;
+    if (!d && rb.px) { rb.px = 0; ponerGoma(0); rb.origen = null; return; }
+    rb.px = goma(d, pista.clientWidth);
+    ponerGoma(rb.px);
+  }, { passive: true });
+  pista.addEventListener('touchend', soltarGoma, { passive: true });
+  pista.addEventListener('touchcancel', soltarGoma, { passive: true });
+  // Envión que termina en un extremo: un rebote chico hacia afuera y vuelta.
+  let velPista = 0, xPrev = pista.scrollLeft, tPrev = 0;
+  pista.addEventListener('scroll', () => {
+    const t = performance.now();
+    if (tPrev) velPista = (pista.scrollLeft - xPrev) / Math.max(1, t - tPrev);
+    xPrev = pista.scrollLeft; tPrev = t;
+  }, { passive: true });
+  pista.addEventListener('scrollend', () => {
+    const max = pista.scrollWidth - pista.clientWidth;
+    const v = velPista; velPista = 0; tPrev = 0;
+    if (rb || REDUCED_MOTION || !pista.animate || Math.abs(v) < 0.6) return;
+    const enBorde = (v < 0 && pista.scrollLeft <= 0.5) || (v > 0 && pista.scrollLeft >= max - 0.5);
+    if (!enBorde) return;
+    const px = -Math.sign(v) * Math.min(18, Math.abs(v) * 10);
+    rbAnim = pista.animate([{ transform: 'none' }, { transform: `translate3d(${px.toFixed(1)}px, 0, 0)`, offset: 0.35 }, { transform: 'none' }],
+      { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  });
 
   // --- Arrastre con el mouse (compu) ------------------------------------
   // El dedo y el trackpad ya los resuelve el navegador. El mouse arrastra
@@ -1398,23 +1479,9 @@ function initCancha(section) {
   tablist?.addEventListener('pointerenter', onHover, { capture: true });
   $('#hero')?.addEventListener('pointerover', onHover, { passive: true });
 
-  // Pista para el dedo: la primera vez que la sección se ve en una pantalla
-  // táctil, las fotos se corren un poco hacia la izquierda y vuelven (se ve
-  // que hay más). Una sola vez, sólo transform, nada con "reducir movimiento".
-  if (!REDUCED_MOTION && window.matchMedia('(pointer: coarse)').matches) {
-    let tocada = false;
-    pista.addEventListener('pointerdown', () => { tocada = true; }, { once: true, passive: true });
-    new IntersectionObserver((es, io) => {
-      if (!es[0].isIntersecting) return;
-      io.disconnect();
-      setTimeout(() => {
-        if (tocada || actual !== 0) return;
-        details.slice(0, 2).forEach((d) => d.animate(
-          [{ transform: 'none' }, { transform: 'translate3d(-28px, 0, 0)', offset: 0.4 }, { transform: 'none' }],
-          { duration: 1100, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }));
-      }, 500);
-    }, { threshold: 0.6 }).observe(pista);
-  }
+  // §2.60 · Sin la demostración al entrar (pedido de Sebas): las fotos ya
+  // no se corren solas. El asomo de las vecinas a los costados alcanza para
+  // ver que hay más.
 })();
 
 /* ------------------------------------------------------------
@@ -1453,22 +1520,21 @@ function initCancha(section) {
 
   const reposo = (p) => {
     p.puesto = false;
-    p.d.style.transform = ''; p.d.style.willChange = '';
     p.filo.style.opacity = ''; p.filo.style.willChange = '';
   };
-  const limpiar = () => piezas.forEach((p) => { if (p.puesto) reposo(p); });
+  const limpiar = () => { piezas.forEach((p) => { if (p.puesto) reposo(p); }); pista.classList.remove('barriendo'); };
 
   const poner = (v) => {
     const a = Math.min(1, Math.abs(v));
-    // Centro fijo: la tarjeta se inclina y se estira sin correrse de su lugar.
-    const tarjeta = `skewX(${(-4 * v).toFixed(2)}deg) scaleX(${(1 + 0.04 * a).toFixed(4)})`;
-    const filo = liviano() ? '0' : (a * 0.9).toFixed(3);
+    // §2.60 · La tarjeta ya no se inclina ni se estira (pedido de Sebas: que
+    // se mantenga centrada). Al correr sólo aparece el filo de vidrio con la
+    // aberración de color en el borde, según la velocidad.
+    const filo = liviano() ? '0' : (a * 0.95).toFixed(3);
     if (!paso) medir();
     const actual = Math.round(pista.scrollLeft / (paso || 1));
     piezas.forEach((p, i) => {
       if (Math.abs(i - actual) > 1) { if (p.puesto) reposo(p); return; }
-      if (!p.puesto) { p.puesto = true; p.d.style.willChange = 'transform'; p.filo.style.willChange = 'opacity'; }
-      p.d.style.transform = tarjeta;
+      if (!p.puesto) { p.puesto = true; p.filo.style.willChange = 'opacity'; }
       p.filo.style.opacity = filo;
     });
   };
@@ -1492,6 +1558,7 @@ function initCancha(section) {
     if (!celu.matches) return;
     if (!cuadro) {
       if (!ultimoT) ultimoX = pista.scrollLeft;
+      pista.classList.add('barriendo');
       cuadro = requestAnimationFrame(cuadroSig);
     }
   }, { passive: true });
