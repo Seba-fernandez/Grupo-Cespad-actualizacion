@@ -149,14 +149,12 @@
     '}'
   ].join('\n');
 
+  // §2.60 · Sin preguntar el estado acá: preguntarlo obliga a compilar en el
+  // momento y frena la página. Si falla, lo dice el estado del programa.
   function compilar(gl, tipo, fuente) {
     var s = gl.createShader(tipo);
     gl.shaderSource(s, fuente);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-      gl.deleteShader(s);
-      return null;
-    }
     return s;
   }
 
@@ -179,17 +177,34 @@
     function programa(fuenteFrag) {
       var vs = compilar(gl, gl.VERTEX_SHADER, VERT);
       var fs = compilar(gl, gl.FRAGMENT_SHADER, fuenteFrag);
-      if (!vs || !fs) return null;
       var pr = gl.createProgram();
       gl.attachShader(pr, vs);
       gl.attachShader(pr, fs);
       gl.bindAttribLocation(pr, 0, 'aPos');
       gl.linkProgram(pr);
-      return gl.getProgramParameter(pr, gl.LINK_STATUS) ? pr : null;
+      return pr;
     }
     var pCampo = programa(FRAG_CAMPO);
     var pFibras = programa(FRAG_FIBRAS);
-    if (!pCampo || !pFibras) return;
+
+    // §2.60 · El clavado al empezar a ver el cierre era esto: compilar los
+    // dos programas de la placa de video de golpe, en el hilo de la página,
+    // justo cuando la sección se acercaba. Ahora, donde el navegador lo
+    // permite (KHR_parallel_shader_compile), compila aparte y se sigue
+    // recién cuando terminó; y antes de mostrarse dibuja un cuadro invisible
+    // para que el primer cuadro visible no tenga que preparar nada.
+    var paralelo = gl.getExtension('KHR_parallel_shader_compile');
+    var listos = function () {
+      return !paralelo || (gl.getProgramParameter(pCampo, paralelo.COMPLETION_STATUS_KHR) &&
+        gl.getProgramParameter(pFibras, paralelo.COMPLETION_STATUS_KHR));
+    };
+    (function esperar() {
+      if (!listos()) { setTimeout(esperar, 50); return; }
+      if (!gl.getProgramParameter(pCampo, gl.LINK_STATUS) || !gl.getProgramParameter(pFibras, gl.LINK_STATUS)) return;
+      seguir();
+    })();
+
+    function seguir() {
 
     function ubicar(pr, nombres) {
       var o = {};
@@ -414,6 +429,24 @@
       seccion.classList.remove('has-cancha');
     });
 
+    // Cuadro invisible de calentamiento (el lienzo todavía está transparente).
+    calentar();
+    function calentar() {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.viewport(0, 0, gx, gy);
+      gl.useProgram(pCampo);
+      gl.uniform1f(uc.uTime, 20.0);
+      gl.uniform1f(uc.uIntro, 0);
+      gl.uniform3f(uc.uPuntero, -9999, -9999, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(pFibras);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    }
   }
 
   window.CanchaViva = { crear: crear };

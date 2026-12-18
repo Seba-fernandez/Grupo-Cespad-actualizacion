@@ -3353,7 +3353,11 @@ button {
   .proceso,
   .contacto {
     min-height: 100vh;
-    min-height: 100dvh;
+    /* §2.60 · svh y no dvh: dvh cambia cuando la barra del navegador se
+       esconde o aparece al bajar, y las siete secciones crecían o se
+       achicaban todas juntas: la página "se acomodaba" sola al cambiar de
+       sección. svh es el alto con la barra visible y no cambia nunca. */
+    min-height: 100svh;
   }
 }
 
@@ -3660,7 +3664,7 @@ button {
 @media (max-width: 767px) {
   .cierre {
     min-height: 100vh;
-    min-height: 100dvh;
+    min-height: 100svh; /* §2.60: estable al bajar (ver secciones a pantalla completa) */
   }
 }
 

@@ -2939,21 +2939,27 @@ function initCancha(section) {
     return carga;
   };
 
+  // §2.60 · Se prepara a tres pantallas (antes a pantalla y media): llega
+  // compilada y con un cuadro de calentamiento hecho antes de verse, sin
+  // cargarle la cancha a quien nunca baja hasta el cierre.
+  const creadas = new Set();
+  const iniciar = (el) => {
+    if (creadas.has(el)) return;
+    creadas.add(el);
+    io.unobserve(el);
+    cargar()
+      .then(() => window.CanchaViva && window.CanchaViva.crear(el, el.dataset.cancha))
+      .catch(() => {});
+  };
   const io = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      io.unobserve(entry.target);
-      const nombre = entry.target.dataset.cancha;
-      cargar()
-        .then(() => window.CanchaViva && window.CanchaViva.crear(entry.target, nombre))
-        .catch(() => {});
-    }
-  }, { rootMargin: '150% 0px' }); // pantalla y media antes (ronda 7: antes 600 px)
+    for (const entry of entries) if (entry.isIntersecting) iniciar(entry.target);
+  }, { rootMargin: '300% 0px' });
 
   objetivos.forEach(([el, nombre]) => {
     el.dataset.cancha = nombre;
     io.observe(el);
   });
+
 })();
 
 /* ------------------------------------------------------------
