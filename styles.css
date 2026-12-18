@@ -5855,11 +5855,27 @@ button {
   opacity: 0;
   transition: opacity var(--transition-slow);
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(transparent, black 16%, black 84%, transparent);
-  mask-image: linear-gradient(transparent, black 16%, black 84%, transparent);
 }
 
 .parquizacion .cielo.is-lista {
+  opacity: 1;
+}
+
+/* §2.58 · Antes el fundido era una máscara del video (se recalculaba en
+   cada cuadro). Ahora es esta capa encima, del mismo color que el fondo
+   de la sección (--color-bg) y en los mismos tramos (16 % y 84 %): se ve
+   igual y la placa del celu no repite la máscara. Sólo con el video listo. */
+.parquizacion .cielo-fundido {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--color-bg), transparent 16%, transparent 84%, var(--color-bg));
+  opacity: 0;
+  transition: opacity var(--transition-slow);
+}
+
+.parquizacion.con-cielo .cielo-fundido {
   opacity: 1;
 }
 

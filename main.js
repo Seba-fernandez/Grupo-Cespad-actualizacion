@@ -2598,7 +2598,8 @@ function initCancha(section) {
    aspecto de 3D que daba el shader dibujado a media resolución.
    - Se crea cuando Parquización está a pantalla y media de entrar.
    - AV1 10 bits en webm (sin bandas en el degradé) y H.264 en mp4 para
-     el resto (Safari sin AV1 por hardware). Mudo, en línea, sin controles.
+     el resto (Safari sin AV1 por hardware). Desde §2.58 el AV1 va primero
+     sólo si el equipo lo decodifica por hardware. Mudo, en línea, sin controles.
    - Corre sólo con la sección en pantalla y la pestaña visible.
    - "Reducir movimiento" o ahorro de datos: la imagen fija (poster, el
      primer cuadro del video), sin descargar el video.
@@ -2619,19 +2620,43 @@ function initCancha(section) {
   let actual = '';
   let visible = false;
 
+  // §2.58 · AV1 de 10 bits sólo donde el equipo lo decodifica por hardware.
+  // En la mayoría de los Android el AV1 se decodifica por software: a
+  // 1080 x 1920 eso ocupa el procesador mientras se baja por Parquización y
+  // se siente como lag. Ahí va primero el H.264, que todo celu decodifica
+  // por hardware. Sin MediaCapabilities queda el orden de antes.
+  const AV1 = 'video/webm; codecs="av01.0.08M.10"';
+  const H264 = 'video/mp4; codecs="avc1.640028"';
+  let primeroAv1 = null;
+  const elegirCodec = (f) => {
+    if (primeroAv1 !== null) return Promise.resolve(primeroAv1);
+    const mc = navigator.mediaCapabilities;
+    if (!mc || !mc.decodingInfo) return Promise.resolve((primeroAv1 = true));
+    const [w, h] = f === 'v' ? [1080, 1920] : [1920, 1080];
+    return mc.decodingInfo({ type: 'file', video: { contentType: AV1, width: w, height: h, bitrate: 150000, framerate: 24 } })
+      .then((r) => (primeroAv1 = !!(r.supported && r.powerEfficient)))
+      .catch(() => (primeroAv1 = true));
+  };
+
   const fuentes = (f) => {
     actual = f;
     video.pause();
     video.poster = 'img/cielo/cielo-' + f + '.webp';
     video.replaceChildren();
     if (!quieto()) {
-      [['av1.webm', 'video/webm; codecs="av01.0.08M.10"'], ['h264.mp4', 'video/mp4; codecs="avc1.640028"']]
-        .forEach(([arch, tipo]) => {
+      elegirCodec(f).then((av1) => {
+        if (actual !== f || quieto()) return;
+        const lista = [['av1.webm', AV1], ['h264.mp4', H264]];
+        if (!av1) lista.reverse();
+        lista.forEach(([arch, tipo]) => {
           const s = document.createElement('source');
           s.src = 'img/cielo/cielo-' + f + '-' + arch;
           s.type = tipo;
           video.append(s);
         });
+        video.load();
+        mover();
+      });
     }
     video.load();
     // El poster es el primer cuadro: el cielo aparece apenas llega la
@@ -2669,6 +2694,14 @@ function initCancha(section) {
     video.setAttribute('tabindex', '-1');
     video.setAttribute('disableremoteplayback', '');
     seccion.prepend(video);
+    // §2.58 · El fundido de arriba y abajo va en una capa encima y no como
+    // máscara del video: una máscara se vuelve a aplicar en cada cuadro del
+    // video y en el celu es trabajo de la placa mientras se baja. Mismo
+    // resultado: el video se funde al mismo color del fondo de la sección.
+    const fundido = document.createElement('div');
+    fundido.className = 'cielo-fundido';
+    fundido.setAttribute('aria-hidden', 'true');
+    video.after(fundido);
     fuentes(forma());
 
     new IntersectionObserver((es) => {
