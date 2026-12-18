@@ -1,0 +1,29 @@
+/* Fase 3 · Opción A · Un color por capítulo.
+   Se suma DESPUÉS de styles.css. Deportes azul, Parquización verde, Cierre terracota.
+   Cada campo es el color del catálogo mezclado con el verde noche; la textura de
+   césped real va encima al 15 %. Las rutas son absolutas desde la raíz del sitio. */
+.deportes  { --campo: color-mix(in srgb, #112e9c 80%, #0e1410); }  /* azul    #102980 */
+.parquizacion { --campo: color-mix(in srgb, #59612d 55%, #0e1410); } /* verde   #373e20 */
+.cierre    { --campo: color-mix(in srgb, #7f4628 55%, #0e1410); }  /* terracota #4e301d */
+
+.deportes, .parquizacion, .cierre {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--campo);
+  background-image: none;
+}
+.deportes::after, .parquizacion::after, .cierre::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/img/textura-pasto-tile.webp') center / 600px 360px repeat;
+  opacity: 0.15;
+}
+
+/* El panel de cristal de Parquización es oscuro y tapaba el campo: se aclara
+   para que el color se vea detrás (el texto sigue sobre fondo oscuro). */
+.parquizacion > .container.parquizacion-inner {
+  background: rgba(14, 20, 16, 0.42);
+}

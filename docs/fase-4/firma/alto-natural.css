@@ -1,0 +1,10 @@
+/* Maqueta · alto natural en Por qué elegirnos y Proceso (sólo compu y tablet).
+   Hoy miden al menos una pantalla (DECISIONES §2.2); acá miden lo que su
+   contenido pide, con 112 px de aire arriba y abajo. */
+@media (min-width: 768px) {
+  .por-que,
+  .proceso {
+    min-height: 0;
+    padding-block: var(--space-112);
+  }
+}

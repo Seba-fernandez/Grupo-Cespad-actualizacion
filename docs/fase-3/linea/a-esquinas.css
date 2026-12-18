@@ -1,0 +1,55 @@
+/* Fase 3 · Línea de cancha · A · Esquinas de cancha
+   Dos esquinas en L, opuestas, alrededor de cada foto. El trazo es de 6 px
+   (lo que mide una línea pintada) y sale de dos tiras con borde irregular y
+   grano de fibra (linea-h.webp, linea-v.webp), no de un borde de CSS.
+   Se suma DESPUÉS de styles.css. Sólo pseudo-elementos absolutos: no mueven nada.
+   Nosotros y Parquización: la L queda afuera de la foto. Deportes: adentro
+   (en celu la foto llega al borde de la tarjeta, afuera no hay lugar). */
+.nosotros-img-wrap, .parq-carrusel, .deporte-detail-hero {
+  --h: url('/docs/fase-3/linea/linea-h.webp');
+  --v: url('/docs/fase-3/linea/linea-v.webp');
+  --brazo: 56px;
+  --d: 10px;   /* distancia a la foto */
+}
+@media (min-width: 992px) {
+  .nosotros-img-wrap, .parq-carrusel, .deporte-detail-hero { --brazo: 76px; --d: 12px; }
+}
+
+:is(.nosotros-img-wrap, .parq-carrusel, .deporte-detail-hero)::before,
+:is(.nosotros-img-wrap, .parq-carrusel, .deporte-detail-hero)::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  /* la tira lleva 1 px de borde irregular a cada lado: la caja se agranda 1 px */
+  width: calc(var(--brazo) + 2px);
+  height: calc(var(--brazo) + 2px);
+  pointer-events: none;
+}
+
+/* Nosotros: arriba a la derecha y abajo a la izquierda (abajo a la derecha está la tarjeta). */
+.nosotros-img-wrap::before {
+  top: calc(-1px - var(--d)); right: calc(-1px - var(--d));
+  background: var(--h) right top / 256px 8px repeat-x, var(--v) right top / 8px 256px repeat-y;
+}
+.nosotros-img-wrap::after {
+  bottom: calc(-1px - var(--d)); left: calc(-1px - var(--d));
+  background: var(--h) left bottom / 256px 8px repeat-x, var(--v) left bottom / 8px 256px repeat-y;
+}
+
+/* Parquización y Deportes: arriba a la izquierda y abajo a la derecha. */
+.parq-carrusel::before {
+  top: calc(-1px - var(--d)); left: calc(-1px - var(--d));
+  background: var(--h) left top / 256px 8px repeat-x, var(--v) left top / 8px 256px repeat-y;
+}
+.parq-carrusel::after {
+  bottom: calc(-1px - var(--d)); right: calc(-1px - var(--d));
+  background: var(--h) right bottom / 256px 8px repeat-x, var(--v) right bottom / 8px 256px repeat-y;
+}
+.deporte-detail-hero::before {
+  top: calc(var(--d) - 1px); left: calc(var(--d) - 1px);
+  background: var(--h) left top / 256px 8px repeat-x, var(--v) left top / 8px 256px repeat-y;
+}
+.deporte-detail-hero::after {
+  bottom: calc(var(--d) - 1px); right: calc(var(--d) - 1px);
+  background: var(--h) right bottom / 256px 8px repeat-x, var(--v) right bottom / 8px 256px repeat-y;
+}

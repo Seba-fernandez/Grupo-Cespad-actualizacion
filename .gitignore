@@ -1,2 +1,8 @@
-.claude/
+.claude/*
+!.claude/skills/
 .vscode/
+.taste-skill/
+herramientas/medir/salida/
+__pycache__/
+herramientas/cielo/*.npz
+herramientas/cielo/*.mkv

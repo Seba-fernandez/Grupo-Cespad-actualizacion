@@ -1,0 +1,292 @@
+/* Fase 4 · impacto: Comparativa como versus. Se suma DESPUÉS de styles.css, con versus.js.
+   V1 · choque frontal (dos mitades de cancha con la línea de mitad y el "VS" en el círculo central).
+   V2 · la cancha se da vuelta (un solo campo que cambia de piel con un control).
+   Colores: estándar = gris sin verde (césped gastado); CESPAD = campo verde de cancha con franjas de corte.
+   Lima sólo en lo elegido (raya arriba de la mitad CESPAD, botón activo) y en el link. */
+
+.vs {
+  --gris: #1b1d1b;                 /* césped viejo: el verde noche sin verde */
+  --gris-txt: #b3b5ad;             /* texto del lado estándar (AA medido en impacto.md) */
+  --gris-tit: #8e918a;             /* títulos grandes del lado estándar (≥ 3:1) */
+  --campo: #1a5226;                /* verde de cancha, más vivo que el verde noche */
+  --tiza: rgba(235, 235, 229, 0.92);
+  --circ: clamp(9rem, 16vw, 15rem);  /* círculo central */
+  --pt: var(--space-112);
+  --hb: 6.5rem;                    /* alto de la bajada en compu: corte de la línea de mitad */
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: var(--pt) 0;
+  background: var(--color-bg);
+}
+.vs .vs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* --- Fondos: césped gastado y campo con franjas de corte --- */
+.vs-fondo { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.vs-f { position: absolute; inset: 0; }
+.vs-f::before, .vs-f::after { content: ''; position: absolute; inset: 0; }
+.vs-f--e { background-color: var(--gris); }
+/* textura real en gris, con calvas: donde la máscara es transparente queda la base pelada */
+.vs-f--e::before {
+  background: url('/img/textura-cesped.webp') center / 460px 377px repeat;
+  filter: grayscale(1) contrast(0.8);
+  opacity: 0.22;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 35%, #000 100%), radial-gradient(closest-side, transparent 30%, #000 95%);
+  -webkit-mask-size: 520px 340px, 380px 470px;
+  -webkit-mask-position: 0 0, 170px 120px;
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(closest-side, transparent 35%, #000 100%), radial-gradient(closest-side, transparent 30%, #000 95%);
+  mask-size: 520px 340px, 380px 470px;
+  mask-position: 0 0, 170px 120px;
+  mask-composite: intersect;
+}
+.vs-f--c {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 7.5rem, rgba(0, 0, 0, 0.06) 7.5rem 15rem),
+    var(--campo);
+}
+.vs-f--c::before {
+  background: url('/img/textura-cesped.webp') center / 460px 377px repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.45;
+}
+/* raya lima: la mitad recomendada */
+.vs-f--c::after { bottom: auto; height: 4px; background: var(--color-accent); }
+
+/* --- Título: las dos canchas enfrentadas --- */
+.vs-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  text-transform: uppercase;
+  color: var(--color-white);
+  text-align: center;
+}
+.vs-t { display: block; font-size: clamp(3.4rem, 13vw, 6.25rem); line-height: 0.95; letter-spacing: 0.03em; padding-bottom: 0.06em; }
+.vs-t--e { color: var(--gris-tit); }
+.vs-t--c { color: var(--color-accent); }
+.vs-x {
+  display: grid;
+  place-items: center;
+  width: var(--circ);
+  aspect-ratio: 1;
+  margin: var(--space-16) auto;
+  border: 6px solid var(--tiza);
+  border-radius: 50%;
+  font-family: var(--font-num);
+  font-stretch: 150%;
+  font-weight: 900;
+  font-size: calc(var(--circ) * 0.36);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--color-white);
+  text-transform: uppercase;
+}
+.vs-bajada { max-width: 34rem; margin: var(--space-24) auto 0; font-size: var(--text-lg); color: var(--color-text); text-align: center; text-wrap: pretty; }
+.vs-pie { margin: var(--space-48) auto 0; padding-inline: var(--container-pad); text-align: center; font-size: var(--text-md); color: var(--color-text); }
+.vs-pie a { color: var(--color-accent); font-weight: 600; border-bottom: 1px dashed rgba(var(--accent-rgb), 0.5); }
+
+/* --- Filas --- */
+.vs-lista { list-style: none; margin: 0; padding: 0; }
+.vs-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "i r" "i t";
+  gap: var(--space-4) var(--space-20);
+  align-items: start;
+}
+.vs-ico {
+  grid-area: i;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 3px solid var(--tiza);
+  border-radius: 50%;
+  color: var(--color-white);
+}
+.vs-ico .icon { width: 1.5rem; height: 1.5rem; }
+.vs-rot {
+  grid-area: r;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-white);
+  line-height: 1.2;
+  padding-top: 0.1em;
+}
+.vs-txt { grid-area: t; margin: 0; font-size: var(--text-lg); line-height: 1.5; color: var(--color-text); text-wrap: pretty; }
+/* lado estándar: aro de tiza cortado y gris, todo apagado */
+.vs-lado--e .vs-ico, .vs-cara--e .vs-ico { border: 3px dashed rgba(142, 145, 138, 0.8); color: var(--gris-tit); }
+.vs-lado--e .vs-rot, .vs-cara--e .vs-rot { color: var(--gris-tit); }
+.vs-lado--e .vs-txt, .vs-cara--e .vs-txt { color: var(--gris-txt); }
+
+/* --- Luz que sigue al cursor (main.js setea --mx/--my en .comparativa-col) ---
+   Se reusa el ::before que styles.css le da a .comparativa-col (canto de vidrio): acá es la luz. */
+.vs .comparativa-col { position: relative; padding: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.vs .comparativa-col::before {
+  padding: 0;
+  border-radius: 0;
+  -webkit-mask: none;
+  mask: none;
+  background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 50%), rgba(246, 246, 241, 0.07), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.vs .comparativa-col:hover::before { opacity: 1; }
+
+/* ================= V1 · CHOQUE FRONTAL ================= */
+/* Celu y tablet angosta: título apilado (estándar / VS / CESPAD) y las dos mitades una debajo de la otra. */
+.vs--v1 { padding-bottom: 0; }
+.vs--v1 .vs-fondo .vs-f--c { display: none; }
+.vs--v1 .vs-cancha { display: grid; }
+.vs--v1 .vs-titulo, .vs--v1 .vs-bajada { padding-inline: var(--container-pad); }
+.vs--v1 .vs-lado { padding: var(--space-48) var(--container-pad); }
+.vs--v1 .vs-lado--e { margin-top: var(--space-48); }
+.vs--v1 .vs-lado--c, .vs--v1 .vs-pie { position: relative; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 5rem, rgba(0, 0, 0, 0.06) 5rem 10rem), var(--campo); isolation: isolate; }
+.vs--v1 .vs-lado--c::after, .vs--v1 .vs-pie::after { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/img/textura-cesped.webp') center / 460px 377px repeat; mix-blend-mode: soft-light; opacity: 0.45; }
+/* línea de mitad de cancha entre las dos mitades */
+.vs--v1 .vs-lado--c { border-top: 4px solid var(--color-accent); }
+.vs--v1 .vs-lista { display: grid; gap: var(--space-32); }
+.vs--v1 .vs-pie { margin: 0; padding-block: 0 var(--space-48); }
+.vs--v1 .vs-pie::after { opacity: 0.2; }  /* link de 16 px: menos grano detrás para llegar a 4,5:1 */
+/* en celu cada mitad lleva su nombre visible */
+.vs--v1 .vs-lado .vs-sr { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin-bottom: var(--space-32); font-family: var(--font-display); font-style: italic; font-size: var(--text-3xl); letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; }
+.vs--v1 .vs-lado--e .vs-sr { color: var(--gris-tit); }
+.vs--v1 .vs-lado--c .vs-sr { color: var(--color-accent); }
+
+@media (min-width: 900px) {
+  .vs--v1 { padding-bottom: var(--space-112); }
+  .vs--v1 .vs-fondo .vs-f--c { display: block; }
+  .vs--v1 .vs-f--e { right: 50%; }
+  .vs--v1 .vs-f--c { left: 50%; }
+  .vs--v1 .vs-f--c { background-position: 0 0; }
+
+  .vs--v1 .vs-cancha {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) var(--circ) minmax(0, 1fr);
+    grid-template-rows: auto auto repeat(4, auto) auto;
+    column-gap: clamp(var(--space-32), 4vw, var(--space-64));
+    max-width: calc(var(--container-max) + 10rem);
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+  /* línea de mitad de cancha a todo el alto, cortada donde está el círculo */
+  .vs--v1 .vs-cancha::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(-1 * var(--pt));
+    bottom: calc(-1 * var(--pt));
+    width: 8px;
+    transform: translateX(-50%);
+    background: url('/img/linea/linea-v.webp') 0 0 / 8px 200px repeat-y;
+    -webkit-mask-image: linear-gradient(#000 calc(var(--pt) - 3px), transparent calc(var(--pt) - 3px), transparent calc(var(--pt) + var(--circ) + var(--hb)), #000 calc(var(--pt) + var(--circ) + var(--hb)));
+    mask-image: linear-gradient(#000 calc(var(--pt) - 3px), transparent calc(var(--pt) - 3px), transparent calc(var(--pt) + var(--circ) + var(--hb)), #000 calc(var(--pt) + var(--circ) + var(--hb)));
+    pointer-events: none;
+  }
+  .vs--v1 .vs-titulo {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 0;
+  }
+  .vs--v1 .vs-t { font-size: clamp(3.5rem, 6.4vw, 6.75rem); width: min-content; }
+  .vs--v1 .vs-t--e { text-align: right; justify-self: end; }
+  .vs--v1 .vs-t--c { text-align: left; justify-self: start; }
+  .vs--v1 .vs-lado .vs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+  .vs--v1 .vs-x { margin: 0; }
+  /* la bajada va en el corte de la línea, debajo del círculo (alto fijo: --hb) */
+  .vs--v1 .vs-bajada { grid-column: 1 / -1; grid-row: 2; height: var(--hb); max-width: 36rem; margin: 0 auto; padding: var(--space-24) 0 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+  .vs--v1 .vs-lado { margin-top: var(--space-32) !important; }
+
+  .vs--v1 .vs-lado { padding: 0; margin: 0; background: none; border: 0; grid-row: 3 / span 4; display: grid; grid-template-rows: subgrid; }
+  .vs--v1 .vs-lado--c::after, .vs--v1 .vs-pie::after { content: none; }
+  .vs--v1 .vs-lado--e { grid-column: 1; }
+  .vs--v1 .vs-lado--c { grid-column: 3; }
+  .vs--v1 .vs-lista { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; gap: 0; }
+  .vs--v1 .vs-item { padding-block: var(--space-24); align-content: center; }
+  /* espejo: los íconos miran a la línea de mitad */
+  .vs--v1 .vs-lado--e .vs-item { grid-template-columns: 1fr auto; grid-template-areas: "r i" "t i"; text-align: right; }
+  .vs--v1 .vs-lado--e .vs-txt, .vs--v1 .vs-lado--c .vs-txt { max-width: 26rem; }
+  .vs--v1 .vs-lado--e .vs-txt { justify-self: end; }
+  .vs--v1 .vs-pie { grid-column: 3; grid-row: 7; margin: var(--space-32) 0 0; padding: 0; background: none; text-align: left; }
+}
+
+/* Entrada: las dos mitades chocan contra la línea. Sólo con scroll-driven y sin "reducir movimiento". */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .vs--v1 .vs-lado--e, .vs--v1 .vs-t--e { animation: vs-izq linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    .vs--v1 .vs-lado--c, .vs--v1 .vs-t--c { animation: vs-der linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    .vs--v1 .vs-x { animation: vs-golpe linear both; animation-timeline: view(); animation-range: entry 20% cover 35%; }
+    @keyframes vs-izq { from { transform: translateX(-8%); opacity: 0.2; } }
+    @keyframes vs-der { from { transform: translateX(8%); opacity: 0.2; } }
+    @keyframes vs-golpe { from { transform: scale(1.35); opacity: 0; } }
+  }
+}
+
+/* ================= V2 · LA CANCHA SE DA VUELTA ================= */
+.vs--v2 .vs-cancha { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--container-pad); text-align: center; }
+.vs--v2 .vs-f--e { z-index: 1; opacity: 0; transition: opacity 0.45s ease; }
+.vs--v2[data-lado="e"] .vs-f--e { opacity: 1; }
+.vs--v2[data-lado="e"] .vs-f--c::after { opacity: 0; }
+.vs--v2 .vs-titulo { display: flex; flex-direction: column; align-items: center; }
+.vs--v2 .vs-t { transition: color 0.45s ease, opacity 0.45s ease; }
+@media (min-width: 900px) {
+  .vs--v2 .vs-titulo { flex-direction: row; justify-content: center; column-gap: var(--space-32); }
+  .vs--v2 .vs-t { font-size: clamp(3rem, 4.8vw, 4.75rem); }
+}
+.vs--v2 .vs-x { --circ: clamp(5.5rem, 9vw, 8.5rem); margin: var(--space-8) 0; }
+/* el lado que se ve, encendido; el otro, en tiza apagada */
+.vs--v2[data-lado="c"] .vs-t--e { color: #b2b7ab; }
+.vs--v2[data-lado="e"] .vs-t--c { color: #9ea197; }
+.vs--v2[data-lado="e"] .vs-t--e { color: #d2d4cd; }
+
+.vs-toggle { display: inline-flex; margin-top: var(--space-40); padding: 4px; gap: 4px; background: rgba(14, 20, 16, 0.6); border-radius: var(--radius-sm); }
+.vs-btn {
+  display: inline-flex; align-items: center; gap: var(--space-8);
+  min-height: var(--tap);
+  padding: var(--space-12) var(--space-24);
+  border: 0; border-radius: 4px;
+  background: none;
+  font: italic 700 var(--text-xl) / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  cursor: pointer;
+  box-shadow: inset 0 -3px 0 transparent;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+.vs-btn[aria-pressed="true"] { background: rgba(246, 246, 241, 0.1); color: var(--color-white); box-shadow: inset 0 -3px 0 var(--color-accent); }
+.vs-btn:hover { background: rgba(246, 246, 241, 0.08); }
+.vs-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.vs-toggle { width: 100%; max-width: 30rem; }
+.vs-btn { flex: 1; justify-content: center; white-space: nowrap; padding-inline: var(--space-12); font-size: var(--text-lg); }
+@media (min-width: 900px) { .vs-toggle { width: auto; } .vs-btn { flex: none; padding-inline: var(--space-24); font-size: var(--text-xl); } }
+.vs-btn-ico { display: inline-block; width: 1.1rem; height: 1.1rem; }
+.vs-btn[aria-pressed="true"] .vs-btn-ico, .vs-visto .vs-btn-ico { display: none; }
+/* invitación: la flecha empuja dos veces hasta el primer gesto */
+@media (prefers-reduced-motion: no-preference) {
+  .vs--v2:not(.vs-visto) .vs-btn-ico { animation: vs-empuje 1.6s var(--ease-out) 1.2s 3; }
+  @keyframes vs-empuje { 0%, 60%, 100% { transform: none; } 30% { transform: translateX(5px); } }
+}
+
+.vs-panel { margin-top: var(--space-48); text-align: left; perspective: 1600px; }
+.vs--v2 .vs-panel { padding: var(--space-8); }
+.vs--v2 .vs-lista { display: grid; gap: var(--space-8) var(--space-48); }
+@media (min-width: 760px) { .vs--v2 .vs-lista { grid-template-columns: 1fr 1fr; } }
+.vs--v2 .vs-item { padding: var(--space-24) 0; border-top: 3px solid rgba(235, 235, 229, 0.35); }
+.vs--v2 .vs-cara--e .vs-item { border-top-style: dashed; border-top-color: rgba(142, 145, 138, 0.5); }
+.vs--v2 .vs-rot { font-size: var(--text-2xl); }
+@media (prefers-reduced-motion: no-preference) {
+  .vs-visto .vs-cara:not([hidden]) { animation: vs-gira 0.55s var(--ease-out) both; transform-origin: 50% 50%; }
+  @keyframes vs-gira { from { transform: rotateY(-75deg); opacity: 0; } }
+}
+.vs--v2 .vs-pie { margin-top: var(--space-40); }
+@media (prefers-reduced-motion: reduce) {
+  .vs--v2 .vs-f--e, .vs--v2 .vs-t, .vs-btn { transition: none; }
+}

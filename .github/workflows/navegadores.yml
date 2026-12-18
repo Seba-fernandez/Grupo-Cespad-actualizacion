@@ -1,0 +1,47 @@
+# Pruebas en los tres motores (DECISIONES §2.57): Chromium, WebKit (el motor
+# de Safari) y Firefox, con herramientas/medir/pruebas.py y motores.py.
+# Corre en cada pedido de cambio y en cada push a rediseno-visual o a una rama
+# pruebas-*: tarda unos minutos por motor y no frena los push de otras ramas.
+# Acciones fijadas por commit (las mismas de calidad.yml).
+# WebKit en Linux no es el Safari de un iPhone (fuentes, GPU y scroll cambian),
+# pero muestra lo que el motor no soporta o rompe.
+name: Navegadores
+on:
+  push:
+    branches: [rediseno-visual, 'pruebas-*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  motores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Playwright, el motor y axe-core
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet playwright==1.66.0
+          "$RUNNER_TEMP/venv/bin/python" -m playwright install --with-deps ${{ matrix.motor }}
+          npm install --no-save --silent axe-core@4
+      - name: Pruebas (${{ matrix.motor }})
+        env:
+          CESPAD_MOTOR: ${{ matrix.motor }}
+          AXE_JS: ${{ github.workspace }}/node_modules/axe-core/axe.min.js
+        # Corren los dos aunque el primero falle; el paso falla si falló alguno.
+        run: |
+          r=0
+          python herramientas/medir/pruebas.py --sitio rama || r=1
+          python herramientas/medir/motores.py || r=1
+          exit $r

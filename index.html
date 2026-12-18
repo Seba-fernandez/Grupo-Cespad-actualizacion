@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="theme-color" content="#0e1410" />
   <meta name="description"
-    content="Grupo CESPAD — Canchas deportivas premium en Argentina. Fútbol, pádel, tenis, hockey y rugby. Del club profesional al patio de tu casa." />
+    content="Venta e instalación de canchas de césped sintético para pádel, tenis, fútbol, rugby y hockey, y parquización. Desde Córdoba a toda Argentina. Presupuesto sin cargo." />
 
-  <title>Grupo CESPAD — Canchas Deportivas Premium</title>
+  <title>Canchas de césped sintético en Córdoba y Argentina | Grupo CESPAD</title>
 
   <!-- Google pide ícono cuadrado en múltiplos de 48px y busca /favicon.ico en la raíz -->
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -18,35 +18,30 @@
   <link rel="canonical" href="https://www.grupocespad.com/" />
 
   <!-- Open Graph. OJO: og:image debe seguir siendo .jpg o .png (WhatsApp/Facebook no leen webp de forma confiable) -->
-  <meta property="og:title" content="Grupo CESPAD — Canchas Deportivas Premium" />
+  <meta property="og:title" content="Canchas de césped sintético en Córdoba y Argentina | Grupo CESPAD" />
   <meta property="og:description"
     content="Fútbol, pádel, tenis, hockey y rugby. Del club profesional al patio de tu casa. Pedí tu presupuesto." />
   <meta property="og:image" content="https://www.grupocespad.com/img/og-image.jpg" />
   <meta property="og:url" content="https://www.grupocespad.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_AR" />
+  <meta property="og:site_name" content="Grupo CESPAD" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Cinco canchas vistas desde arriba, una al lado de la otra: pádel, tenis, fútbol, rugby y hockey, con el texto Grupo CESPAD" />
+  <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- Fuentes: preconnect + carga no bloqueante -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <!-- Preload de las 2 fuentes del above-the-fold (hero-brand y hero-kicker/
-       hero-subtitle) para evitar el CLS por swap de fuente. URLs verificadas
-       contra el CSS real de Google Fonts (no las URLs viejas del pedido). -->
+  <!-- Fuentes propias, alojadas en el sitio (Bloque 15). Se precargan las
+       dos del primer pantallazo: títulos (Sofia Sans Extra Condensed
+       itálica) y texto (Sofia Sans). Tourney y Anybody se piden solas
+       cuando aparece algo que las usa. Licencias OFL en /fonts. -->
   <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="https://fonts.gstatic.com/s/bebasneue/v16/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2" />
+    href="fonts/sofia-sans-extra-condensed-italic.woff2" />
   <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="https://fonts.gstatic.com/s/dmsans/v17/rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2" />
+    href="fonts/sofia-sans.woff2" />
 
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap"
-    media="print" onload="this.media='all'" />
-  <noscript>
-    <link rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" />
-  </noscript>
-
-  <link rel="preload" as="image" href="img/aereo-tenis.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/aereo-tenis-angosta.webp" fetchpriority="high" media="(max-width: 767px) and (orientation: portrait)" />
+  <link rel="preload" as="image" href="img/aereo-tenis.webp" fetchpriority="high" media="(min-width: 768px), (orientation: landscape)" />
 
   <!-- ============================================================
        CSS CRÍTICO — above-the-fold (header + hero) inline para
@@ -56,9 +51,66 @@
        estas mismas reglas vuelven a matchear sin efecto visual.
        ============================================================ -->
   <style>
+    /* Fuentes (Bloque 15). Las "Respaldo" son Arial con las medidas
+       ajustadas para ocupar lo mismo que la fuente real mientras carga:
+       así el cambio de fuente no mueve la página (CLS). Medidas sacadas
+       de los archivos con fontTools. */
+    @font-face {
+      font-family: 'Sofia Sans Extra Condensed';
+      src: url('fonts/sofia-sans-extra-condensed-italic.woff2') format('woff2');
+      font-weight: 1 1000;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Sofia Sans';
+      src: url('fonts/sofia-sans.woff2') format('woff2');
+      font-weight: 1 1000;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Tourney';
+      src: url('fonts/tourney-italic.woff2') format('woff2');
+      font-weight: 100 900;
+      font-stretch: 75% 125%;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Anybody';
+      src: url('fonts/anybody-italic.woff2') format('woff2');
+      font-weight: 100 900;
+      font-stretch: 50% 150%;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Titulos Respaldo';
+      src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+      /* Sin font-style: así el navegador la inclina (itálica sintética) y la
+         letra de respaldo ya tiene la misma forma que la final; declarada
+         itálica se veía derecha y cambiaba de forma al llegar la fuente. */
+      size-adjust: 58.7%;
+      ascent-override: 153.4%;
+      descent-override: 51.1%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: 'Texto Respaldo';
+      src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+      size-adjust: 94.3%;
+      ascent-override: 95.4%;
+      descent-override: 31.8%;
+      line-gap-override: 0%;
+    }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { font-size: 100%; scroll-behavior: smooth; overflow-x: hidden; }
+    html { font-size: 100%; scroll-behavior: smooth; overflow-x: hidden; color-scheme: dark; }
+    /* Al cargar en un ancla, salto directo; main.js pone .scroll-suave al
+       terminar la carga (ronda 7, igual que styles.css). */
+    html:has(:target):not(.scroll-suave) { scroll-behavior: auto; }
 
     /* Sin estos dos, el CTA/logo se ven subrayados y el botón de
        hamburguesa se ve como un bloque sólido hasta que carga styles.css. */
@@ -75,16 +127,22 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Igual que styles.css (ronda 8): clip no convierte al body en una caja
+       con scroll, así view() y sticky usan la página. */
+    @supports (overflow-x: clip) {
+      body { overflow-x: clip; }
+    }
+
     :root {
-      --color-bg: #0a0a0a;
-      --color-surface: #141414;
-      --color-surface-2: #1e1e1e;
+      --color-bg: #0e1410;
+      --color-surface: #141b16;
+      --color-surface-2: #1b231d;
       --color-border: #2a2a2a;
       --color-accent: #c8f135;
       --color-accent-dark: #a3c822;
-      --color-text: #f0f0f0;
-      --color-text-muted: #9a9a9a;
-      --color-white: #ffffff;
+      --color-text: #ebebe5;
+      --color-text-muted: #b9bcae;
+      --color-white: #f6f6f1;
       --color-error: #ff6b5e;
 
       --accent-rgb: 200, 241, 53;
@@ -94,8 +152,10 @@
       --accent-20: rgba(var(--accent-rgb), 0.20);
       --hairline: rgba(255, 255, 255, 0.06);
 
-      --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
-      --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Sofia Sans Extra Condensed', 'Titulos Respaldo', 'Arial Narrow', sans-serif;
+      --font-body: 'Sofia Sans', 'Texto Respaldo', system-ui, -apple-system, sans-serif;
+      --font-tab: 'Tourney', var(--font-display);
+      --font-num: 'Anybody', var(--font-display);
 
       /* Tipografía — escala. Antes había 29 tamaños sueltos en 47 declaraciones
          y ni un token, mientras color, espaciado, radios, sombras y transiciones
@@ -106,10 +166,10 @@
       --text-2xs: 0.75rem;     /* 12px — etiquetas micro en mayúscula */
       --text-xs: 0.8125rem;    /* 13px — eyebrows, badges, pies, errores */
       --text-sm: 0.875rem;     /* 14px — labels de formulario */
-      --text-md: 0.9375rem;    /* 15px — texto de tarjeta y de lista */
-      --text-base: 1rem;       /* 16px — cuerpo y inputs (menos ya hace zoom iOS) */
-      --text-lg: 1.0625rem;    /* 17px — bajadas de sección */
-      --text-xl: 1.5rem;       /* 24px — títulos de tarjeta (Bebas) */
+      --text-md: 1rem;         /* 16px — texto de tarjeta y de lista */
+      --text-base: 1.0625rem;  /* 17px — cuerpo e inputs (16 o más evita el zoom de iOS) */
+      --text-lg: 1.125rem;     /* 18px — bajadas de sección */
+      --text-xl: 1.5rem;       /* 24px — títulos de tarjeta */
       --text-2xl: 1.6rem;      /* 25.6px — label de tab en desktop */
       --text-3xl: 2.2rem;      /* 35.2px — encabezado de comparativa */
       --text-4xl: 3rem;        /* 48px — número de paso del proceso */
@@ -158,12 +218,93 @@
         inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
         inset 0 -1.5px 1px rgba(0, 0, 0, 0.45);
 
+      /* Vidrio flotante (Bloque 24): mismos valores que styles.css. Acá
+         el hero sólo usa --vf-macizo; el resto queda para que los dos
+         :root digan lo mismo. */
+      --vf-cuerpo: rgba(14, 20, 16, 0.42);
+      --vf-luz: rgba(235, 235, 229, 0.14);
+      --vf-filo: rgba(235, 235, 229, 0.36);
+      --vf-anillo: rgba(235, 235, 229, 0.08);
+      --vf-hondo: rgba(4, 8, 5, 0.4);
+      --vf-contacto: rgba(4, 8, 5, 0.55);
+      --vf-caida: rgba(4, 8, 5, 0.6);
+      --vf-brillo: rgba(235, 235, 229, 0.34);
+      --vf-macizo: rgb(14, 20, 16);
+      --soltar: cubic-bezier(0.34, 1.12, 0.64, 1);
+      --soltar-dur: 460ms;
+      /* Íconos del hero (ronda 6): tinta sobre lima y el apretón. */
+      --color-ink: #0e1410;
+      --apretar: 120ms cubic-bezier(0.4, 0, 0.6, 1);
+      --dia-1: #a97cf8;
+      --dia-2: #f38cb8;
+      --dia-3: #fdcc92;
+      --dia-dur: 1.5s;
+      --dia-banda: 0.34;
+      --dia-margen: calc(0.1em + 0.75rem);
+      --dia-espera: 5s;
+      --dia-curva: cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-tab: cubic-bezier(0.22, 1, 0.36, 1);
+      --tab-dur: 450ms;
+
+      /* Cielo de Parquización (ronda 6): mismos valores que styles.css. */
+      --cielo-arriba: #0f2a52;
+      --cielo-abajo: #3b6fa6;
+      --cielo-nube: #e4eaf1;
+      --cielo-sombra: #5f7aa0;
+      --cielo-velo: rgba(6, 16, 31, 0.4);
+
+      /* Por qué elegirnos (ronda 8): mismos valores que styles.css. */
+      --franja-luz: rgba(255, 255, 255, 0.045);
+      --franja-sombra: rgba(0, 0, 0, 0.06);
+      --porque-velo: rgba(14, 20, 16, 0.4);
+      --porque-velo-pie: rgba(14, 20, 16, 0.8);
+
+      /* Proyectos (ronda 6): mismos valores que styles.css. */
+      --foto-zoom: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      --visor-dur: 500ms;
+      --visor-curva: cubic-bezier(0.65, 0, 0.35, 1);
+      --visor-fundido: 180ms;
+      --visor-velo: rgba(8, 12, 9, 0.28);
+
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --transition-fast: 0.2s ease;
       --transition-normal: 0.4s ease;
       --transition-slow: 0.7s var(--ease-out);
       --reveal-delay: 0ms;
+
+      /* Esqueletos (ronda 7): mismos valores que styles.css. --hoja-vis
+         NO va acá a propósito: es la señal de que llegó styles.css. */
+      --hoja-espera: 3s;
+      --esq-luz: rgba(235, 235, 229, 0.035);
+      --esq-brillo: rgba(235, 235, 229, 0.06);
+      --esq-ciclo: 2.4s;
+      --esq-demora: 0.3s;
+      --esq-fundido: 0.35s;
+
+      /* Inmersión (ronda 8): mismos valores que styles.css (bloque 23). */
+      --carta-radio: clamp(1rem, 1.8vw, 1.5rem);
+      --cancha-zona: clamp(7rem, 5rem + 4.5vw, 9.5rem);
+      --cancha-opacidad: 0.5;
+      --carta-sombra: 0 -1.25rem 2.5rem -1rem rgba(4, 8, 5, 0.7);
+      --carta-hundir: 16vh;
+      --carta-escala: 0.94;
+      --carta-velo: 0.55;
+      --micro-dur: 240ms;
+      --foco-dur: 180ms;
+      --menu-dur: 320ms;
+      --menu-paso: 40ms;
+      --campo-hover: rgba(239, 237, 228, 0.42);
+      --apretar-dur: 120ms;
     }
+
+    /* Ronda 7 (DECISIONES §2.26). Lo que no es el hero queda invisible
+       hasta que llega styles.css (su :root define --hoja-vis: visible):
+       al cargar en un ancla ya no se ve la página sin estilos. Si
+       styles.css no llega, se muestra igual a los --hoja-espera. Sin JS
+       styles.css bloquea (noscript), así que no cambia nada. */
+    main > :not(.hero), .site-footer, .whatsapp-fab { visibility: var(--hoja-vis, hidden); }
+    html { animation: hoja-respaldo 0s linear var(--hoja-espera) both; }
+    @keyframes hoja-respaldo { to { --hoja-vis: visible; } }
 
     /* Dependencia de .header-inner */
     .container {
@@ -179,7 +320,7 @@
       height: 100%;
       fill: none;
       stroke: currentColor;
-      stroke-width: 1.75;
+      stroke-width: 1.5;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
@@ -239,8 +380,11 @@
       gap: 0.45em;
       line-height: 1;
       font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 800;
+      text-transform: uppercase;
       font-size: clamp(1.4rem, 3vw, 2rem);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.02em;
       color: var(--color-white);
       transition: color var(--transition-fast);
     }
@@ -265,6 +409,9 @@
       flex-direction: column;
       align-items: center;
       font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 800;
+      text-transform: uppercase;
       background-color: rgba(10, 10, 10, 0.97);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -293,7 +440,7 @@
 
     .nav-cta {
       margin-top: var(--space-8);
-      font-weight: 500;
+      font-weight: 800;
       background-color: var(--color-accent);
       color: #0a0a0a;
     }
@@ -349,14 +496,9 @@
 
       .nav-cta {
         margin-top: 0;
-        border-radius: var(--radius-sm);
-        animation: nav-pulse 1.5s ease-in-out 2s infinite;
+        border-radius: 4px;
       }
 
-      @keyframes nav-pulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(215, 252, 83, 0.78); }
-        50%      { box-shadow: 0 0 7px 8px rgba(0, 0, 0, 0.24); }
-      }
     }
 
     .hero {
@@ -390,6 +532,14 @@
       transition: flex-grow var(--transition-slow);
     }
 
+    /* Color medio de cada foto: en una red lenta la franja ya tiene su tono
+       antes de que llegue la foto, en vez de un hueco negro. */
+    .sport-panel { background-color: #39404a; }
+    .sport-panel:nth-child(2) { background-color: #a74a2f; }
+    .sport-panel:nth-child(3) { background-color: #475e2f; }
+    .sport-panel:nth-child(4) { background-color: #355e29; }
+    .sport-panel:nth-child(5) { background-color: #0b5dc9; }
+
     .sport-panel-img {
       position: absolute;
       inset: 0;
@@ -419,31 +569,8 @@
       padding-bottom: clamp(var(--space-32), 9vh, var(--space-112));
     }
 
-    /* 4B.2 cristal. Espejo de styles.css: si tocás uno, tocá el otro. */
-    .sport-panel-icon {
-      position: relative;
-      width: clamp(var(--tap), 11vw, 4rem);
-      height: clamp(var(--tap), 11vw, 4rem);
-      padding: var(--space-12);
-      border-radius: 50%;
-      background:
-        var(--glass-sheen),
-        linear-gradient(165deg, rgba(8, 12, 6, 0.14), rgba(8, 12, 6, 0.32));
-      color: var(--color-accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: auto;
-      backdrop-filter: blur(8px) saturate(2) contrast(1.3) brightness(0.88);
-      -webkit-backdrop-filter: blur(8px) saturate(2) contrast(1.3) brightness(0.88);
-      box-shadow: var(--glass-bevel), 0 6px 18px rgba(0, 0, 0, 0.45);
-      transition:
-        transform var(--transition-normal),
-        background-color var(--transition-normal),
-        box-shadow var(--transition-normal);
-    }
-
-    /* El canto: aro de 1.5px con degradé, recortado por máscara. */
+    /* Canto de vidrio (4B.2, styles.css): aro de 1.5px pintado con un
+       ::before enmascarado que sigue el border-radius. */
     .sport-panel-icon::before {
       content: '';
       position: absolute;
@@ -467,23 +594,151 @@
       .sport-panel-icon::before { display: none; }
     }
 
-    .sport-panel-icon:hover,
-    .sport-panel-icon:focus-visible {
-      background: linear-gradient(var(--color-accent), var(--color-accent));
-      color: #0a0a0a;
-      transform: translateY(-4px) scale(1.05);
-      box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.35);
+    /* Íconos del hero (ronda 6): vuelve el vidrio oscuro con canto de antes
+       del rediseño y su hover lima, pulido. Apoyan sobre fotos aéreas, así
+       que el tinte es denso y el brightness bajo: sobre una foto clara un
+       vidrio suave desaparece. Espejo exacto de styles.css (sección 07):
+       si tocás uno, tocá el otro.
+
+       Capas, de abajo hacia arriba: el vidrio (fondo del botón), el canto
+       (::before, aro con máscara, regla compartida de 4B.2), el lima (::after,
+       entra con opacity: un degradé no se anima hacia otro, salta) y el dibujo
+       (.icon). Todo lo que cambia al señalarlo usa la misma curva y la misma
+       duración que los tabs de Deportes, así nada llega antes que lo otro.
+       Sin resorte ni lente: el botón se queda quieto bajo el puntero. */
+    .sport-panel-icon {
+      position: relative;
+      isolation: isolate;
+      width: clamp(var(--tap), 11vw, 4rem);
+      height: clamp(var(--tap), 11vw, 4rem);
+      padding: var(--space-12);
+      border-radius: 50%;
+      background:
+        var(--glass-sheen),
+        linear-gradient(165deg, rgba(8, 12, 6, 0.14), rgba(8, 12, 6, 0.32));
+      color: var(--color-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      /* blur corto: son piezas chicas y están sobre el LCP, no conviene
+         pedirle al compositor un radio grande acá arriba. */
+      backdrop-filter: blur(8px) saturate(2) contrast(1.3) brightness(0.88);
+      -webkit-backdrop-filter: blur(8px) saturate(2) contrast(1.3) brightness(0.88);
+      /* Misma forma de lista en reposo y señalado (dos inset + una afuera):
+         así la sombra se interpola en vez de saltar. */
+      box-shadow: var(--glass-bevel), 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition:
+        transform var(--tab-dur) var(--ease-tab),
+        box-shadow var(--tab-dur) var(--ease-tab),
+        color var(--tab-dur) var(--ease-tab);
     }
 
-    .sport-panel-icon:hover::before,
-    .sport-panel-icon:focus-visible::before {
-      background: linear-gradient(var(--color-accent), var(--color-accent));
+    .sport-panel-icon::before {
+      z-index: 1;
+      transition: opacity var(--tab-dur) var(--ease-tab);
+    }
+
+    .sport-panel-icon::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      border-radius: inherit;
+      background-color: var(--color-accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--tab-dur) var(--ease-tab);
+    }
+
+    /* Trazo fino (ronda 8): 0,8 en la grilla de 24 = 1,3 px con el dibujo
+       de 40 px; con hover el dibujo pasa a tinta sobre lima y se sigue
+       leyendo. En el celu el dibujo baja a 28-39 px y el trazo sube a 0,95. */
+    .sport-panel-icon .icon {
+      position: relative;
+      z-index: 3;
+      stroke-width: 0.8;
+    }
+
+    /* Sin desenfoque (o con "reducir transparencia"): vidrio macizo. */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .sport-panel-icon { background: var(--vf-macizo); }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .sport-panel-icon {
+        background: var(--vf-macizo);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    /* Panel señalado: el dibujo pasa a lima (el lima es señal de acción).
+       Botón señalado: lima macizo, dibujo en tinta, sube 4 px y crece 5 %;
+       el canto se apaga a la par para que no quede un halo claro en el filo.
+       Las reglas del botón van después de las del panel y con el mismo peso
+       (.sport-panel adelante): antes la del panel pesaba más y dejaba el
+       dibujo lima sobre el fondo lima. El :hover sólo con puntero que puede
+       posarse: en pantallas táctiles queda pegado después del toque. */
+    .sport-panel:focus-within .sport-panel-icon {
+      color: var(--color-accent);
+    }
+
+    @media (hover: hover) {
+      .sport-panel:hover .sport-panel-icon {
+        color: var(--color-accent);
+      }
+    }
+
+    .sport-panel .sport-panel-icon:focus-visible {
+      color: var(--color-ink);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: var(--glass-bevel), 0 8px 20px rgba(var(--accent-rgb), 0.35);
+    }
+
+    .sport-panel-icon:focus-visible::before { opacity: 0; }
+    .sport-panel-icon:focus-visible::after { opacity: 1; }
+
+    @media (hover: hover) {
+      .sport-panel .sport-panel-icon:hover {
+        color: var(--color-ink);
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: var(--glass-bevel), 0 8px 20px rgba(var(--accent-rgb), 0.35);
+      }
+
+      .sport-panel-icon:hover::before { opacity: 0; }
+      .sport-panel-icon:hover::after { opacity: 1; }
+    }
+
+    /* Apretado: baja 2 px rápido y vuelve con la curva de siempre al soltar.
+       En táctil es la única respuesta, así que también se llena de lima. */
+    .sport-panel .sport-panel-icon:active {
+      color: var(--color-ink);
+      transform: translateY(-2px) scale(0.98);
+      transition:
+        transform var(--apretar),
+        box-shadow var(--tab-dur) var(--ease-tab),
+        color var(--tab-dur) var(--ease-tab);
+    }
+
+    .sport-panel-icon:active::before { opacity: 0; }
+    .sport-panel-icon:active::after { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sport-panel .sport-panel-icon:hover,
+      .sport-panel .sport-panel-icon:focus-visible,
+      .sport-panel .sport-panel-icon:active {
+        transform: none;
+      }
     }
 
     .sport-panel-label {
       font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 800;
       font-size: clamp(0.95rem, 3.4vw, 1.6rem);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.02em;
       text-transform: uppercase;
       color: var(--color-white);
       white-space: nowrap;
@@ -493,7 +748,9 @@
     .hero-veil {
       z-index: 2;
       pointer-events: none;
-      background: linear-gradient(to bottom,
+      background:
+        radial-gradient(ellipse 46% 30% at 50% 46%, rgba(14, 20, 16, 0.42), transparent 100%),
+        linear-gradient(to bottom,
           rgba(10, 10, 10, 0.30) 0%,
           rgba(10, 10, 10, 0.25) 25%,
           rgba(10, 10, 10, 0.15) 50%,
@@ -515,36 +772,200 @@
 
     .hero-content a { pointer-events: auto; }
 
-    .hero-title { margin-bottom: var(--space-16); }
+    .hero-title { margin-bottom: var(--space-12); }
 
+    /* Fase 2: qué hacemos y dónde, debajo de la marca, en letra de
+       lectura. Sigue dentro del h1 (palabra clave + geo). */
     .hero-kicker {
       display: block;
       font-family: var(--font-body);
-      font-size: clamp(0.72rem, 2.6vw, 0.9rem);
+      font-size: clamp(1.125rem, 2vw, 1.5rem);
       font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--color-accent);
-      margin-bottom: var(--space-8);
+      line-height: 1.25;
+      color: var(--color-white);
+      margin-top: var(--space-12);
+      text-wrap: balance;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     .hero-brand {
       display: block;
       font-family: var(--font-display);
-      font-size: clamp(3.5rem, 14vw, 10rem);
+      font-style: italic;
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: clamp(3.5rem, min(14vw, 18svh), 10rem);
       line-height: 0.9;
-      letter-spacing: 0.02em;
+      letter-spacing: 0;
       color: var(--color-white);
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 24px rgba(0, 0, 0, 0.22);
     }
 
+    /* Bloque 13: la marca va siempre en una sola línea y el hero no
+       deja que su contenido lo ensanche. Mientras carga la fuente de títulos,
+       la de respaldo puede ser más ancha: antes partía la marca en dos y al
+       llegar la real el hero se achicaba de golpe (CLS 0,06 en main). Con la
+       fuente real siempre
+       entra en una línea. */
+    .hero { grid-template-columns: minmax(0, 1fr); }
+
+    /* Ancho fijo para el contenido del hero y sus textos: si se ajustan al
+       texto, cambian de ancho cuando la fuente de respaldo pasa a la real, y
+       cada caja que se corre suma CLS. Con ancho fijo sólo se reacomoda el
+       texto adentro, y eso no cuenta como corrimiento. */
+    .hero-content { min-width: 0; width: 100%; }
+
+    /* Marca del hero: aparición DiaTextReveal (Magic UI). Espejo de
+       styles.css (bloque 6). Ronda 8: copia fiel de la demo de magicui.design
+       (no de una descripción). "Grupo CESPAD" aparece de cero, de izquierda a
+       derecha: adelante va una banda ancha (34% del texto) con un degradé
+       suave violeta, rosa y durazno, los colores pastel de la demo; detrás
+       queda la tiza con su sombra de siempre. No hay bloques de color ni
+       bordes entre colores: los tres se funden de punta a punta, por eso se
+       ve como un brillo que pasa y no como un pincel.
+       Cómo: main.js (11c) arma dos capas con el mismo texto. La marca real es
+       una ventana que se corre con transform y lleva adentro el texto corrido
+       al revés (las letras quedan quietas, avanza el borde). La copia de color
+       (aria-hidden) tiene el texto transparente y el degradé recortado a las
+       letras (background-clip: text); lo que se anima es la posición del
+       degradé, con la misma curva y los mismos extremos que el borde de la
+       marca, así banda y borde van pegados en cada cuadro. Esa capa se vuelve
+       a pintar 1,5 s una sola vez (como la original, que arma el degradé en
+       cada cuadro); no hay layout. Al terminar, main.js deja la marca como
+       texto plano otra vez.
+       Sin JS o con "reducir movimiento" la marca se ve quieta desde el
+       principio. Con JS queda oculta hasta que arranca (nunca se ve entera y
+       después desaparece); si main.js no llega, aparece sola a los 3 s. */
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      .hero-brand:not(.dia-listo) {
+        animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
+      }
+
+      /* Ronda 8 (DECISIONES §2.33): el resto del hero también espera, así
+         entra todo en una sola secuencia con la marca (main.js 11b pone
+         .hero-listo en el cuadro en que arranca). Mismo respaldo a los 3 s.
+         De la flecha se oculta el dibujo: la flecha ya tiene su latido. */
+      .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+        animation: dia-respaldo var(--dia-dur) var(--dia-curva) var(--dia-espera) both;
+      }
+
+      /* Integración ronda 3: sin barrido (fuente lenta, celu lento o sin
+         main.js) el hero no aparece de golpe: entra en el mismo orden que la
+         secuencia animada, de arriba hacia abajo, con un fundido y 10 px de
+         subida. Sólo opacity y transform, que no relayoutean. */
+      .hero:not(.hero-listo) .hero-brand:not(.dia-listo),
+      .hero:not(.hero-listo) :is(.hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+        animation: hero-sube 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--dia-espera) + var(--hero-d, 0s)) both;
+      }
+
+      .hero.hero-suave :is(.hero-brand, .hero-kicker, .hero-subtitle, .hero-content .btn, .sport-panel-content, .scroll-arrow .icon) {
+        animation: hero-sube 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--hero-d, 0s) both;
+      }
+
+      .hero .hero-kicker { --hero-d: 0.12s; }
+      .hero .hero-subtitle { --hero-d: 0.24s; }
+      .hero .hero-content .btn { --hero-d: 0.38s; }
+      .hero .sport-panel-content { --hero-d: 0.5s; }
+      .hero .sport-panel:nth-child(2) .sport-panel-content { --hero-d: 0.56s; }
+      .hero .sport-panel:nth-child(3) .sport-panel-content { --hero-d: 0.62s; }
+      .hero .sport-panel:nth-child(4) .sport-panel-content { --hero-d: 0.68s; }
+      .hero .sport-panel:nth-child(5) .sport-panel-content { --hero-d: 0.74s; }
+      .hero .scroll-arrow .icon { --hero-d: 0.9s; }
+    }
+
+    @keyframes hero-sube {
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    }
+
+    /* El brillo de los botones se suma por JS; si styles.css todavía no
+       llegó, no tiene que empujar el texto del botón. */
+    .holo { position: absolute; inset: 0; pointer-events: none; }
+
+    @keyframes dia-respaldo {
+      from { opacity: 0; }
+    }
+
+    .dia {
+      display: inline-block;
+      position: relative;
+    }
+
+    /* La marca real: ventana cuyo borde derecho es el comienzo de la banda
+       (2 px más adelante, encima del degradé, para que no quede costura).
+       Arriba, abajo y a la izquierda el recorte se abre medio em para no
+       cortar la cursiva ni la sombra. */
+    .dia-v {
+      display: block;
+      position: relative;
+      z-index: 1;
+      clip-path: inset(-0.5em 0 -0.5em -0.5em);
+      --dia-desde: calc(2px - 100% - var(--dia-banda) * 100% - var(--dia-margen));
+      --dia-hasta: calc(2px + var(--dia-margen));
+      animation: dia-ventana var(--dia-dur) var(--dia-curva) both;
+    }
+
+    .dia-v > span {
+      display: block;
+      animation: dia-contra var(--dia-dur) var(--dia-curva) both;
+    }
+
+    /* La banda: el degradé mide --dia-banda del ancho del texto y no se
+       repite; fuera de él la copia no pinta nada. Se mide sobre la caja del
+       texto (content-box) y la caja se abre un poco con padding para que la
+       cursiva no quede afuera del recorte. */
+    .dia-c {
+      display: none;
+    }
+
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .dia-c {
+        display: block;
+        position: absolute;
+        inset: -0.5em -0.2em;
+        padding: 0.5em 0.2em;
+        color: transparent;
+        text-shadow: none;
+        background-image: linear-gradient(90deg, var(--dia-1), var(--dia-2), var(--dia-3));
+        background-repeat: no-repeat;
+        background-origin: content-box;
+        background-size: calc(var(--dia-banda) * 100%) 300%;
+        background-position: 0 50%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        animation: dia-banda var(--dia-dur) var(--dia-curva) both;
+      }
+    }
+
+    @keyframes dia-ventana {
+      from { transform: translateX(var(--dia-desde)); }
+      to { transform: translateX(var(--dia-hasta)); }
+    }
+
+    @keyframes dia-contra {
+      from { transform: translateX(calc(-1 * var(--dia-desde))); }
+      to { transform: translateX(calc(-1 * var(--dia-hasta))); }
+    }
+
+    /* En background-position el % se mide sobre (caja - degradé), o sea
+       (1 - banda) del texto: por eso se divide. Va de "la banda termina
+       justo antes del texto" a "la banda empieza justo después". */
+    @keyframes dia-banda {
+      from { background-position-x: calc(var(--dia-banda) / (var(--dia-banda) - 1) * 100% - var(--dia-margen)); }
+      to { background-position-x: calc(100% / (1 - var(--dia-banda)) + var(--dia-margen)); }
+    }
+
+    .hero-title,
+    .hero-subtitle { width: 100%; }
+
+    .hero-brand { white-space: nowrap; }
+
     .hero-subtitle {
-      font-size: clamp(1rem, 2.5vw, 1.35rem);
-      color: rgba(240, 240, 240, 0.92);
+      font-size: clamp(1rem, 1.6vw, 1.125rem);
+      color: var(--color-text-muted);
       max-width: 40rem;
       margin-bottom: var(--space-32);
       line-height: 1.5;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       text-wrap: balance;
     }
 
@@ -554,12 +975,16 @@
       align-items: center;
       gap: var(--space-8);
       max-width: 100%;
-      min-height: var(--tap);
-      padding: var(--space-12) var(--space-32);
-      border-radius: var(--radius-md);
-      font-family: var(--font-body);
-      font-size: var(--text-base);
-      font-weight: 600;
+      min-height: 2.875rem;
+      padding: 0.625rem 1.5rem;
+      border-radius: 0.75rem;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.125rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       border: 1.5px solid transparent;
       transition:
         background-color var(--transition-fast),
@@ -569,9 +994,18 @@
     }
 
     .btn--primary {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       background-color: var(--color-accent);
-      color: #0a0a0a;
-      border-color: var(--color-accent);
+      color: #0e1410;
+      border: 0;
+    }
+
+    /* Igual que styles.css: sin esto el botón cambiaba de esquina y de
+       ancho cuando llegaba la hoja completa. */
+    @supports (corner-shape: squircle) {
+      .btn { border-radius: 1.125rem; corner-shape: squircle; }
     }
 
     .btn--primary:hover,
@@ -607,6 +1041,19 @@
       50%      { transform: translateY(8px); }
     }
 
+    /* Bloque 13: espejo de las reglas de desktop de styles.css. Sin esto el
+       primer render usaba el header de 64px y el hero sin ancho máximo, y
+       al llegar styles.css el hero se acomodaba de golpe (CLS 0,06 en main). */
+    @media (min-width: 992px) {
+      :root { --header-h: 5rem; }
+
+      .hero-content {
+        max-width: 55rem;
+        margin-inline: auto;
+        padding-block: calc(var(--header-h) + var(--space-32)) 38svh;
+      }
+    }
+
     @media (max-width: 599px) {
       .hero-content {
         padding-block: calc(var(--header-h) + var(--space-16)) 34svh;
@@ -620,15 +1067,16 @@
         padding: var(--space-8);
       }
 
+      .sport-panel-icon .icon {
+        stroke-width: 0.95;
+      }
+
       /* Espejo de styles.css: por encima del botón de WhatsApp y menos
          espaciado para que los nombres no se toquen con letra grande. */
       .sport-panel-content {
         padding-bottom: 5.75rem;
       }
 
-      .sport-panel-label {
-        letter-spacing: 0.03em;
-      }
     }
   </style>
 
@@ -641,17 +1089,26 @@
        resultado local. NO se ve en la página: no rompe nada del diseño.
        Al no haber depósito, va como "service-area business": declaramos
        la ciudad base y las zonas donde trabajamos, sin calle ni número.
+       Tipo: GeneralContractor (subtipo de HomeAndConstructionBusiness)
+       describe mejor una obra llave en mano que ProfessionalService,
+       que es genérico. Uno solo, sin mezclar.
        ============================================================ -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
+    "@type": "GeneralContractor",
     "@id": "https://www.grupocespad.com/#organizacion",
     "name": "Grupo CESPAD",
     "description": "Venta e instalación de canchas deportivas de césped sintético y parquización. Fútbol, pádel, tenis, rugby y hockey.",
     "url": "https://www.grupocespad.com/",
     "image": "https://www.grupocespad.com/img/og-image.jpg",
     "telephone": "+5491131496374",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+5491131496374",
+      "contactType": "customer service",
+      "availableLanguage": "es"
+    },
     "priceRange": "$$$",
     "address": {
       "@type": "PostalAddress",
@@ -664,12 +1121,35 @@
       { "@type": "State", "name": "Buenos Aires" },
       { "@type": "Country", "name": "Argentina" }
     ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Servicios de Grupo CESPAD",
+      "itemListElement": [
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de pádel de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de tenis de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de fútbol de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de rugby de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Canchas de hockey de césped sintético" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Parquización" } }
+      ]
+    },
     "knowsAbout": [
       "Canchas de pádel", "Canchas de tenis", "Canchas de fútbol",
       "Canchas de rugby", "Canchas de hockey", "Césped sintético", "Parquización"
     ],
     "logo": "https://www.grupocespad.com/img/logo/logo-cespad-512.png",
     "sameAs": ["https://www.instagram.com/grupocespad"]
+  }
+  </script>
+  <!-- Nombre del sitio para los resultados de búsqueda. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://www.grupocespad.com/#sitio",
+    "name": "Grupo CESPAD",
+    "alternateName": ["CESPAD", "grupocespad.com"],
+    "url": "https://www.grupocespad.com/"
   }
   </script>
 </head>
@@ -686,41 +1166,45 @@
        ============================================================ -->
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <defs>
+      <!-- Deportes, flechas, marcas, Por qué y contacto: Hugeicons Free
+           (stroke-rounded, grilla 24), licencia MIT, (c) 2025 Hugeicons,
+           paquete @hugeicons/core-free-icons 4.5.0. Geometría sin tocar,
+           salvo i-padel: es TableTennisBat de la misma familia sin la línea
+           de la goma y con siete agujeros, porque la familia no trae pala de
+           pádel. El grosor lo pone el CSS (.icon y cada contexto), no el
+           símbolo: así el trazo fino se ajusta al tamaño de cada lugar. -->
       <symbol id="i-padel" viewBox="0 0 24 24">
-        <rect x="5.3" y="2.4" width="13.4" height="13.4" rx="5.2" />
-        <rect x="10.8" y="15.6" width="2.4" height="6.4" rx="1.2" />
-        <path d="M9.5 6.4h.01M14.5 6.4h.01M12 9.1h.01M9.5 11.8h.01M14.5 11.8h.01" stroke-width="2.3" />
+        <path d="M2.48802 18.1868C4.27193 17.0655 6.999 15.3875 7.40038 13.6847C7.52522 13.1551 7.24468 12.6415 7.00243 12.1542C5.83072 9.79703 5.80432 7.05244 7.54627 5.31272C10.584 2.27886 17.1053 0.495103 20.307 3.69226C23.505 6.88574 21.7222 13.4012 18.6842 16.4348C16.942 18.1746 14.1945 18.149 11.8339 16.9787C11.3457 16.7368 10.8314 16.4565 10.3009 16.5812C8.59557 16.982 6.91469 19.7046 5.79184 21.4859C4.57177 23.4214 0.634453 19.3518 2.48802 18.1868Z"/>
+        <path d="M11.41 10.46h.01M13.53 12.58h.01M12.47 7.28h.01M14.59 9.4h.01M16.72 11.52h.01M15.66 6.22h.01M17.78 8.34h.01" stroke-width="1.7"/>
       </symbol>
-
       <symbol id="i-tenis" viewBox="0 0 24 24">
-        <ellipse cx="12" cy="8.4" rx="5.4" ry="7.4" />
-        <path d="M9.8 3.4v10M14.2 3.4v10M7.6 8.4h8.8" />
-        <path d="M12 15.8v5.4" />
-        <path d="M10.8 21.2h2.4" />
+        <path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"/>
+        <path d="M5 5C8.99009 8.52068 9.0099 15.4618 5 19"/>
+        <path d="M19 19C14.9901 15.4618 15.0099 8.52068 19 5"/>
       </symbol>
-
       <symbol id="i-futbol" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="8.75" />
-        <path d="M12 8 15.8 10.76 14.35 15.24 9.65 15.24 8.2 10.76Z" />
-        <path d="M12 8V3.25M15.8 10.76 20.32 9.3M14.35 15.24 17.14 19.08M9.65 15.24 6.86 19.08M8.2 10.76 3.68 9.3" />
+        <path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z"/>
+        <path d="M11.7077 9.34893C11.882 9.21702 12.118 9.21702 12.2923 9.34893L14.545 11.054C14.7193 11.1859 14.7922 11.4197 14.7256 11.6332L13.8652 14.3921C13.7986 14.6055 13.6077 14.75 13.3923 14.75H10.6077C10.3923 14.75 10.2014 14.6055 10.1348 14.3921L9.27437 11.6332C9.20781 11.4197 9.28073 11.1859 9.45499 11.054L11.7077 9.34893Z"/>
+        <path d="M12 9V5M15 11L19 9.5M14 15L16 18M10 14.5L8 17M9 11.5L5 10.5"/>
+        <path d="M9 2.5L12.0165 4.62241L15 2.5M2 12.7998L5.19655 10.4388L3.55548 6.72045M19.4703 18.8531L15.6158 18.1555L14.2655 22M20.0298 6.19586L18.8035 9.38978L22 11.7507M8.00992 21.4059L8.05142 17.1665L4.00331 17.21"/>
       </symbol>
-
       <symbol id="i-rugby" viewBox="0 0 24 24">
-        <path d="M3.8 12C4.9 8.9 7.6 6.6 12 6.6 16.4 6.6 19.1 8.9 20.2 12 19.1 15.1 16.4 17.4 12 17.4 7.6 17.4 4.9 15.1 3.8 12Z" />
-        <path d="M9.6 10.6v2.8M12 10.6v2.8M14.4 10.6v2.8" />
+        <path d="M21.3006 6.05187C21.1484 5.22701 20.7411 4.45623 20.1372 3.85008C19.5309 3.24641 18.7599 2.83927 17.9348 2.68704C13.7379 1.98816 9.32857 3.26088 6.29895 6.28553C3.27 9.30951 1.9905 13.7155 2.68454 17.9122C2.83679 18.7371 3.24405 19.5079 3.84791 20.114C4.45425 20.7177 5.22527 21.1248 6.0504 21.2771C10.2213 22.0738 14.6996 20.7027 17.6917 17.6794C20.7496 14.6729 22.0291 10.2497 21.3006 6.05187Z"/>
+        <path d="M4 20L20 4"/>
+        <path d="M9 12L12 15M12 9L15 12"/>
       </symbol>
-
       <symbol id="i-hockey" viewBox="0 0 24 24">
-        <path d="M18.2 3.2 16.4 13.6C15.8 17.2 13.4 18.8 10.4 18.8 8.6 18.8 8.2 17.8 8.6 16.8" />
-        <circle cx="4.4" cy="17.4" r="1.9" />
+        <path d="M11.8614 19.224L20.8481 3.72126C21.1689 3.16783 20.9654 2.47169 20.3905 2.15561C19.8259 1.8452 19.1047 2.01295 18.754 2.53628L8.61227 17.6689C8.23552 18.2311 7.46084 18.4113 6.85433 18.0778C6.04998 17.6356 6.17032 16.8476 6.44582 16.1473C6.70887 15.4787 6.42574 14.727 5.77639 14.37C4.91469 13.8963 4.03029 14.3288 3.57111 15.0861C2.25235 17.2611 3.35339 20.3548 5.48365 21.526C7.75091 22.7724 10.5962 21.4065 11.8614 19.224Z"/>
+        <circle cx="18.5" cy="19.5" r="2.5"/>
+        <path d="M16 7L18 8.5"/>
       </symbol>
 
       <symbol id="i-flecha-abajo" viewBox="0 0 24 24">
-        <line x1="12" y1="5" x2="12" y2="19" />
-        <polyline points="19 12 12 19 5 12" />
+        <path d="M12 18.502V5.00195"/>
+        <path d="M18 13.002C18 13.002 13.5811 19.0019 12 19.002C10.4188 19.002 6 13.002 6 13.002"/>
       </symbol>
 
-      <!-- Insumos -->
+      <!-- Insumos: dibujos propios (Hugeicons no trae arena, rollo ni bolsa). -->
       <symbol id="i-arena" viewBox="0 0 24 24">
         <path d="M3.2 18.6c2.2-5.4 5.1-9.1 8.8-11.1 3.7 2 6.6 5.7 8.8 11.1z" />
         <path d="M8.6 14.2h.01M12 12.2h.01M15.4 14.2h.01M10.4 17h.01M13.6 17h.01" stroke-width="2.1" />
@@ -738,61 +1222,78 @@
         <path d="M3.6 7.8 12 11.9l8.4-4.1M12 11.9v8.3" />
       </symbol>
 
-      <symbol id="i-check" viewBox="0 0 24 24">
-        <polyline points="4.5 12.5 9.5 17.5 19.5 6.5" />
+      <symbol id="i-cruz" viewBox="0 0 24 24">
+        <path d="M18.9991 19L5 5.00098"/>
+        <path d="M19 5L5.00092 18.999"/>
       </symbol>
 
-      <!-- Contacto: reemplazan a los emojis 📞 📍 🚗 ⏱, que eran multicolor
-           sobre una marca de dos colores y rompían el sistema. -->
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5 14L8.5 17.5L19 6.5"/>
+      </symbol>
+
       <symbol id="i-telefono" viewBox="0 0 24 24">
-        <path d="M8.4 3.6 10.2 7.4 8.1 9.2c.9 2 2.7 3.8 4.7 4.7l1.8-2.1 3.8 1.8v3.4c0 .9-.8 1.6-1.7 1.5C9.8 19.9 4.1 14.2 3.5 7.3c-.1-.9.6-1.7 1.5-1.7h3.4z" />
+        <path d="M4.68608 11.8562L8.27241 8.91997C9.09363 8.24762 9.50425 7.91144 9.62686 7.43546C9.74948 6.95947 9.55244 6.46656 9.15837 5.48073L9.08964 5.30881C8.56427 3.99453 8.30159 3.33739 7.73035 3.09241C7.15911 2.84743 6.50239 3.11029 5.18896 3.636L4.23135 4.0193C3.61206 4.26718 3.30241 4.39112 3.12904 4.67831C2.95567 4.96549 2.98711 5.26856 3.05001 5.8747C3.24604 7.76391 3.81427 10.0987 4.68608 11.8562ZM4.68608 11.8562C6.28944 15.0883 8.91961 17.7202 12.1496 19.3246M12.1496 19.3246L15.0839 15.7359C15.7558 14.9141 16.0918 14.5033 16.5674 14.3806C17.0431 14.2579 17.5357 14.455 18.5209 14.8494L18.6927 14.9181C20.0061 15.4438 20.6628 15.7067 20.9076 16.2783C21.1525 16.8499 20.8898 17.5071 20.3644 18.8214L19.9814 19.7796C19.7356 20.3944 19.6127 20.7018 19.3199 20.8753C19.0271 21.0487 18.7278 21.0123 18.1292 20.9393C16.3678 20.7246 13.8433 20.1658 12.1496 19.3246Z"/>
       </symbol>
 
       <symbol id="i-ubicacion" viewBox="0 0 24 24">
-        <path d="M12 21.2c3.8-4.1 5.7-7.2 5.7-9.7A5.7 5.7 0 0 0 6.3 11.5c0 2.5 1.9 5.6 5.7 9.7z" />
-        <circle cx="12" cy="11.2" r="2.1" />
+        <path d="M13.6177 21.367C13.1841 21.773 12.6044 22 12.0011 22C11.3978 22 10.8182 21.773 10.3845 21.367C6.41302 17.626 1.09076 13.4469 3.68627 7.37966C5.08963 4.09916 8.45834 2 12.0011 2C15.5439 2 18.9126 4.09916 20.316 7.37966C22.9082 13.4393 17.599 17.6389 13.6177 21.367Z"/>
+        <path d="M15.5 11C15.5 12.933 13.933 14.5 12 14.5C10.067 14.5 8.5 12.933 8.5 11C8.5 9.067 10.067 7.5 12 7.5C13.933 7.5 15.5 9.067 15.5 11Z"/>
       </symbol>
 
       <symbol id="i-chat" viewBox="0 0 24 24">
-        <path d="M20.2 12.4c0 3.8-3.7 6.9-8.2 6.9-1 0-2-.15-2.9-.43L4.2 20.4l1.3-3.7c-1.1-1.2-1.7-2.7-1.7-4.3 0-3.8 3.7-6.9 8.2-6.9s8.2 3.1 8.2 6.9z" />
+        <path d="M21.9598 12.9919C21.6856 17.2342 18.3536 20.6134 14.1706 20.8915C13.4574 20.9389 12.7285 21.001 12 21.001C10.4054 21.001 8.95127 20.8637 7.44544 20.2902C7.44544 20.2902 5.56108 21.7589 3.69962 21.4587C3.31009 21.3959 3.11532 21.3644 3.00091 21.1343C2.8865 20.9042 3.00788 20.6756 3.25063 20.2185C3.65964 19.4483 3.92248 18.6737 3.80076 17.8306C3.73703 17.3892 3.50433 16.9974 3.27644 16.6136L3.26529 16.5948C2.62637 15.5188 2.12462 14.2975 2.04024 12.9919C1.98659 12.1617 1.98659 11.3019 2.04024 10.4717C2.31441 6.22935 5.64639 2.85011 9.8294 2.57205C11.2536 2.47738 12.7435 2.47719 14.1706 2.57205C18.3536 2.85011 21.6856 6.22935 21.9598 10.4717C22.0134 11.3019 22.0134 12.1617 21.9598 12.9919Z"/>
+        <path d="M8.75 14.501H15.25M8.75 9.50098H12.25"/>
       </symbol>
 
       <symbol id="i-reloj" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="8.4" />
-        <path d="M12 7.2V12l3.2 1.9" />
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 8V12L14 14"/>
       </symbol>
 
       <!-- Una sola flecha: el botón "anterior" del carrusel la espeja por CSS. -->
       <symbol id="i-flecha-der" viewBox="0 0 24 24">
-        <polyline points="9 5 16 12 9 19" />
+        <path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"/>
       </symbol>
 
       <symbol id="i-escudo" viewBox="0 0 24 24">
-        <path d="M12 2 4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5l-8-3z" />
-        <path d="M9 12l2 2 4-4" />
+        <path d="M18.7088 3.49534C16.8165 2.55382 14.5009 2 12 2C9.4991 2 7.1835 2.55382 5.29116 3.49534C4.36318 3.95706 3.89919 4.18792 3.4496 4.91378C3 5.63965 3 6.34248 3 7.74814V11.2371C3 16.9205 7.54236 20.0804 10.173 21.4338C10.9067 21.8113 11.2735 22 12 22C12.7265 22 13.0933 21.8113 13.8269 21.4338C16.4576 20.0804 21 16.9205 21 11.2371L21 7.74814C21 6.34249 21 5.63966 20.5504 4.91378C20.1008 4.18791 19.6368 3.95706 18.7088 3.49534Z"/>
+        <path d="M9 11.5C9 11.5 10.4079 11.7519 11 13.5C11 13.5 12.5 10.5 15 9.5"/>
       </symbol>
 
       <symbol id="i-herramienta" viewBox="0 0 24 24">
-        <path
-          d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+        <path d="M3.74416 16.1113L8.66248 12.5982C9.18807 12.2228 9.5 11.6167 9.5 10.9708V7.5C9.5 4.73858 11.7386 2.5 14.5 2.5H18L14.9811 6.81268C14.7029 7.2102 14.7501 7.75013 15.0932 8.09325L15.9068 8.90675C16.2499 9.24987 16.7898 9.29714 17.1873 9.01888L21.5 6V9.5C21.5 12.2614 19.2614 14.5 16.5 14.5H13.0292C12.3833 14.5 11.7772 14.8119 11.4018 15.3375L7.88869 20.2558C7.33099 21.0366 6.43055 21.5 5.47105 21.5C3.83018 21.5 2.5 20.1698 2.5 18.529C2.5 17.5695 2.96338 16.669 3.74416 16.1113Z"/>
+      </symbol>
+
+      <!-- Propio: Hugeicons no trae estructura reticulada. -->
+      <symbol id="i-estructura" viewBox="0 0 24 24">
+        <path d="M3 5h18M3 19h18M5 5v14M19 5v14M5 19 19 5" />
+      </symbol>
+
+      <symbol id="i-luz" viewBox="0 0 24 24">
+        <path d="M17.2916 16C18.9525 14.5341 20 12.3894 20 10C20 5.58173 16.4182 2 12 2C7.58173 2 4 5.58173 4 10C4 12.3894 5.04751 14.5341 6.70836 16"/>
+        <path d="M12 11V16"/>
+        <path d="M8.5 19H15.5"/>
+        <path d="M10 22H14"/>
       </symbol>
 
       <symbol id="i-gota" viewBox="0 0 24 24">
-        <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
+        <path d="M3.5 13.678C3.5 9.49387 7.08079 5.35907 9.59413 2.97222C10.9591 1.67593 13.0409 1.67593 14.4059 2.97222C16.9192 5.35907 20.5 9.49387 20.5 13.678C20.5 17.7804 17.2812 22 12 22C6.71878 22 3.5 17.7804 3.5 13.678Z"/>
+        <path d="M16 14C16 16.2091 14.2091 18 12 18"/>
       </symbol>
 
       <symbol id="i-presupuesto" viewBox="0 0 24 24">
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <line x1="2" y1="10" x2="22" y2="10" />
-        <path d="M6 15h4" />
+        <path d="M13.2426 21.5039L13.1799 21.4537C12.9495 21.2693 12.8343 21.1771 12.7189 21.1141C12.2709 20.8693 11.7291 20.8692 11.2811 21.114C11.1657 21.1771 11.0505 21.2693 10.8201 21.4537L10.7574 21.5038C10.5611 21.661 10.4629 21.7395 10.3684 21.7948C9.84905 22.0986 9.1985 22.0626 8.71585 21.7032C8.62807 21.6379 8.53916 21.5489 8.36134 21.371C8.22382 21.2335 8.15507 21.1647 8.08501 21.1095C7.70335 20.8091 7.19993 20.7121 6.73405 20.8493C6.64855 20.8744 6.55914 20.9128 6.38042 20.9894L6.09629 21.1112C5.47233 21.3788 5.16032 21.5126 4.90727 21.489C4.57528 21.458 4.28054 21.2636 4.12134 20.9705C4 20.7471 4 20.4075 4 19.7282V8.00311C4 5.17323 4 3.75829 4.87869 2.87917C5.75738 2.00005 7.17161 2.00006 10.0001 2.00009L14.0001 2.00014C16.8285 2.00017 18.2427 2.00018 19.1213 2.8793C20 3.75842 20 5.17333 20 8.00316V19.7284C20 20.4076 20 20.7471 19.8787 20.9705C19.7195 21.2637 19.4247 21.4582 19.0926 21.4891C18.8396 21.5126 18.5277 21.3789 17.9038 21.1113L17.6196 20.9895C17.4409 20.9128 17.3515 20.8745 17.2661 20.8493C16.8001 20.7121 16.2966 20.8091 15.9149 21.1096C15.8449 21.1648 15.7761 21.2336 15.6387 21.3711C15.4609 21.549 15.372 21.6379 15.2842 21.7033C14.8015 22.0627 14.1509 22.0987 13.6315 21.7948C13.5371 21.7396 13.4389 21.661 13.2426 21.5039Z"/>
+        <path d="M8 7.00009H16"/>
+        <path d="M8 11.0001H12M8 15.0001H12M16 11.0001H15.5M16 15.0001H15.5"/>
       </symbol>
 
       <symbol id="i-instagram" viewBox="0 0 24 24">
-        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-        <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" />
-        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        <path d="M3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12Z"/>
+        <path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z"/>
+        <path d="M17.3748 6.75024H17.2498M17.4998 6.75024C17.4998 6.88832 17.3878 7.00024 17.2498 7.00024C17.1117 7.00024 16.9998 6.88832 16.9998 6.75024C16.9998 6.61217 17.1117 6.50024 17.2498 6.50024C17.3878 6.50024 17.4998 6.61217 17.4998 6.75024Z"/>
       </symbol>
 
+      <!-- Marca de WhatsApp: el glifo oficial, relleno (.icon--fill). -->
       <symbol id="i-whatsapp" viewBox="0 0 24 24">
         <path
           d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
@@ -809,7 +1310,7 @@
         <img class="logo-mark" src="img/logo/logo-cespad-96.webp"
           srcset="img/logo/logo-cespad-96.webp 96w, img/logo/logo-cespad-192.webp 192w" sizes="3.2em"
           width="96" height="96" alt="" decoding="async" />
-        <span>Grupo CESPAD</span>
+        <span translate="no">Grupo CESPAD</span>
       </a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"
@@ -839,11 +1340,14 @@
          ============================================================ -->
     <section class="hero" id="hero" aria-label="Sección principal">
 
-      <div class="sport-selector" aria-label="Deportes que trabajamos">
+      <div class="sport-selector" role="group" aria-label="Deportes que trabajamos">
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-padel.webp" alt="" width="640" height="1100"
-            decoding="async" />
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-padel-angosta.webp" width="180" height="921" />
+            <img class="sport-panel-img" src="img/aereo-padel.webp" alt="" width="640" height="1100"
+            decoding="async" fetchpriority="low" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="padel"
@@ -855,8 +1359,11 @@
         </div>
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-tenis.webp" alt="" width="640" height="1100"
-            decoding="async" />
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-tenis-angosta.webp" width="180" height="965" />
+            <img class="sport-panel-img" src="img/aereo-tenis.webp" alt="" width="640" height="1100"
+            decoding="async" fetchpriority="high" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="tenis"
@@ -868,8 +1375,11 @@
         </div>
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-futbol.webp" alt="" width="640" height="1100"
-            decoding="async" />
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-futbol-angosta.webp" width="180" height="964" />
+            <img class="sport-panel-img" src="img/aereo-futbol.webp" alt="" width="640" height="1100"
+            decoding="async" fetchpriority="low" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="futbol"
@@ -881,8 +1391,11 @@
         </div>
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-rugby.webp" alt="" width="640" height="1100"
-            decoding="async" />
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-rugby-angosta.webp" width="180" height="935" />
+            <img class="sport-panel-img" src="img/aereo-rugby.webp" alt="" width="640" height="1100"
+            decoding="async" fetchpriority="low" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="rugby"
@@ -894,8 +1407,11 @@
         </div>
 
         <div class="sport-panel">
-          <img class="sport-panel-img" src="img/aereo-hockey.webp" alt="" width="640" height="1100"
-            decoding="async" />
+          <picture>
+            <source media="(max-width: 767px) and (orientation: portrait)" srcset="img/aereo-hockey-angosta.webp" width="180" height="793" />
+            <img class="sport-panel-img" src="img/aereo-hockey.webp" alt="" width="640" height="1100"
+            decoding="async" fetchpriority="low" />
+          </picture>
           <span class="sport-panel-overlay" aria-hidden="true"></span>
           <div class="sport-panel-content">
             <button class="sport-panel-icon" type="button" data-sport-goto="hockey"
@@ -914,17 +1430,16 @@
         <!-- El H1 ahora contiene la keyword + la geo Y la marca.
              Visualmente es idéntico: el kicker ocupa el lugar del eyebrow anterior. -->
         <h1 class="hero-title">
-          <span class="hero-kicker">Canchas de césped sintético en toda Argentina</span>
-          <span class="hero-brand">Grupo CESPAD</span>
+          <span class="hero-brand" translate="no">Grupo CESPAD</span>
+          <span class="hero-kicker">Canchas de césped&nbsp;sintético en toda Argentina</span>
         </h1>
         <p class="hero-subtitle">
-          Del club profesional, al patio de tu casa.<br />
-          Pádel, tenis, fútbol, rugby y hockey.
+          Del club profesional al patio de tu casa.
         </p>
         <a href="#contacto" class="btn btn--primary">Pedí tu presupuesto</a>
       </div>
 
-      <a href="#nosotros" class="scroll-arrow" aria-label="Ver más">
+      <a href="#nosotros" class="scroll-arrow" aria-label="Ir a Nosotros">
         <svg class="icon" width="24" height="24"><use href="#i-flecha-abajo" /></svg>
       </a>
     </section>
@@ -952,28 +1467,29 @@
 
     <!-- ============================================================
          MARQUEE
+         Sin data-reveal (ronda 8, §2.33): es el borde de arriba de la
+         carta de Nosotros y sube tapando al hero; si se fundiera, el hero
+         se vería a través.
          ============================================================ -->
-    <section class="marquee-specs" aria-label="Rubros que trabajamos">
-      <div class="marquee-track">
-        <ul class="marquee-content">
-          <li class="marquee-item">Canchas de fútbol</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Pádel</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Tenis</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Hockey</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Rugby</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Parquización · Espacios verdes</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-          <li class="marquee-item">Proyectos llave en mano</li>
-          <li class="marquee-dot" aria-hidden="true"></li>
-        </ul>
-        <!-- Copia visual para el loop infinito. La genera el JS: no duplicamos markup a mano. -->
+    <div class="marquee-specs" role="group" aria-label="Cinta animada">
+      <!-- Decorativa: las frases ya están en la página, así que los lectores de pantalla se la saltan (aria-hidden). El botón queda afuera de las listas. -->
+      <div class="marquee-track" aria-hidden="true">
+          <ul class="marquee-content" role="list">
+            <li class="ct-frase ct-frase--marca">Grupo CESPAD<svg class="icon ct-ico" aria-hidden="true"><use href="#i-padel"/></svg></li>
+            <li class="ct-frase">Del club profesional al patio de tu casa<svg class="icon ct-ico" aria-hidden="true"><use href="#i-futbol"/></svg></li>
+            <li class="ct-frase">El detalle es lo que dura<svg class="icon ct-ico" aria-hidden="true"><use href="#i-tenis"/></svg></li>
+            <li class="ct-frase ct-frase--marca">Grupo CESPAD<svg class="icon ct-ico" aria-hidden="true"><use href="#i-hockey"/></svg></li>
+            <li class="ct-frase">Tu cancha, lista para jugar<svg class="icon ct-ico" aria-hidden="true"><use href="#i-rugby"/></svg></li>
+          </ul>
+          <ul class="marquee-content" role="list">
+            <li class="ct-frase ct-frase--marca">Grupo CESPAD<svg class="icon ct-ico" aria-hidden="true"><use href="#i-padel"/></svg></li>
+            <li class="ct-frase">Del club profesional al patio de tu casa<svg class="icon ct-ico" aria-hidden="true"><use href="#i-futbol"/></svg></li>
+            <li class="ct-frase">El detalle es lo que dura<svg class="icon ct-ico" aria-hidden="true"><use href="#i-tenis"/></svg></li>
+            <li class="ct-frase ct-frase--marca">Grupo CESPAD<svg class="icon ct-ico" aria-hidden="true"><use href="#i-hockey"/></svg></li>
+            <li class="ct-frase">Tu cancha, lista para jugar<svg class="icon ct-ico" aria-hidden="true"><use href="#i-rugby"/></svg></li>
+          </ul>
       </div>
-    </section>
+    </div>
 
     <!-- ============================================================
          NOSOTROS
@@ -981,8 +1497,7 @@
     <section class="nosotros" id="nosotros" aria-label="Acerca de nosotros">
       <div class="container nosotros-inner">
 
-        <div class="nosotros-text" data-reveal data-reveal-delay="1">
-          <p class="section-eyebrow">Nuestra historia</p>
+        <div class="nosotros-text" data-reveal="izq" data-reveal-delay="1">
           <h2 class="section-title section-title--sm">El detalle es lo que dura.</h2>
           <p class="nosotros-desc">
             En Grupo CESPAD hacemos canchas deportivas de alto nivel y proyectos de
@@ -995,12 +1510,12 @@
           </p>
         </div>
         
-        <figure class="nosotros-img-wrap" data-reveal>
-          <img class="nosotros-img" src="img/nosotrosfoto.webp" alt="Equipo de Grupo CESPAD trabajando en obra"
+        <figure class="nosotros-img-wrap" data-reveal="der" data-esq>
+          <img class="nosotros-img" src="img/nosotrosfoto.webp" alt="Palas y pelotas de pádel sobre césped sintético con líneas blancas"
             width="1200" height="1400" loading="lazy" decoding="async" />
           <figcaption class="nosotros-float-card">
             <span class="float-icon" aria-hidden="true"><svg class="icon"><use href="#i-check" /></svg></span>
-            <span class="float-text">Los mejores materiales</span>
+            <span class="float-text">Los&nbsp;mejores materiales</span>
           </figcaption>
         </figure>
 
@@ -1015,14 +1530,16 @@
          3) un <symbol id="i-x"> en el sprite de arriba
          ============================================================ -->
     <section class="deportes bg-pasto" id="deportes" aria-label="Nuestras canchas por deporte">
+      <!-- Cancha pintada de fondo (§2.34): cuelga del borde de arriba, en el aire
+           sobre el título. La arma main.js (initCancha); sin JS no hay cancha. -->
+      <div class="deportes-cancha" aria-hidden="true"></div>
       <div class="container">
 
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Deporte por deporte</p>
-          <h2 class="section-title" data-reveal data-reveal-delay="1">Cada uno pide una cancha distinta</h2>
-          <p class="section-desc" data-reveal data-reveal-delay="2">
-            <strong>Seleccioná tu deporte</strong> de interés y conocé los
-            <strong>detalles de cada uno</strong>.
+          <h2 class="section-title" data-reveal>Cada deporte pide una cancha distinta</h2>
+          <p class="section-desc" data-reveal data-reveal-delay="1">
+            <strong>Deslizá la foto</strong> o <strong>elegí tu deporte</strong>
+            para ver cada cancha.
           </p>
         </div>
 
@@ -1065,10 +1582,10 @@
           <div class="deportes-card">
 
             <!-- PÁDEL -->
-            <div class="deporte-detail" data-detail="padel" role="tabpanel" id="panel-padel"
+            <div class="deporte-detail is-current" data-detail="padel" role="tabpanel" id="panel-padel"
               aria-labelledby="tab-padel">
-              <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/canchas/padel-verde.webp" alt="Cancha de pádel"
+              <div class="deporte-detail-hero" data-esq>
+                <img class="deporte-detail-img" src="img/canchas/padel-verde.webp" alt="Cancha de pádel panorámica con césped verde, vidrios y luminarias"
                   width="1200" height="900" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Pádel</h3>
@@ -1083,13 +1600,13 @@
                     <button type="button" class="color-swatch is-active" role="radio" aria-checked="true"
                       aria-label="Verde" data-color="Verde" data-image="img/canchas/padel-verde.webp"
                       style="--swatch: url('img/pastos/verde.webp')"></button>
-                    <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Azul"
+                    <button type="button" class="color-swatch" role="radio" tabindex="-1" aria-checked="false" aria-label="Azul"
                       data-color="Azul" data-image="img/canchas/padel-azul.webp"
                       style="--swatch: url('img/pastos/azul.webp')"></button>
-                    <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Rojo"
+                    <button type="button" class="color-swatch" role="radio" tabindex="-1" aria-checked="false" aria-label="Rojo"
                       data-color="Rojo" data-image="img/canchas/padel-rojo.webp"
                       style="--swatch: url('img/pastos/rojo.webp')"></button>
-                    <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Negro"
+                    <button type="button" class="color-swatch" role="radio" tabindex="-1" aria-checked="false" aria-label="Negro"
                       data-color="Negro" data-image="img/canchas/padel-negro.webp"
                       style="--swatch: url('img/pastos/negro.webp')"></button>
                   </div>
@@ -1106,15 +1623,15 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de pádel"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de pádel</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20p%C3%A1del." target="_blank" rel="noopener">Consultar por cancha de pádel</a>
               </div>
             </div>
 
             <!-- TENIS -->
             <div class="deporte-detail" data-detail="tenis" role="tabpanel" id="panel-tenis"
               aria-labelledby="tab-tenis" hidden>
-              <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/canchas/tenis-verde.webp" alt="Cancha de tenis"
+              <div class="deporte-detail-hero" data-esq>
+                <img class="deporte-detail-img" src="img/canchas/tenis-verde.webp" alt="Cancha de tenis con césped verde, vista aérea"
                   width="1200" height="617" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Tenis</h3>
@@ -1129,10 +1646,10 @@
                     <button type="button" class="color-swatch is-active" role="radio" aria-checked="true"
                       aria-label="Verde" data-color="Verde" data-image="img/canchas/tenis-verde.webp"
                       style="--swatch: url('img/pastos/verde.webp')"></button>
-                    <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Azul"
+                    <button type="button" class="color-swatch" role="radio" tabindex="-1" aria-checked="false" aria-label="Azul"
                       data-color="Azul" data-image="img/canchas/tenis-azul.webp"
                       style="--swatch: url('img/pastos/azul.webp')"></button>
-                    <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Terracota"
+                    <button type="button" class="color-swatch" role="radio" tabindex="-1" aria-checked="false" aria-label="Terracota"
                       data-color="Terracota" data-image="img/canchas/tenis-terracota.webp"
                       style="--swatch: url('img/pastos/terracota.webp')"></button>
                   </div>
@@ -1147,15 +1664,15 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de tenis"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de tenis</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20tenis." target="_blank" rel="noopener">Consultar por cancha de tenis</a>
               </div>
             </div>
 
             <!-- FÚTBOL -->
             <div class="deporte-detail" data-detail="futbol" role="tabpanel" id="panel-futbol"
               aria-labelledby="tab-futbol" hidden>
-              <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/aereo-futbol-horizontal.webp" alt="Cancha de fútbol"
+              <div class="deporte-detail-hero" data-esq>
+                <img class="deporte-detail-img" src="img/aereo-futbol-horizontal.webp" alt="Cancha de fútbol con césped verde, vista aérea"
                   width="1200" height="858" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Fútbol</h3>
@@ -1172,15 +1689,15 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de fútbol"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de fútbol</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20f%C3%BAtbol." target="_blank" rel="noopener">Consultar por cancha de fútbol</a>
               </div>
             </div>
 
             <!-- RUGBY -->
             <div class="deporte-detail" data-detail="rugby" role="tabpanel" id="panel-rugby"
               aria-labelledby="tab-rugby" hidden>
-              <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/aereo-rugby-horizontal.webp" alt="Cancha de rugby"
+              <div class="deporte-detail-hero" data-esq>
+                <img class="deporte-detail-img" src="img/aereo-rugby-horizontal.webp" alt="Cancha de rugby con césped verde, vista aérea"
                   width="1416" height="758" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Rugby</h3>
@@ -1197,15 +1714,15 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de rugby"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de rugby</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20rugby." target="_blank" rel="noopener">Consultar por cancha de rugby</a>
               </div>
             </div>
 
             <!-- HOCKEY -->
             <div class="deporte-detail" data-detail="hockey" role="tabpanel" id="panel-hockey"
               aria-labelledby="tab-hockey" hidden>
-              <div class="deporte-detail-hero">
-                <img class="deporte-detail-img" src="img/aereo-hockey-horizontal.webp" alt="Cancha de hockey"
+              <div class="deporte-detail-hero" data-esq>
+                <img class="deporte-detail-img" src="img/aereo-hockey-horizontal.webp" alt="Cancha de hockey con césped azul, vista aérea"
                   width="1200" height="758" loading="lazy" decoding="async" />
                 <div class="deporte-detail-hero-overlay">
                   <h3 class="deporte-detail-title">Hockey</h3>
@@ -1222,7 +1739,7 @@
                 </ul>
 
                 <a class="btn btn--primary" data-wa-link data-wa-msg="una cancha de hockey"
-                   href="#contacto" target="_blank" rel="noopener">Consultar por cancha de hockey</a>
+                   href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha%20de%20hockey." target="_blank" rel="noopener">Consultar por cancha de hockey</a>
               </div>
             </div>
 
@@ -1238,25 +1755,25 @@
          ANTES de "Por qué elegirnos" / "Proceso", que aplican a las dos
          líneas. Si querés sacarla, borrá esta section y el link del nav.
          ============================================================ -->
-    <section class="parquizacion cv-auto" id="parquizacion" aria-label="Parquización y espacios verdes">
+    <section class="parquizacion" id="parquizacion" aria-label="Parquización y espacios verdes">
       <div class="container parquizacion-inner">
 
         <!-- Carrusel de obras (Bloque 3).
-             Para sumar una foto: un <li class="parq-slide"> más, nada de JS.
+             Para sumar una foto: un <li class="parq-slide" data-esq> más, nada de JS.
              Los dots y el contador los arma main.js según la cantidad de slides.
              Con una sola slide el JS hace early-return y los controles no
              aparecen: la sección vuelve sola a ser una foto fija. -->
         <div class="parq-carrusel" role="group" aria-roledescription="carrusel"
-          aria-label="Obras de parquización" data-carrusel data-reveal>
+          aria-label="Obras de parquización" data-carrusel data-reveal="izq">
 
           <div class="parq-viewport">
             <ul class="parq-track" data-carrusel-track>
-              <li class="parq-slide">
+              <li class="parq-slide" data-esq>
                 <img class="parq-slide-img" src="img/parquizacion.webp"
                   alt="Terraza de uso comercial con césped sintético y mobiliario fijo"
                   width="1200" height="722" loading="lazy" decoding="async" />
               </li>
-              <li class="parq-slide">
+              <li class="parq-slide" data-esq>
                 <img class="parq-slide-img" src="img/parquizacion-2.webp"
                   alt="Patio institucional con césped sintético y sectores de juego delimitados"
                   width="1200" height="900" loading="lazy" decoding="async" />
@@ -1276,18 +1793,17 @@
           <div class="parq-dots" data-carrusel-dots></div>
         </div>
 
-        <div class="parquizacion-text" data-reveal data-reveal-delay="1">
-          <p class="section-eyebrow">También en tu casa</p>
-          <h2 class="section-title">Parquización con el mismo césped de los clubes</h2>
+        <div class="parquizacion-text" data-reveal="der" data-reveal-delay="1">
+          <h2 class="section-title">Parquización para tu casa</h2>
           <p class="parquizacion-desc">
-            La misma superficie que pisan los clubes, adaptada a la escala de tu casa.
+            La misma superficie que pisan los clubes, adaptada a la escala de cada espacio.
           </p>
           <ul class="parquizacion-list">
             <li><strong>Verde todo el año</strong>, sin riego ni cortes</li>
             <li><strong>Apto para chicos y mascotas</strong></li>
             <li>Jardines, quinchos, terrazas, bares y locales</li>
           </ul>
-          <a href="#contacto" class="btn btn--primary">Quiero mi presupuesto de parquización</a>
+          <a href="#contacto" class="btn btn--primary">Quiero mi presupuesto de&nbsp;parquización</a>
         </div>
 
       </div>
@@ -1296,11 +1812,10 @@
     <!-- ============================================================
          POR QUÉ ELEGIRNOS
          ============================================================ -->
-    <section class="por-que bg-pasto cv-auto" aria-label="Por qué elegirnos">
+    <section class="por-que bg-pasto" aria-label="Por qué elegirnos">
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Nuestro diferencial</p>
-          <h2 class="section-title section-title--sm" data-reveal data-reveal-delay="1">Por qué elegirnos</h2>
+          <h2 class="section-title section-title--sm" data-reveal>Por qué elegirnos</h2>
         </div>
 
         <div class="por-que-grid">
@@ -1329,7 +1844,7 @@
 
           <article class="por-que-item" data-reveal data-reveal-delay="3">
             <span class="por-que-icon"><svg class="icon"><use href="#i-presupuesto" /></svg></span>
-            <h3 class="por-que-title">Presupuesto sin cargo</h3>
+            <h3 class="por-que-title">Presupuesto sin&nbsp;cargo</h3>
             <p class="por-que-desc">Cotización a medida de tu proyecto. <strong>Te asesoramos antes
               de decidir</strong>, sin compromiso.</p>
           </article>
@@ -1340,75 +1855,182 @@
     <!-- ============================================================
          COMPARATIVA
          ============================================================ -->
-    <section class="comparativa cv-auto" aria-label="Comparación estándar vs premium">
-      <div class="container">
-
-        <div class="section-header">
-          <p class="section-eyebrow" data-reveal>La diferencia se nota</p>
-          <h2 class="section-title section-title--sm" data-reveal data-reveal-delay="1">Cancha estándar vs cancha CESPAD</h2>
-          <p class="section-desc" data-reveal data-reveal-delay="2">
-            El precio inicial no siempre refleja el costo real. Comparalo con lo que recibís
-            cuando trabajás con nosotros.
-          </p>
-        </div>
-
-        <div class="comparativa-grid">
-          <div class="comparativa-col comparativa-col--estandar" data-reveal>
-            <h3 class="comparativa-heading">Cancha estándar</h3>
-            <ul class="comparativa-list">
-              <li>Estructuras de menor calibre que se deforman con el uso intensivo.</li>
-              <li>Instalación sin control técnico: el resultado depende de quién la toque ese día.</li>
-              <li>Iluminación genérica que no cumple los lux mínimos para juego nocturno.</li>
-              <li>Sin postventa. Ante un problema, quedás solo con el fabricante.</li>
-            </ul>
-          </div>
-
-          <div class="comparativa-col comparativa-col--premium" data-reveal data-reveal-delay="1">
-            <span class="comparativa-badge">Nuestro estándar</span>
-            <h3 class="comparativa-heading">Cancha CESPAD</h3>
-            <ul class="comparativa-list">
-              <li>Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</li>
-              <li>Instalación con equipos técnicos capacitados y control de calidad en cada etapa.</li>
-              <li>Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</li>
-              <li>Postventa directa con nosotros y seguimiento después de entregada la obra.</li>
-            </ul>
-          </div>
-        </div>
-
-        <p class="comparativa-footer" data-reveal data-reveal-delay="2">
-          Cada dato específico por deporte lo ves arriba en la sección de <a href="#deportes">Deportes</a>.
+    <section class="comparativa vs" id="comparativa" aria-labelledby="comparativa-titulo">
+      <div class="vs-fondo" aria-hidden="true"><i class="vs-f vs-f--e"></i><i class="vs-f vs-f--c"></i></div>
+      <div class="vs-cancha">
+        <h2 class="vs-titulo" id="comparativa-titulo" data-reveal><span class="vs-t vs-t--e">Cancha estándar</span> <span class="vs-x">vs</span> <span class="vs-t vs-t--c">cancha CESPAD</span></h2>
+        <p class="vs-bajada">
+          <span class="vs-bajada-1">El precio inicial no siempre refleja el costo real.</span> Comparalo con lo que recibís
+          cuando trabajás con nosotros.
         </p>
+      </div>
+      <!-- Comparador (integración, 2026-12-16): una sola tabla. La estándar va
+           abajo; la CESPAD encima, recortada por una franja que se arrastra
+           (o con flechas desde el círculo). Revisión integral (§2.48): arranca
+           a la mitad, como tabla de dos columnas: la estándar a la izquierda
+           y la CESPAD a la derecha, cada fila con un titular corto y el
+           detalle abajo (sólo en tablet y compu). El rótulo de cada fila va
+           centrado sobre la línea: queda mitad gris, mitad lima. Arrastrada
+           a un lado, la capa de ese lado se engancha como un telón.
+           Las dos capas llevan los dos textos (el ajeno invisible) para que
+           cada fila mida lo mismo en las dos. Motor: comparador elástico de
+           NEXUS (06-motion/micro/comparador-elastico), main.js módulo 09b. -->
+      <div class="cmp" data-cmp>
+          <div class="cmp-capa cmp-capa--e">
+            <h3 class="cmp-cab"><span class="cmp-cab-e">Cancha estándar</span><span class="cmp-cab-c" aria-hidden="true">Cancha CESPAD</span></h3>
+            <ul class="cmp-filas" role="list">
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Costuras que se levantan</strong><span class="cmp-det">Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Uniones que no se ven</strong><span class="cmp-det">Equipos técnicos capacitados y control de calidad en cada etapa.</span></span></p>
+                </div>
+              </li>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Piso que se hunde</strong><span class="cmp-det">Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Piso nivelado</strong><span class="cmp-det">Piso nivelado y perímetro alineado, en cada obra.</span></span></p>
+                </div>
+              </li>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Estructura que se dobla</strong><span class="cmp-det">Estructuras de menor calibre que se deforman con el uso intensivo.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Calculada por ingeniería</strong><span class="cmp-det">Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></span></p>
+                </div>
+              </li>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Zonas oscuras de noche</strong><span class="cmp-det">Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">LED sin zonas oscuras</strong><span class="cmp-det">Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></span></p>
+                </div>
+              </li>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Un parche que se nota</strong><span class="cmp-det">Ante un problema, te ofrecen un parche que se nota.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Seguimiento directo</strong><span class="cmp-det">Postventa directa con nosotros y seguimiento después de entregada la obra.</span></span></p>
+                </div>
+              </li>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
+              <li class="cmp-fila" hidden>
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Parches de otro tono</strong><span class="cmp-det">Tramos de distinto tono o brillo, como parches.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Mismo lote y fibra</strong><span class="cmp-det">Mismo lote y sentido de fibra.</span></span></p>
+                </div>
+              </li>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
+              <li class="cmp-fila" hidden>
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Se aplasta y endurece</strong><span class="cmp-det">Relleno sin control: la cancha se aplasta y se pone dura.</span></span></p>
+                  <p class="cmp-t cmp-t--c" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Relleno controlado</strong><span class="cmp-det">Relleno controlado.</span></span></p>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="cmp-capa cmp-capa--c">
+            <h3 class="cmp-cab"><span class="cmp-cab-e" aria-hidden="true">Cancha estándar</span><span class="cmp-cab-c">Cancha CESPAD</span></h3>
+            <ul class="cmp-filas" role="list">
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-rollo"/></svg></span>Uniones</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Costuras que se levantan</strong><span class="cmp-det">Costuras mal cortadas: se ven o se levantan al poco tiempo.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Uniones que no se ven</strong><span class="cmp-det">Equipos técnicos capacitados y control de calidad en cada etapa.</span></span></p>
+                </div>
+              </li>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-arena"/></svg></span>Base</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Piso que se hunde</strong><span class="cmp-det">Pisos desparejos: desniveles, zonas que se hunden o se arrugan.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Piso nivelado</strong><span class="cmp-det">Piso nivelado y perímetro alineado, en cada obra.</span></span></p>
+                </div>
+              </li>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-estructura"/></svg></span>Estructura</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Estructura que se dobla</strong><span class="cmp-det">Estructuras de menor calibre que se deforman con el uso intensivo.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Calculada por ingeniería</strong><span class="cmp-det">Estructuras dimensionadas por ingeniería, con acero del calibre que corresponde.</span></span></p>
+                </div>
+              </li>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-luz"/></svg></span>Iluminación</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Zonas oscuras de noche</strong><span class="cmp-det">Iluminación genérica que no cumple los lux mínimos para juego nocturno.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">LED sin zonas oscuras</strong><span class="cmp-det">Iluminación LED profesional, calculada para jugar de noche sin zonas oscuras.</span></span></p>
+                </div>
+              </li>
+              <li class="cmp-fila">
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>Postventa</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Un parche que se nota</strong><span class="cmp-det">Ante un problema, te ofrecen un parche que se nota.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Seguimiento directo</strong><span class="cmp-det">Postventa directa con nosotros y seguimiento después de entregada la obra.</span></span></p>
+                </div>
+              </li>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
+              <li class="cmp-fila" hidden>
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-gota"/></svg></span>Tono y brillo</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Parches de otro tono</strong><span class="cmp-det">Tramos de distinto tono o brillo, como parches.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Mismo lote y fibra</strong><span class="cmp-det">Mismo lote y sentido de fibra.</span></span></p>
+                </div>
+              </li>
+              <!-- A CONFIRMAR con Marcelo antes de mostrar (en las dos capas) -->
+              <li class="cmp-fila" hidden>
+                <h4 class="cmp-rot"><span class="cmp-ico"><svg class="icon" aria-hidden="true"><use href="#i-herramienta"/></svg></span>Desgaste</h4>
+                <div class="cmp-txts">
+                  <p class="cmp-t cmp-t--e" aria-hidden="true"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-cruz"/></svg><span class="cmp-tx"><strong class="cmp-tt">Se aplasta y endurece</strong><span class="cmp-det">Relleno sin control: la cancha se aplasta y se pone dura.</span></span></p>
+                  <p class="cmp-t cmp-t--c"><svg class="icon cmp-marca" aria-hidden="true"><use href="#i-check"/></svg><span class="cmp-tx"><strong class="cmp-tt">Relleno controlado</strong><span class="cmp-det">Relleno controlado.</span></span></p>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="cmp-velo" aria-hidden="true"></div>
+          <canvas class="cmp-chispas" aria-hidden="true"></canvas>
+          <div class="cmp-riel">
+            <div class="cmp-tirador" role="slider" tabindex="0" aria-label="Franja de la comparación"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Franja al medio: a la izquierda la cancha estándar, a la derecha la CESPAD">
+              <span class="cmp-vs" aria-hidden="true">vs</span>
+            </div>
+          </div>
+      </div>
+      <div class="vs-cierre">
+        <p class="vs-pie">
+              ¿Querés esto en tu cancha? <a href="#contacto">Pedí tu presupuesto sin cargo</a>.
+            </p>
       </div>
     </section>
 
     <!-- ============================================================
          PROCESO
          ============================================================ -->
-    <section class="proceso cv-auto" aria-label="Nuestro proceso de trabajo">
+    <section class="proceso" aria-label="Nuestro proceso de trabajo">
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Cómo trabajamos</p>
-          <h2 class="section-title section-title--sm" data-reveal data-reveal-delay="1">De la consulta al primer partido</h2>
+          <h2 class="section-title section-title--sm" data-reveal>De la consulta al&nbsp;primer partido</h2>
         </div>
 
         <ol class="proceso-steps">
           <li class="proceso-step" data-reveal>
-            <span class="proceso-number">01</span>
+            <span class="proceso-number" aria-hidden="true">1</span>
             <h3 class="proceso-step-title">Consulta</h3>
-            <p class="proceso-step-desc">Nos contás qué necesitás. Te asesoramos sin costo.</p>
+            <p class="proceso-step-desc">Nos contás qué necesitás. Te asesoramos sin cargo.</p>
           </li>
           <li class="proceso-step" data-reveal data-reveal-delay="1">
-            <span class="proceso-number">02</span>
+            <span class="proceso-number" aria-hidden="true">2</span>
             <h3 class="proceso-step-title">Diseño</h3>
             <p class="proceso-step-desc">Proyecto técnico a medida, con presupuesto detallado.</p>
           </li>
           <li class="proceso-step" data-reveal data-reveal-delay="2">
-            <span class="proceso-number">03</span>
+            <span class="proceso-number" aria-hidden="true">3</span>
             <h3 class="proceso-step-title">Instalación</h3>
             <p class="proceso-step-desc">Equipos técnicos capacitados, con el máximo detalle y cuidado.</p>
           </li>
           <li class="proceso-step" data-reveal data-reveal-delay="3">
-            <span class="proceso-number">04</span>
+            <span class="proceso-number" aria-hidden="true">4</span>
             <h3 class="proceso-step-title">Entrega</h3>
             <p class="proceso-step-desc">Habilitación de la cancha y postventa directa con nosotros.</p>
           </li>
@@ -1436,8 +2058,7 @@
     <section class="insumos bg-pasto cv-auto" id="insumos" aria-label="Insumos y materiales" hidden>
       <div class="container insumos-inner">
 
-        <div class="insumos-intro" data-reveal>
-          <p class="section-eyebrow">Materiales · sin instalación</p>
+        <div class="insumos-intro" data-reveal="izq">
           <h2 class="section-title section-title--sm">Insumos, sin instalación</h2>
           <p class="insumos-desc">
             Para constructores, contratistas y clientes que ya tienen quién instale.
@@ -1458,7 +2079,7 @@
           </a>
         </div>
 
-        <div class="insumos-panel" data-reveal data-reveal-delay="1">
+        <div class="insumos-panel" data-reveal="der" data-reveal-delay="1">
           <div class="insumos-panel-head">
             <span class="insumos-panel-titulo">Lista de consulta</span>
             <span class="insumos-panel-estado" data-insumos-estado aria-live="polite">Nada marcado</span>
@@ -1512,31 +2133,99 @@
     </section>
 
     <!-- ============================================================
-         PROYECTOS
-         PARA ACTIVAR: 1) subí las fotos a img/proyectos/ como .webp
-                       2) borrá los <img> que te sobren
-                       3) borrá la palabra hidden de la línea de abajo
-         Ojo: si activás la sección sin subir las fotos, quedan imágenes
-         rotas en producción, que es peor que no tener la sección.
+         PROYECTOS — tiras de fotos que corren (Simple Marquee de Fancy
+         Components, rehecho en vanilla en proyectos.js; ver §2 de
+         docs/DECISIONES.md). Tres tiras en direcciones alternadas: frenan
+         al pasar el mouse, aceleran con el scroll y, con un clic (o Enter),
+         la foto se abre grande sobre un velo borroso.
+
+         VISTA PREVIA: la sección sigue oculta. Para verla sin publicarla,
+         abrí la página con ?ver=proyectos al final de la dirección
+         (por ejemplo /?ver=proyectos): main.js le saca el hidden a la
+         sección y al link del menú sólo en esa visita.
+
+         FOTOS DE PRUEBA: las 12 de img/proyectos/ son de prueba. Sebas
+         tiene que confirmar cuáles son obras reales de CESPAD y escribir
+         su alt real; los alt de ahora sólo describen lo que se ve.
+
+         PARA ACTIVAR: 1) por cada foto, subí el original a img/proyectos/
+                          (.webp, lado largo de 1600 px o más) y sus dos
+                          recortes a img/proyectos/tira/ (-s: cubre
+                          320x214; -m: cubre 576x384). Los arma
+                          herramientas/fotos/recortes_proyectos.py.
+                       2) en cada botón, data-grande, data-ancho y
+                          data-alto son el original; width y height del
+                          img, el recorte -m.
+                       3) una tira por fila, idealmente 4 o 5 fotos cada
+                          una; la cantidad puede variar entre tiras.
+                       4) borrá la palabra hidden de la sección y del
+                          link "Proyectos" del menú.
          ============================================================ -->
-    <section class="proyectos cv-auto" id="proyectos" aria-label="Nuestros proyectos" hidden>
+    <section class="proyectos" id="proyectos" aria-labelledby="proyectos-titulo" hidden>
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Nuestro trabajo</p>
-          <h2 class="section-title" data-reveal data-reveal-delay="1">Canchas instaladas en toda Argentina</h2>
-          <p class="section-desc" data-reveal data-reveal-delay="2">
+          <h2 class="section-title" id="proyectos-titulo" data-reveal>Canchas instaladas en toda Argentina</h2>
+          <p class="section-desc" data-reveal data-reveal-delay="1">
             Cada obra habla por nosotros. Un recorrido por algunos de los proyectos que
             instalamos en clubes, casas y espacios públicos.
           </p>
         </div>
+      </div>
 
-        <div class="masonry">
-          <img src="img/proyectos/proyecto-01.webp" alt="[Cliente, deporte y ubicación del proyecto 1]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-02.webp" alt="[Cliente, deporte y ubicación del proyecto 2]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-03.webp" alt="[Cliente, deporte y ubicación del proyecto 3]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-04.webp" alt="[Cliente, deporte y ubicación del proyecto 4]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-05.webp" alt="[Cliente, deporte y ubicación del proyecto 5]" width="800" height="600" loading="lazy" decoding="async" />
-          <img src="img/proyectos/proyecto-06.webp" alt="[Cliente, deporte y ubicación del proyecto 6]" width="800" height="600" loading="lazy" decoding="async" />
+      <div class="tiras" data-tiras>
+        <div class="tira" data-direccion="izquierda">
+          <div class="tira-pista">
+            <div class="tira-grupo">
+              <button class="tira-foto" type="button" data-i="0" data-grande="img/proyectos/predio1.webp" data-ancho="1200" data-alto="630" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio1-m.webp" srcset="img/proyectos/tira/predio1-s.webp 408w, img/proyectos/tira/predio1-m.webp 731w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="731" height="384" alt="Cancha de pádel azul bajo techo con un jugador de remera naranja en primer plano" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="1" data-grande="img/proyectos/techada2.webp" data-ancho="570" data-alto="746" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada2-m.webp" srcset="img/proyectos/tira/techada2-s.webp 320w, img/proyectos/tira/techada2-m.webp 570w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="570" height="746" alt="Cancha de pádel azul bajo una estructura de arcos metálicos y lona blanca" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="2" data-grande="img/proyectos/predio3.webp" data-ancho="1200" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio3-m.webp" srcset="img/proyectos/tira/predio3-s.webp 320w, img/proyectos/tira/predio3-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="768" alt="Predio techado con varias canchas de pádel color terracota, visto desde un entrepiso" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="3" data-grande="img/proyectos/techada5.webp" data-ancho="780" data-alto="520" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada5-m.webp" srcset="img/proyectos/tira/techada5-s.webp 321w, img/proyectos/tira/techada5-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="384" alt="Dos canchas de pádel de vidrio con césped celeste, separadas por un pasillo" loading="lazy" decoding="async" draggable="false" />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="tira" data-direccion="derecha">
+          <div class="tira-pista">
+            <div class="tira-grupo">
+              <button class="tira-foto" type="button" data-i="0" data-grande="img/proyectos/techada1.webp" data-ancho="640" data-alto="637" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada1-m.webp" srcset="img/proyectos/tira/techada1-s.webp 320w, img/proyectos/tira/techada1-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="573" alt="Cancha de pádel azul bajo un techo de madera con claraboyas" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="1" data-grande="img/proyectos/predio_bar.webp" data-ancho="684" data-alto="979" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio_bar-m.webp" srcset="img/proyectos/tira/predio_bar-s.webp 320w, img/proyectos/tira/predio_bar-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="824" alt="Zona de bar con sillones junto a canchas de pádel de césped verde" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="2" data-grande="img/proyectos/techada4.webp" data-ancho="1200" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada4-m.webp" srcset="img/proyectos/tira/techada4-s.webp 320w, img/proyectos/tira/techada4-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="768" alt="Hilera de canchas de pádel azules vista desde la red" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="3" data-grande="img/proyectos/predio4.webp" data-ancho="1000" data-alto="1250" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio4-m.webp" srcset="img/proyectos/tira/predio4-s.webp 320w, img/proyectos/tira/predio4-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="720" alt="Cancha de pádel de vidrio con césped oscuro dentro de un galpón de piso claro" loading="lazy" decoding="async" draggable="false" />
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="tira" data-direccion="izquierda">
+          <div class="tira-pista">
+            <div class="tira-grupo">
+              <button class="tira-foto" type="button" data-i="0" data-grande="img/proyectos/techada3.webp" data-ancho="1200" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada3-m.webp" srcset="img/proyectos/tira/techada3-s.webp 320w, img/proyectos/tira/techada3-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="768" alt="Cancha de pádel azul rodeada de césped verde en un galpón" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="1" data-grande="img/proyectos/predio2.webp" data-ancho="900" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/predio2-m.webp" srcset="img/proyectos/tira/predio2-s.webp 320w, img/proyectos/tira/predio2-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="1024" alt="Canchas de pádel de césped azul con bordes rosados en un predio techado" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="2" data-grande="img/proyectos/techada6.webp" data-ancho="760" data-alto="929" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada6-m.webp" srcset="img/proyectos/tira/techada6-s.webp 320w, img/proyectos/tira/techada6-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="704" alt="Varias canchas de pádel azules bajo una carpa de arcos, vistas desde una escalera" loading="lazy" decoding="async" draggable="false" />
+              </button>
+              <button class="tira-foto" type="button" data-i="3" data-grande="img/proyectos/techada7.webp" data-ancho="1200" data-alto="1600" aria-haspopup="dialog">
+                <img src="img/proyectos/tira/techada7-m.webp" srcset="img/proyectos/tira/techada7-s.webp 320w, img/proyectos/tira/techada7-m.webp 576w" sizes="(min-width: 89rem) 16rem, (max-width: 55.5rem) 10rem, 18vw" width="576" height="768" alt="Cancha de pádel azul con borde naranja y dos jugadores" loading="lazy" decoding="async" draggable="false" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1547,10 +2236,23 @@
     <section class="testimonios cv-auto" aria-label="Testimonios de clientes" hidden>
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-reveal>Lo que dicen</p>
-          <h2 class="section-title section-title--sm" data-reveal data-reveal-delay="1">Clientes que ya confían</h2>
+          <h2 class="section-title section-title--sm" data-reveal>Clientes que ya confían</h2>
         </div>
         <div class="testimonios-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CIERRE — franja de la cancha viva (Bloque 14)
+         El fondo animado vive sólo acá: es el contenido de la franja,
+         no un fondo detrás de otra cosa. Sin JS o con movimiento
+         reducido queda el fondo liso y la franja se lee igual.
+         ============================================================ -->
+    <section class="cierre" aria-labelledby="cierre-titulo">
+      <div class="container cierre-inner">
+        <h2 class="cierre-titulo" id="cierre-titulo">Tu cancha, lista para jugar</h2>
+        <p class="cierre-texto">Contanos qué querés armar y te pasamos un presupuesto sin&nbsp;cargo.</p>
+        <a href="#contacto" class="btn btn--primary">Pedí tu presupuesto</a>
       </div>
     </section>
 
@@ -1560,9 +2262,8 @@
     <section class="contacto" id="contacto" aria-label="Formulario de contacto">
       <div class="container contacto-inner">
 
-        <div data-reveal>
-          <p class="section-eyebrow">Hablemos</p>
-          <h2 class="section-title">Pedí tu presupuesto sin cargo</h2>
+        <div data-reveal="izq">
+          <h2 class="section-title">Pedí tu presupuesto sin&nbsp;cargo</h2>
           <p class="contacto-desc">
             Completá el formulario y te respondemos por <strong>WhatsApp</strong>, con una
             propuesta concreta para tu proyecto.
@@ -1570,7 +2271,7 @@
           <ul class="contact-info">
             <li>
               <span class="ci-icon" aria-hidden="true"><svg class="icon"><use href="#i-telefono" /></svg></span>
-              <a data-wa-link href="#" target="_blank" rel="noopener"><span data-wa-display></span></a>
+              <a data-wa-link href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha." target="_blank" rel="noopener"><span data-wa-display>+54 9 11 3149-6374</span></a>
             </li>
             <!-- Segundo asesor: el JS lo muestra sólo si CONFIG.whatsappSecundario tiene número -->
             <li data-wa-secundario hidden>
@@ -1587,91 +2288,116 @@
             </li>
             <li>
               <span class="ci-icon" aria-hidden="true"><svg class="icon"><use href="#i-reloj" /></svg></span>
-              <span>Respuestas en menos de 24hs por nuestros asesores</span>
+              <span>Respuestas en menos de 24&nbsp;h por nuestros asesores</span>
             </li>
           </ul>
         </div>
 
-        <form class="form" id="contact-form" novalidate data-reveal data-reveal-delay="1">
-          <div class="form-group">
-            <label class="form-label" for="nombre">
-              Nombre completo <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <input class="form-input" type="text" id="nombre" name="nombre" autocomplete="name" required
-              aria-required="true" aria-describedby="err-nombre" />
-            <span class="form-error" id="err-nombre" role="alert"></span>
+        <form class="form" id="contact-form" novalidate data-reveal="der" data-reveal-delay="1">
+          <!-- Pasos en el celu (main.js, módulo 07): sin JS, en tablet y en compu queda oculto
+               y se ven los tres pasos juntos. -->
+          <div class="form-progreso" data-form-progreso hidden>
+            <div class="form-progreso-fila">
+              <button type="button" class="form-atras" data-form-atras>
+                <svg class="icon" aria-hidden="true"><use href="#i-flecha-der" /></svg>Atrás
+              </button>
+              <p class="form-progreso-texto" data-form-estado aria-live="polite">Paso 1 de 3</p>
+            </div>
+            <div class="form-progreso-barra" aria-hidden="true"><span></span><span></span><span></span></div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="ciudad">
-              Ciudad / Localidad <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <input class="form-input" type="text" id="ciudad" name="ciudad" autocomplete="address-level2" required
-              aria-required="true" aria-describedby="err-ciudad" />
-            <span class="form-error" id="err-ciudad" role="alert"></span>
-          </div>
+          <fieldset class="form-paso">
+            <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">1</span>Tus datos</legend>
+            <div class="form-fila">
+              <div class="form-group">
+                <label class="form-label" for="nombre">
+                  Nombre completo <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input class="form-input" type="text" id="nombre" name="nombre" autocomplete="name" autocapitalize="words" required
+                  aria-required="true" aria-describedby="err-nombre" />
+                <span class="form-error" id="err-nombre" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ciudad">
+                  Ciudad / Localidad <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input class="form-input" type="text" id="ciudad" name="ciudad" autocomplete="address-level2" autocapitalize="words" required
+                  aria-required="true" aria-describedby="err-ciudad" />
+                <span class="form-error" id="err-ciudad" role="alert"></span>
+              </div>
+            </div>
+          </fieldset>
 
-          <div class="form-group">
-            <label class="form-label" for="deporte">
-              ¿Qué tipo de cancha te interesa? <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <select class="form-input form-select" id="deporte" name="deporte" required aria-required="true"
-              aria-describedby="err-deporte">
-              <option value="">Elegí una opción</option>
-              <option value="Fútbol">Fútbol</option>
-              <option value="Pádel">Pádel</option>
-              <option value="Tenis">Tenis</option>
-              <option value="Rugby">Rugby</option>
-              <option value="Hockey">Hockey</option>
-              <option value="Parquización / Espacios verdes">Parquización / Espacios verdes</option>
-              <option value="Otro">Otro / No lo sé aún</option>
-            </select>
-            <span class="form-error" id="err-deporte" role="alert"></span>
-          </div>
+          <!-- Opciones a la vista (integración, 2026-12-16): botones de opción en
+               vez de <select>. Con pocas opciones se ven todas sin abrir nada y la
+               pregunta queda siempre arriba (Baymard: los desplegables son mala
+               elección con pocas opciones). Son radios nativos: teclado con flechas
+               y lectores de pantalla sin código extra. Los opcionales pasan al
+               paso 3, así el paso 2 sólo pide lo obligatorio. -->
+          <fieldset class="form-paso">
+            <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">2</span>Tu proyecto</legend>
+            <div class="form-fila form-fila--opciones">
+              <div class="form-group">
+                <p class="form-label" id="lbl-deporte">¿Qué canchas te interesan? <span class="required-mark" aria-hidden="true">*</span> <span class="label-opcional">Podés marcar más de una</span></p>
+                <!-- §2.60 · Varias a la vez: un club o un predio suele armar más de una cancha (fútbol 5 y pádel, por ejemplo). -->
+                <div class="form-opciones form-opciones--varias" id="deporte" role="group" aria-labelledby="lbl-deporte" aria-describedby="err-deporte">
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Fútbol" /><span>Fútbol</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Pádel" /><span>Pádel</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Tenis" /><span>Tenis</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Rugby" /><span>Rugby</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Hockey" /><span>Hockey</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Parquización / Espacios verdes" /><span>Parquización / Espacios verdes</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Otro" /><span>Otro / No lo sé aún</span></label>
+                </div>
+                <span class="form-error" id="err-deporte" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <p class="form-label" id="lbl-proyecto">Tipo de proyecto <span class="required-mark" aria-hidden="true">*</span></p>
+                <div class="form-opciones" id="proyecto" role="radiogroup" aria-labelledby="lbl-proyecto" aria-required="true" aria-describedby="err-proyecto">
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Club / complejo deportivo" /><span>Club / complejo deportivo</span></label>
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Casa particular" /><span>Casa particular</span></label>
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Jardín / bar / espacio urbano" /><span>Jardín / bar / espacio urbano</span></label>
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Municipio / institución" /><span>Municipio / institución</span></label>
+                  <label class="form-opcion"><input type="radio" name="proyecto" value="Otro" /><span>Otro</span></label>
+                </div>
+                <span class="form-error" id="err-proyecto" role="alert"></span>
+              </div>
+            </div>
+          </fieldset>
 
-          <div class="form-group">
-            <label class="form-label" for="proyecto">
-              Tipo de proyecto <span class="required-mark" aria-hidden="true">*</span>
-            </label>
-            <select class="form-input form-select" id="proyecto" name="proyecto" required aria-required="true"
-              aria-describedby="err-proyecto">
-              <option value="">Elegí una opción</option>
-              <option value="Club / complejo deportivo">Club / complejo deportivo</option>
-              <option value="Casa particular">Casa particular</option>
-              <option value="Jardín / bar / espacio urbano">Jardín / bar / espacio urbano</option>
-              <option value="Municipio / institución">Municipio / institución</option>
-              <option value="Otro">Otro</option>
-            </select>
-            <span class="form-error" id="err-proyecto" role="alert"></span>
-          </div>
+          <fieldset class="form-paso">
+            <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">3</span>Contanos más <span class="label-opcional">(opcional)</span></legend>
+            <div class="form-fila form-fila--opciones">
+              <div class="form-group">
+                <p class="form-label" id="lbl-etapa">¿En qué etapa estás?</p>
+                <div class="form-opciones" id="etapa" role="radiogroup" aria-labelledby="lbl-etapa">
+                  <label class="form-opcion"><input type="radio" name="etapa" value="Recién explorando ideas" /><span>Recién explorando ideas</span></label>
+                  <label class="form-opcion"><input type="radio" name="etapa" value="Comparando presupuestos" /><span>Comparando presupuestos</span></label>
+                  <label class="form-opcion"><input type="radio" name="etapa" value="Listo para avanzar" /><span>Listo para avanzar</span></label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="espacio">
+                  Espacio aproximado disponible
+                </label>
+                <input class="form-input" type="text" id="espacio" name="espacio" placeholder="Ej: 20m x 10m" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mensaje">
+                Comentario
+              </label>
+              <textarea class="form-input form-textarea" id="mensaje" name="mensaje" rows="3"></textarea>
+            </div>
+          </fieldset>
 
-          <div class="form-group">
-            <label class="form-label" for="etapa">
-              ¿En qué etapa estás? <span class="label-opcional">(opcional)</span>
-            </label>
-            <select class="form-input form-select" id="etapa" name="etapa">
-              <option value="">Elegí una opción</option>
-              <option value="Recién explorando ideas">Recién explorando ideas</option>
-              <option value="Comparando presupuestos">Comparando presupuestos</option>
-              <option value="Listo para avanzar">Listo para avanzar</option>
-            </select>
+          <div class="form-acciones">
+            <button type="button" class="btn btn--primary btn--full" data-form-siguiente hidden>
+              Siguiente<svg class="icon form-siguiente-icono" aria-hidden="true"><use href="#i-flecha-der" /></svg>
+            </button>
+            <button type="submit" class="btn btn--primary btn--full">Enviar consulta por&nbsp;WhatsApp</button>
+            <p class="form-nota" id="form-nota">Se abre WhatsApp con tus datos listos. Te respondemos en menos de 24&nbsp;h, sin compromiso. <a href="privacidad.html">Cómo usamos tus datos</a>.</p>
           </div>
-
-          <div class="form-group">
-            <label class="form-label" for="espacio">
-              Espacio aproximado disponible <span class="label-opcional">(opcional)</span>
-            </label>
-            <input class="form-input" type="text" id="espacio" name="espacio" placeholder="Ej: 20m x 10m" />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="mensaje">
-              Comentario <span class="label-opcional">(opcional)</span>
-            </label>
-            <textarea class="form-input form-textarea" id="mensaje" name="mensaje" rows="4"></textarea>
-          </div>
-
-          <button type="submit" class="btn btn--primary btn--full">Enviar consulta por WhatsApp</button>
         </form>
 
       </div>
@@ -1688,9 +2414,9 @@
         <img class="logo-mark" src="img/logo/logo-cespad-96.webp"
           srcset="img/logo/logo-cespad-96.webp 96w, img/logo/logo-cespad-192.webp 192w" sizes="3.2em"
           width="96" height="96" alt="" loading="lazy" decoding="async" />
-        <span>Grupo CESPAD</span>
+        <span translate="no">Grupo CESPAD</span>
       </a>
-      <p class="footer-copy">© <span id="year">2026</span> Grupo CESPAD. Todos los derechos reservados.</p>
+      <p class="footer-copy">© <span id="year">2026</span> Grupo CESPAD. Todos los derechos reservados. <a href="privacidad.html">Privacidad</a></p>
       <div class="footer-social">
         <a class="social-link" href="https://www.instagram.com/grupocespad" aria-label="Instagram" target="_blank"
           rel="noopener">
@@ -1701,12 +2427,15 @@
   </footer>
 
   <!-- WhatsApp FAB — el href lo escribe main.js desde CONFIG.whatsapp -->
-  <a class="whatsapp-fab" data-wa-link href="#" target="_blank" rel="noopener"
+  <a class="whatsapp-fab" data-wa-link href="https://api.whatsapp.com/send?phone=5491131496374&text=Hola%20Grupo%20CESPAD%2C%20quiero%20consultar%20por%20una%20cancha." target="_blank" rel="noopener"
     aria-label="Escribinos por WhatsApp">
     <svg class="icon icon--fill" width="28" height="28"><use href="#i-whatsapp" /></svg>
   </a>
 
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/SplitText.min.js" defer></script>
   <script src="main.js" defer></script>
+  <script src="vidrio.js" defer></script>
 
 <script defer src="/_vercel/insights/script.js"></script>
 </body>

@@ -20,8 +20,10 @@ el sitio se sentía desarmado sin que se pudiera señalar por qué.
 
 Preguntá qué hace la pieza, no cómo querés que se vea.
 
-- **¿Flota sobre algo?** Elevada. Tarjetas, tabs, botones sobre foto, paneles,
-  flechas del carrusel, íconos de deporte del hero.
+- **¿Flota sobre algo?** Elevada. Tarjetas, botones sobre foto, paneles,
+  flechas del carrusel, íconos de deporte del hero. Los tabs de Deportes no:
+  son tiras de foto (la foto aérea de cada cancha) y el activo lo marcan la
+  foto a color y la raya verde que viaja (Bloque 13).
 - **¿Recibe algo del usuario?** Hundida. Inputs, textarea, el panel que
   contiene los swatches de color.
 
@@ -30,11 +32,11 @@ casi siempre es que todavía no se decidió si flota o recibe.
 
 ### Qué provee el consumidor
 
-El canto necesita `position: relative` en la pieza y un `::before` libre. Si ese
-pseudo-elemento ya está ocupado, hay que liberarlo: no hay forma de dibujar el
-canto sin él.
-
-La receta completa del vidrio está en el README.
+Desde el Bloque 18 (2026-12-09) **ya no hay vidrio**: la elevada es
+`color-surface` (o tinta al 78 % sobre foto) sin desenfoque, canto ni sombra, y
+la hundida es `color-surface-2` con una línea de 2 px abajo que se pone lima al
+enfocar. No hace falta `position: relative` ni `::before` libre para el canto.
+La receta de vidrio quedó como historia en el README.
 
 ---
 
@@ -65,7 +67,8 @@ regla de "uno por sección" se sigue cumpliendo, porque hay exactamente uno.
 
 ### Reglas
 
-- Radio `radius-md` (16px), el mismo que las tarjetas.
+- Radio **4px**, escrito directo en `.btn` (Bloque 16, rectángulo de cancha).
+  Es la excepción a propósito: no usa ningún token de radio.
 - Alto mínimo `tap` (44px). No es negociable.
 - Cuerpo en `text-base` (16px). El texto dice exactamente qué pasa: "Pedí tu
   presupuesto", no "Enviar".
@@ -88,7 +91,7 @@ cambió.
 
 ## Tarjeta
 
-**Contenedor de vidrio elevado, en sus dos formas: tarjeta suelta en grilla, o
+**Contenedor de superficie elevada, en sus dos formas: tarjeta suelta en grilla, o
 panel único con filas divididas por hairlines.**
 
 ### Cuál de las dos
@@ -98,7 +101,7 @@ Esta es la decisión, y es más importante de lo que parece.
 - **Tarjetas en grilla** cuando cada ítem es independiente y se compara con los
   de al lado: Por qué elegirnos, las columnas de la Comparativa.
 - **Un panel con filas** cuando los ítems son una lista: Insumos, los tabs de
-  Deportes en mobile.
+  Deportes (mobile y desktop).
 
 **No estampes tarjetas en todo.** Borde, relleno, radio y sombra cada uno dice
 "objeto separado", y se gastan por rol. Con seis ítems, seis tarjetas son ruido
@@ -134,8 +137,7 @@ de encenderla.
 
 ### Qué provee el consumidor
 
-El canto necesita `position: relative` y el `::before` libre. Si la fila lleva
-un control, que el control sea real —`<input>` con su `<label>` envolviendo la
+Si la fila lleva un control, que el control sea real —`<input>` con su `<label>` envolviendo la
 fila entera— y no un `div` con `onclick`: así el área táctil y el teclado salen
 gratis.
 
@@ -145,12 +147,12 @@ gratis.
 
 **Las cuatro etiquetas del sistema, de menos a más peso.**
 
-Todas van en mayúscula, en DM Sans, con `letter-spacing`. La diferencia es
+Todas van en mayúscula, en Sofia Sans, con `letter-spacing`. La diferencia es
 cuánto interrumpen.
 
 | | Qué es | Dónde |
 |---|---|---|
-| **Eyebrow** | Texto suelto en acento, sin fondo | Arriba de cada título de sección |
+| ~~Eyebrow~~ | **Eliminado en la fase 2 (2026-12-09).** No se vuelve a usar | — |
 | **Pastilla** | Acento al 12% con borde al 20% | Unidad de venta en Insumos, estados |
 | **Badge** | Acento macizo sobre casi negro | Una sola pieza del sitio |
 | **Quieta** | Gris atenuado, sin fondo | Contador del panel de Insumos |
@@ -177,7 +179,6 @@ decora, sacala.
 
 ### Medidas
 
-- Eyebrow: `text-xs` (13px), `letter-spacing: .12em`, peso 600.
 - Pastilla y quieta: `text-2xs` (12px), `letter-spacing: .07em`, peso 600.
 - Badge: `text-2xs`, `letter-spacing: .12em`, peso 700.
 - Todas en `radius-pill`, salvo el eyebrow y la quieta, que no llevan fondo.
@@ -189,19 +190,21 @@ tenue**: ahí el texto desaparece.
 
 ## Título de sección
 
-**El encabezado de una sección: eyebrow, título y bajada opcional.**
+**El encabezado de una sección: título y bajada opcional.**
 
 Los dos pesos y cómo elegirlos están en el README (Jerarquía de títulos). Acá
 va el resto.
 
-### El eyebrow
+### Sin eyebrow (fase 2, 2026-12-09)
 
-Una línea corta arriba del título, en acento, mayúscula, `text-xs` con
-`letter-spacing: .12em`.
+La etiqueta chica en mayúsculas arriba del título se eliminó en todo el sitio:
+es una de las marcas más reconocibles de página hecha con IA, y el 79 % de los
+visitantes escanea, así que **el título tiene que entenderse solo**. Si un
+título necesita contexto, ese contexto va en el título o en la bajada. Detalle
+y opciones descartadas en `docs/fase-2/` y `docs/DECISIONES.md` §2.9.
 
-Tiene que ser una **etiqueta o una afirmación corta**, no una frase. Y ojo con
-un tic que ya apareció: cuatro de nueve empiezan con "Nuestro/a". Si el que
-estás escribiendo también, buscá otra entrada.
+En el hero, "Canchas de césped sintético en toda Argentina" sigue dentro del
+`h1` (palabra clave + geo), debajo de la marca y en letra de lectura.
 
 ### La bajada
 
@@ -218,3 +221,36 @@ ya es subrayar todo.
 
 Centrado por defecto. Al ras izquierdo sólo cuando la sección es a dos
 columnas, como Parquización e Insumos: ahí centrar se ve peor.
+
+---
+
+## Campo de color
+
+**El fondo de Deportes toma el color del césped elegido; el cierre usa el azul
+fijo.** Decisión en `docs/DECISIONES.md` §2.13.
+
+- Cada swatch del HTML lleva `data-color`; el CSS (`:has()` sobre
+  `.deporte-detail:not([hidden]) .color-swatch.is-active`) mezcla el césped con
+  `color-bg`: azul `#112e9c` 80 %, rojo `#c41815` 50 %, terracota `#7f4628`
+  55 %, negro `#4e544d` 50 %. Verde = reposo, sin cambio.
+- La textura (`img/textura-cesped.webp`) se pide sólo al tocar un color.
+- Los hex **no son tokens todavía** (están en `styles.css` y cuentan en
+  `base.json`). Sumar un color toca la lista de selectores (3 lugares) y el HTML.
+- El cierre (`.cierre`) usa el mismo azul al 90 %: un color, dos mezclas.
+
+## Línea de cancha
+
+**Ilustración del sistema, sólo en el cierre** (§2.14). `img/linea/`:
+`linea-h`, `linea-v`, `linea-d-grande`, `linea-d-chica` (webp, 5 KB en total),
+con medidas reales de cancha. Va justo antes de "Tu cancha, lista para jugar" y
+en ningún otro lado: se descartó en Deportes, Parquización y Nosotros. Es
+pintura lisa (alfa 92–100 %), no se le agrega grano ni sombra.
+
+## Deportes en compu
+
+**Desde 992 px, foto a todo el alto del módulo y columna de texto de 18,5 rem a
+la derecha** (§2.17). La foto es `radius-md`, sin viñeta, líneas ni sombra; el
+texto va sobre `color-surface` (descripción 9,07:1). La caja de la foto es la
+misma en los cinco deportes y todos los colores (1,21:1 a 1,36:1). De 992 a
+1199 px la columna no entra: foto arriba y texto debajo. Debajo de 992 px no
+cambia nada.

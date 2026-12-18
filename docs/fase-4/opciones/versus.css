@@ -1,0 +1,137 @@
+/* Fase 4 · "Versus": la Comparativa como cancha vista de lado a lado.
+   Se suma DESPUÉS de styles.css, junto con versus.js. Estándar a la izquierda (apagada),
+   CESPAD a la derecha sobre el campo verde, línea de mitad de cancha con el ícono de cada rubro en el centro. */
+.versus-seccion { padding-bottom: 0; }
+.versus-seccion .section-header { margin-bottom: var(--space-48); }
+.versus-pie { padding-block: var(--space-48); }
+
+.versus-wrap {
+  --tiza-linea: rgba(235, 235, 229, 0.75);
+  --campo: rgba(22, 66, 31, 0.9);
+  --pad-x: max(var(--container-pad), calc((100% - var(--container-max)) / 2 + var(--container-pad)));
+  position: relative;
+  border-top: 3px solid var(--tiza-linea);
+}
+.versus { list-style: none; margin: 0; padding: 0; }
+
+.versus-fila.comparativa-col {
+  padding: 0;
+  border-radius: 0;
+  border-top: 3px solid var(--tiza-linea);
+}
+.versus-fila.comparativa-col::before { content: none; }
+.versus-cabeza + .versus > .versus-fila:first-child { border-top: 0; }
+.versus-cabeza { display: none; }
+
+.versus-centro { display: flex; align-items: center; justify-content: center; gap: var(--space-16); padding: var(--space-24) var(--container-pad) var(--space-8); }
+.versus-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 3px solid var(--tiza-linea);
+  border-radius: 50%;
+  color: var(--color-white);
+}
+.versus-icono .icon { width: 1.7rem; height: 1.7rem; }
+.versus-rotulo { font-family: var(--font-display); font-size: var(--text-xl); color: var(--color-white); }
+
+.versus-lado {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-8) var(--space-16);
+  align-items: start;
+  padding: var(--space-16) var(--container-pad);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+.versus-lado--estandar { background: var(--color-surface); color: var(--color-text-muted); }
+.versus-lado--cespad {
+  background: linear-gradient(var(--campo), var(--campo)), url('/img/textura-pasto-tile.webp') 0 0 / 600px 360px;
+  color: var(--color-text);
+  padding-bottom: var(--space-32);
+}
+.versus-lado--estandar { padding-bottom: var(--space-16); }
+.versus-tag {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.versus-lado--cespad .versus-tag { color: var(--color-white); }
+.versus-lado::before {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  grid-row: 2;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+}
+.versus-lado--estandar::before { content: '✕'; color: var(--color-error); background: rgba(255, 107, 94, 0.14); }
+.versus-lado--cespad::before { content: '✓'; color: var(--color-ink); background: var(--color-white); }
+.versus-lado--vacio::before { content: none; }
+.versus-lado--vacio p { grid-column: 1 / -1; grid-row: 2; }
+.versus-lado p { margin: 0; text-wrap: pretty; }
+.versus-lado strong { color: var(--color-white); font-weight: 600; }
+
+@media (min-width: 760px) {
+  .versus-wrap {
+    background: linear-gradient(to right, var(--color-surface) 50%, var(--campo) 50%), url('/img/textura-pasto-tile.webp') 0 0 / 600px 360px;
+  }
+  /* la mitad verde remata arriba con la raya lima de la columna recomendada */
+  .versus-wrap::after { content: ''; position: absolute; top: -3px; left: 50%; right: 0; height: 3px; background: var(--color-accent); pointer-events: none; }
+  /* línea de mitad de cancha */
+  .versus-wrap::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%); background: var(--tiza-linea); pointer-events: none; }
+
+  .versus-cabeza,
+  .versus-fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(7.5rem, 9.5rem) minmax(0, 1fr);
+    grid-template-areas: "e c p";
+    align-items: center;
+    padding-inline: var(--pad-x);
+  }
+  .versus-cabeza { padding-block: var(--space-24); }
+  .versus-cabeza > :first-child { text-align: right; padding-right: var(--space-32); color: var(--color-text-muted); }
+  .versus-cabeza > :last-child { padding-left: var(--space-32); color: var(--color-white); }
+  .versus-cabeza .comparativa-heading { margin: 0; text-align: inherit; }
+  .versus-cabeza > :first-child.comparativa-heading { text-align: right; }
+  .versus-cabeza > :last-child.comparativa-heading { text-align: left; }
+
+  .versus-fila { padding-block: 0; min-height: 11rem; }
+  .versus-lado--estandar, .versus-lado--cespad { background: none; }
+  .versus-centro {
+    grid-area: c;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--space-16);
+    background: var(--color-bg);
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .versus-icono { width: 4rem; height: 4rem; }
+  .versus-icono .icon { width: 2rem; height: 2rem; }
+  .versus-rotulo { font-size: var(--text-xl); }
+
+  .versus-lado { align-self: stretch; align-content: center; padding: var(--space-32) var(--space-32); font-size: var(--text-lg); }
+  .versus-lado--estandar { grid-area: e; grid-template-columns: 1fr auto; text-align: right; padding-left: 0; }
+  .versus-lado--estandar::before { order: 2; }
+  .versus-lado--estandar p { order: 1; }
+  .versus-lado--cespad { grid-area: p; padding-right: 0; }
+  .versus-lado--estandar { padding-bottom: var(--space-32); }
+  .versus-lado--vacio p { text-align: right; font-size: var(--text-xl); }
+  /* en compu las columnas ya dicen quién es quién */
+  .versus-lado::before, .versus-lado--vacio p, .versus-tag { grid-row: auto; }
+  .versus-tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (min-width: 760px) and (max-width: 991px) {
+  .versus-lado { font-size: var(--text-md); padding-inline: var(--space-16); }
+  .versus-cabeza .comparativa-heading { font-size: var(--text-xl); }
+}

@@ -1,0 +1,40 @@
+/* Fase 3 · Línea de cancha · C2 · Sólo el cierre
+   Un único gesto: la línea de fondo con el área (grande y chica), la D y el punto de
+   penal arriba de la franja azul del Cierre. Sin corte entre Deportes y Parquización.
+   Trazo de pintura blanca casi lisa (linea-h, linea-v, linea-d-*.webp). Se suma DESPUÉS
+   de styles.css. Sólo un pseudo-elemento absoluto (.cierre::before, que styles.css no
+   ocupa): sin layout, sin animación. */
+/* Cierre: línea de fondo + área grande con su D + área chica + punto de penal.
+   Proporciones de una cancha de fútbol (metros): área grande 40,32 x 16,5; área chica
+   18,32 x 5,5; punto a 11 m; D = arco de 9,15 m desde el punto. --s son los px por metro.
+   Las líneas quedan centradas: calc(50% + dx) pone el CENTRO de la imagen en 50% + dx. */
+.cierre {
+  --h: url('/docs/fase-3/linea/linea-h.webp');
+  --v: url('/docs/fase-3/linea/linea-v.webp');
+  --d: url('/docs/fase-3/linea/linea-d-chica.webp');
+  --s: 6px; --dw: 98px; --dh: 30px;
+}
+/* 9 px por metro sólo si el título queda por debajo (compu, 800 px de alto o más). */
+@media (min-width: 768px) and (min-height: 800px) {
+  .cierre { --d: url('/docs/fase-3/linea/linea-d-grande.webp'); --s: 9px; --dw: 142px; --dh: 41px; }
+}
+.cierre::before {
+  --aw: calc(var(--s) * 40.32); --ah: calc(var(--s) * 16.5);
+  --cw: calc(var(--s) * 18.32); --ch: calc(var(--s) * 5.5);
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: calc(var(--ah) + var(--dh));
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ebebe5 3.5px, transparent 4px) calc(50% + 0px) calc(var(--s) * 11) / 8px 8px no-repeat,
+    var(--d) 50% var(--ah) / var(--dw) var(--dh) no-repeat,
+    var(--h) 50% var(--ch) / calc(var(--cw) + 8px) 8px no-repeat,
+    var(--v) calc(50% - var(--cw) / 2) 0 / 8px calc(var(--ch) + 8px) no-repeat,
+    var(--v) calc(50% + var(--cw) / 2) 0 / 8px calc(var(--ch) + 8px) no-repeat,
+    var(--h) 50% var(--ah) / calc(var(--aw) + 8px) 8px no-repeat,
+    var(--v) calc(50% - var(--aw) / 2) 0 / 8px calc(var(--ah) + 8px) no-repeat,
+    var(--v) calc(50% + var(--aw) / 2) 0 / 8px calc(var(--ah) + 8px) no-repeat,
+    var(--h) left top / 200px 8px repeat-x;
+}

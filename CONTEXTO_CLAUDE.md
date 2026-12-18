@@ -5,6 +5,55 @@ conocer conversaciones anteriores. Si algo cambia, se actualiza acá.
 
 ---
 
+## 0. Estado actual (leer primero) — actualizado 2026-12-16
+
+- **Integración (2026-12-16, rama `integracion-qa`, sobre ronda 9):** el rediseño cerró; ahora se corrige e integra encima, sin rehacer lo aprobado. Comparativa en una sola tabla con franja (§2.40), menú del celu acoplado con barrido y brillo holográfico en los botones (§2.41), formulario con opciones a la vista (§2.42), pruebas con Chromium (§2.43) y ronda 2 de pulido: botones con la letra del menú y esquinas continuas, sombras en capas, Deportes en celu y modo liviano para equipos modestos (§2.44); ronda 3: hero sin cambio de forma, arranque ordenado en celus lentos y Deportes con cartas apiladas (§2.45); detalles de la revisión de cliente incógnito (§2.46). Pasa a `rediseno-visual` sólo con el sí de Sebas.
+- **Revisión integral (2026-12-16, rama `revision-integral` desde `rediseno-visual` c2936b7):** informe punto por punto en un Claude Doc; formulario del celu sin hueco entre campos y botón (§2.47). Sebas eligió la comparativa A (dos columnas desde la mitad, titulares cortos, tirador con flechas y pasada sola al entrar) y el orden nuevo del formulario en el celu (§2.48). Las secciones ocultas siguen ocultas hasta tener datos de Marcelo.
+- **Ronda 2026-12-16 noche (rama `ronda-comparativa-deportes`, §2.49):** Deportes de costado sin cartas ni blur, comparativa con desenfoque sólo junto a la línea y titulares con la letra de los botones. Falta decidir qué hace el deslizador en compu.
+- **Control general 2026-12-17 (§2.50):** Lighthouse celu 96 / 100 / 100 / 100, compu 100 en las cuatro; axe 0 en 14 tamaños. Antes y después en compu, destildar en el formulario, nota bajo el botón. Lo que necesita el panel: `docs/PANEL-DATOS.md`.
+- **Rama `mejoras-control-general` (§2.51, sin mergear):** recomendaciones del control chocadas contra lo decidido; quedan privacidad, enlace al presupuesto al cierre de la comparativa y control automático en GitHub Actions. Entrada del hero en CSS y fotos angostas de 180 px: celu mediana 97, compu 100.
+- **Rama de trabajo:** `rediseno-visual` (bloques 12 a 18b y fase 3). `main` es lo
+  publicado. El merge lo decide Sebas.
+- **Rediseño en curso:** plan por fases en `docs/PLAN-IDENTIDAD.md`. Fases 1
+  (tipografía), 2 (sin marcas de IA, bloques 17 a 18b) y 3 (color) hechas.
+  Quedan 2 FAIL del inspector, explicados en `DECISIONES.md` §2.11.
+- **Deportes en compu (2026-12-11, `DECISIONES.md` §2.20 punto 5):** el nombre del deporte vuelve a ser display, `--display-deporte` (72 a 112 px) en la columna de 18,5 rem. La cancha dibujada (punto 3) queda pendiente, Sebas la redefine.
+- **Comparativa V2 (2026-12-12, `DECISIONES.md` §2.21 "Aplicado (Comparativa V2)"):** lado estándar en gris frío con óxido (`--color-oxido`), problemas tachados con trazo de tiza (`linea-h-oxido.webp`), 5 filas (Uniones, Base, Estructura, Iluminación, Postventa); "Tono y brillo" y "Desgaste" ocultas (`hidden`) hasta que Marcelo confirme.
+- **Fase 3, hecha (2026-12-10):** cierre en azul pleno con el área de una
+  cancha pintada arriba, y Deportes que toma el color de césped elegido
+  (verde de siempre en reposo). Ver `DECISIONES.md` §2.13 y §2.14. Sigue la
+  fase 4.
+  Skills del proyecto en `.claude/skills/` (ponytail, web-design-guidelines).
+- **Deportes en compu (2026-12-11, sin commitear):** foto de 1,2 a 1,4:1 con el
+  texto, los colores y el botón en una columna al costado, sin viñeta. Ver
+  `DECISIONES.md` §2.17.
+- **Fase 4, bloque B (2026-12-11, sin commitear):** foco y flechas en los colores de césped, títulos de pieza a 1,1, Proceso 2 x 2 en tablet, áreas táctiles de 44 px, WhatsApp que no tapa tabs ni colores, etiquetas a 14 px. Ver `DECISIONES.md` §2.18.
+- **Cinta (2026-12-12, sin commitear, `DECISIONES.md` §2.21):** la cinta bajo el hero pasa de la ficha técnica a la línea de cal (franja tiza, marca y frases de la web, `aria-hidden`, botón de pausa aparte). Tokens `color-cal`, `cinta-frase`, `cinta-marca`.
+- **Animaciones de aparición con GSAP (2026-12-12, sin commitear, `DECISIONES.md` §2.21 "Aplicado (animaciones)"):** `vendor/gsap` (gsap + SplitText, `defer` antes de `main.js`). Hero letra por letra (izquierda) y bajada por palabras (derecha); títulos por renglón con máscara; bloques 10 px + fundido o desde su lado (`data-reveal="izq|der"`). El CSS ya no oculta nada: sin GSAP/JS o con reducir movimiento todo se ve (`GSAP_OK` en `main.js`).
+- **Cancha pintada de fondo en Deportes (2026-12-12, `DECISIONES.md` §2.21 "No aplicado (cancha)"):** construida y medida, NO aplicada: en 1440 con CPU 4x cae a 54,2 fps (59,0 sin cancha) por el desvanecido; en 390 mantiene 59. Código listo en `docs/fase-4/cancha-pintada/`. Decide Sebas.
+- **Ronda 5 (2026-12-12, rama `pulido-ronda-5`, `DECISIONES.md` §2.22):** vidrio flotante en íconos (`vidrio.js`), íconos redibujados, Comparativa en filas sin tachado, formulario en 3 pasos, cancha pintada aplicada (opción 1), barrido de colores en el título del hero, nubes en Parquización (`nubes.js`). Falta medir fps/LCP/CLS con `herramientas/medir`. El merge a `rediseno-visual` lo decide Sebas.
+- **Ronda 6 (2026-12-12, rama `ronda-6`, `DECISIONES.md` §2.23 a §2.25):** título del hero tipo DiaTextReveal fino, hover de íconos como en `main`, cancha de Deportes con textura de cal, cielo animado en Parquización, Proyectos como Simple Marquee (sigue oculta; se ve con `?ver=proyectos`, fotos de prueba a confirmar). El merge a `rediseno-visual` lo decide Sebas.
+- **Ronda 7 (2026-12-12, rama `ronda-7`, `DECISIONES.md` §2.26 y §2.27):** esqueletos con la forma de cada foto y llegada directa a cualquier ancla (sin deslizamiento inicial, sin `cv-auto` en secciones visibles, nada visible se esconde con GSAP); formulario de a un paso en celu (≤767 px) con barra de progreso y botón pegado abajo. Merge a `rediseno-visual` lo decide Sebas.
+- **Ronda 8, íconos (2026-12-12, rama `r8-iconos`, `DECISIONES.md` §2.29):** sprite en Hugeicons Free (MIT), pala de pádel adaptada de la misma familia, trazo fino por contexto (hero 0,8, tabs 1). Quedan propios arena, rollo, bulto y estructura.
+- **Ronda 8, inmersión (2026-12-12, rama `r8-inmersion`, `DECISIONES.md` §2.33):** secciones como cartas (la siguiente sube con esquinas y sombra, la anterior se hunde con `view()`), viaje propio a las anclas que llega exacto pegado al header, microinteracciones en todo lo que se toca, hero en una sola partitura desde el barrido de la marca, `body` con `overflow-x: clip`.
+- **Ronda 8 completa (2026-12-15, rama `ronda-8`, `DECISIONES.md` §2.28 a §2.35):** título del hero fiel a la demo de Magic UI, íconos Hugeicons, Comparativa en dos bloques en celu, Deportes deslizable con tabs abajo en celu, secciones como cartas y anclas exactas, cancha colgando del borde de arriba pintada con tiza al bajar, foto protagonista en compu, cielo en video HD y césped real en Por qué elegirnos. El merge a `rediseno-visual` lo decide Sebas.
+- **Estándar general (NEXUS, `07-diseno-ux/`):** antes de diseñar, leer `oficio-web.md`, `accesibilidad.md`, `seo-geo.md` y el checklist de revisión. Lo de acá es específico de CESPAD; lo general vive en NEXUS.
+- **Competencia (2026-12-15):** `docs/COMPETENCIA-2026-12.md`. Lo que falta en todo el rubro es prueba verificable: obras con lugar, deporte y año, testimonios con nombre, cifras que Marcelo respalde. Guía para Proyectos, Contador y Testimonios.
+- **Resumen de una página:** `docs/CONTEXTO-ACTUAL.md`.
+- **Qué se eligió, qué se descartó, con números y por qué:**
+  **`docs/DECISIONES.md`**. Leerlo antes de proponer algo visual.
+- **Elegido por Sebas, no tocar:** tipografía B (Sofia Sans Extra Condensed +
+  Sofia Sans + Tourney + Anybody), botón lima con fibra de césped, colores de
+  césped dentro de la foto en celu y tablet.
+- **Reglas de movimiento y velocidad:** `docs/ANIMACION-Y-VELOCIDAD.md`.
+- **Cómo verificar cada bloque:** CLS, LCP y fps contra `main`; formulario
+  hasta WhatsApp; tabs con teclado; "reducir movimiento"; sin desborde en
+  375, 390, 820, 1280 y 1440; `python design-system/verificar.py`. Todo eso
+  lo corre `python herramientas/medir/todo.py` (README en esa carpeta, con
+  la última corrida contra `main`).
+
+---
+
 ## 1. El negocio
 
 Grupo CESPAD vende e instala canchas de césped sintético en **Córdoba,
@@ -39,8 +88,13 @@ Tres perfiles de cliente:
   `grupocespad.com` redirige con 308 a `www`. La URL vieja
   https://grupo-cespad-actualizacion.vercel.app/ sigue andando como espejo,
   pero ya no es la canónica.
-- **Ramas (28-09-2026):** sólo `main`. `bloque-6-insumos` y
-  `bloque-4-deportes` ya se mergearon y se borraron.
+- **Ramas (2026-12-09):** `main` (publicado) y `rediseno-visual` (trabajo
+  actual). Sebas pidió borrar las que no sirven (2026-12-09). Claude no puede
+  borrar ramas en GitHub desde su sesión (el proxy lo rechaza con 403), así que
+  **quedan para que Sebas las borre en GitHub → Branches:** `bloque-12/13/14`
+  (todo su contenido está en `rediseno-visual`), `ccr-fd170781-pkkidn`
+  (agregaba y revertía plugins: diferencia cero) y `vercelignore-notas` (su
+  `.vercelignore` ya se pasó a `rediseno-visual`).
 - **Sistema de diseño:** la carpeta `design-system/` del repo (ver punto 4b).
   **Se consulta antes de agregar cualquier cosa nueva.**
 - **Diseño de Insumos, hecho aparte con Claude Design:**
@@ -154,15 +208,18 @@ El artifact **https://claude.ai/artifact/7j4tHUo3cRS3DZTtkKnMPm** (privado) es
 el visor, con preview en vivo de cada componente. Es cómodo para mirarlo o
 mostrarlo, pero **si los dos no coinciden, manda la carpeta.**
 
-Las cuatro reglas que más se rompen:
+Las cinco reglas que más se rompen:
 
 1. **Un solo acento.** Si algo necesita destacarse y el acento ya está cerca,
    se cambia el peso o la superficie, no se suma un color.
 2. **Sólo dos superficies:** elevada (flota) y hundida (recibe algo). No hay
    una tercera.
 3. **Cuatro radios:** contenedor `lg`, tarjeta `md`, control `sm`, pastilla
-   `pill`.
+   `pill`. **Excepción desde el Bloque 16:** los botones principales son
+   rectángulos de 4 px (la cancha es un rectángulo).
 4. **El ritmo no se toca:** `space-xl` arriba y abajo en todas las secciones.
+5. **El lima es la señal de acción** (Bloque 16): botones, lo elegido y
+   links. Adornos en tiza. Ver `docs/DECISIONES.md` §2.5.
 
 **Si cambia un token en `styles.css`, se actualiza el sistema en el mismo
 commit.** Para no tener que confiar en que se hizo:
@@ -188,8 +245,17 @@ HTML5 semántico + CSS3 con custom properties + JS vanilla en IIFEs.
 | `main.js` | Módulos IIFE independientes, cada uno hace early-return si su markup no existe (por eso se puede borrar una sección sin romper nada). Acá vive `CONFIG` con el número de WhatsApp: **es el único lugar donde se toca**, alimenta el FAB, el teléfono visible y los botones de cada deporte. **Número definitivo: `5491131496374` (+54 9 11 3149-6374, Buenos Aires).** Reemplazó al viejo de Córdoba (351); no volver a "corregirlo" a un 351. El único otro lugar donde aparece es el `telephone` del JSON-LD en `index.html`. |
 | `img/_originales/` | Fuente de reprocesamiento, no se sirve. Incluye `logos/` con los logos viejos (ver punto 9). |
 
-Fuentes (Google Fonts): **Bebas Neue** (display) + **DM Sans** (body).
+Fuentes alojadas en `fonts/` (Bloque 15, OFL): **Sofia Sans Extra Condensed**
+itálica (títulos), **Sofia Sans** (texto), **Tourney** (botones de deportes) y
+**Anybody** (cifras). Ya no se usa Google Fonts.
 `IntersectionObserver` para reveals y contadores.
+
+| Archivo nuevo del rediseño | Qué es |
+|---|---|
+| `cancha-viva.js` | Fondo de césped en WebGL de la franja de cierre. Se descarga sólo cerca de esa sección |
+| `fonts/` | Las cuatro fuentes y sus licencias |
+| `docs/` | Plan de identidad, decisiones, animación y velocidad, capturas de comparación |
+| `.vercelignore` | Que Vercel no publique notas, `docs/`, `design-system/` ni originales |
 
 ### Convenciones de imágenes
 - `pastos/*.webp` → 200px, q78
@@ -210,8 +276,8 @@ Fuentes (Google Fonts): **Bebas Neue** (display) + **DM Sans** (body).
 **Performance (bloques 1, 2A-2D).** Payload de 12.6MB a ~3MB. Compresión de
 imágenes, preload del LCP, CSS crítico inline, `content-visibility`, preload de
 las 2 woff2 del above-the-fold. Resultado: **mobile PageSpeed 92** (FCP 0.9s,
-LCP 2.8s), **desktop 90**. CLS desktop 0.191, aceptado como no crítico porque el
-tráfico principal es mobile.
+LCP 2.8s), **desktop 90**. CLS desktop 0.191 en ese momento; **resuelto en
+los bloques 13 y 15** (hoy 0 en `rediseno-visual`).
 
 **Bloque 4A — Deportes.** Container de 90rem sólo en esta sección. Tabs
 laterales en desktop con altura fija distribuidos en columna; en mobile, tabs
@@ -346,13 +412,14 @@ tumbar el sitio entero sin que nadie se dé cuenta:**
   Analytics dejó de ser un `<script>` inline y pasó al tope de `main.js`
   (módulo 00). El orden se mantiene porque los dos scripts son `defer` y los
   defer corren en orden de aparición.
-- **Los dos `onload` inline del `<head>` son intocables.** `onload="this.media
-  ='all'"` en la hoja de Google Fonts y `onload="this.rel='stylesheet'"` en el
-  preload de `styles.css` son los que cargan el CSS diferido. Al primer intento
+- **El `onload` inline del `<head>` es intocable.** `onload="this.rel=
+  'stylesheet'"` en el preload de `styles.css` carga el CSS diferido. (Hasta el
+  Bloque 15 había otro, `this.media='all'`, en la hoja de Google Fonts; se fue
+  con Google Fonts y su hash se sacó del CSP el 2026-12-09.) Al primer intento
   el CSP los bloqueó y la página quedaba sin estilos abajo del fold. Se
   resuelven con `'unsafe-hashes'` + el sha256 de cada handler, que está escrito
-  en el `vercel.json`. **Si cambiás el texto de uno de esos dos atributos, hay
-  que recalcular su hash o el sitio se rompe.**
+  en el `vercel.json`. **Si cambiás el texto de ese atributo, hay que recalcular
+  su hash o el sitio se rompe.**
 - `style-src` sí lleva `'unsafe-inline'`, y no hay forma de evitarlo: los
   swatches de color usan `style="--swatch: url(...)"` en el markup, y los
   hashes no aplican a atributos `style`. Es un riesgo mucho menor que el de
@@ -467,8 +534,197 @@ sola URL, porque es una landing). El HSTS del `vercel.json` no molestó: el SSL
 se emitió antes de que hiciera falta. **Si algún día cambia el dominio
 canónico, hay que tocar esas seis URLs y los dos archivos.**
 
+**Bloque 12 — Pulido visual (09-12-2026), rama `bloque-12-pulido-visual`.**
+Auditoría con Playwright en 1440x900, 1280x720, 820x1180, 390x844 y 375x667.
+Cuatro cambios chicos, sin tocar copy, paleta, tipografía ni estructura:
+
+1. **Tabs de Deportes sin cajas.** En desktop eran cinco piezas de vidrio
+   con canto, cada una de 165px de alto: competían con la foto y estiraban la
+   sección. Ahora son una lista tipográfica (número `01`-`05`, ícono, nombre)
+   separada por líneas finitas, y el activo lo marca **un indicador que viaja**
+   de un tab al otro (pastilla de acento con el filo izquierdo de siempre).
+   En mobile el mismo indicador corre por debajo del control segmentado, con
+   una raya de acento abajo. Se sacó el canto por tab (`.deportes-tab::before`
+   salió de la lista del canto); el contenedor mobile lo conserva. Sobre los
+   tabs de desktop hay una luz que sigue al cursor (sólo mouse, sólo opacidad).
+   El indicador lo crea `initDeportes` en `main.js` y se mueve sólo con
+   `transform`; sin JS el `.is-active` sigue marcando el tab.
+2. **Deportes entra en una pantalla.** `.deporte-detail` pasó de
+   `min-height: 54rem` fijo a `clamp(36rem, calc(100svh - 11rem), 54rem)`.
+   Al llegar al módulo se ven tabs, foto, colores y botón sin scrollear.
+   La sección bajó de 1361 a 1221px en 1440x900 y de 1361 a 1073px en 1280x720.
+3. **Hero en notebooks bajas.** En 1280x720 medía 739px y los nombres de los
+   deportes quedaban bajo el pliegue. `.hero-brand` usa
+   `min(14vw, 18svh)` (también en el CSS crítico inline) y el padding de abajo
+   en desktop pasó de 40svh a 38svh. Con 900px de alto o más no cambia.
+4. **Línea del Proceso.** Era un trazo de 16px entre columnas que se leía como
+   error de render. Ahora une cada número con el siguiente y se dibuja cuando
+   el paso aparece (`scaleX`/`scaleY`, con el mismo escalón de delay).
+
+Sobre 100vh por sección: se midió y **sólo el hero tiene que ocupar la
+pantalla**. Forzar `min-height: 100dvh` en el resto agrega aire vacío en
+desktop (Proceso mide 0.63 de pantalla) y en mobile no hace nada, porque el
+contenido ya mide entre 1.2 y 2.6 pantallas. El hero sigue con `100svh` y no
+`dvh` a propósito: `dvh` cambia de alto cuando la barra del navegador aparece
+o se esconde, y eso hace saltar el hero mientras se scrollea.
+
+**Bloque 13 — Rediseño visible (09-12-2026), rama `bloque-13-rediseno-visible`**
+(sale de `bloque-12-pulido-visual` y la incluye). Sebas pidió que se note el
+cambio: el Bloque 12 había quedado demasiado sutil. Movimiento, alturas y
+números medidos en **`docs/ANIMACION-Y-VELOCIDAD.md`**.
+
+1. **Secciones a pantalla completa:** `min-height: 100vh` en compu y tablet y
+   `100dvh` en celu, con el contenido centrado en alto. El hero sigue en
+   `100svh`. Deportes entra entera en una pantalla de 900 px: el detalle se ata
+   al alto de la pantalla, los colores y el botón van en una fila, y la
+   sección tiene 40 px abajo en vez de 112 (única excepción al ritmo).
+2. **Tabs de Deportes con foto:** cada tab es la foto aérea de su cancha, la
+   misma del hero, así que no suma descarga. Apagada en reposo y a color en el
+   activo. El indicador que viaja quedó como la raya verde (izquierda en
+   compu, abajo en celu). Reemplaza a la lista con número del Bloque 12.
+3. **Movimiento:** la marca del hero hace una ola letra por letra, los títulos
+   suben palabra por palabra, los botones verdes tienen imán (sólo con mouse) y
+   todos se hunden al apretar. Por qué elegirnos y Comparativa tienen luz que
+   sigue al cursor, y en Deportes hay franjas de corte de césped que se
+   deslizan con el scroll.
+4. **Proceso y Por qué elegirnos más grandes en compu**, para que la pantalla
+   completa no quede vacía.
+5. **CLS del hero arreglado:** el CSS crítico no tenía las reglas de desktop
+   (header de 80 px, ancho máximo del hero), y la fuente de respaldo partía la
+   marca en dos. `main` tenía CLS de 0,061 en compu; la rama da 0,016.
+
+Verificado con Playwright: tabs (click, teclado, link del hero, cambio de
+tamaño, movimiento reducido), colores, formulario hasta abrir WhatsApp, sin
+errores de consola y sin desborde horizontal en 375, 390, 820, 1280 y 1440.
+La rama la subió Claude porque Sebas lo pidió en el chat del 09-12-2026; el
+merge a `main` sigue siendo de Sebas.
+
+**Bloque 14 — Fondos vivos (09-12-2026), rama `bloque-14-fondos-vivos`**
+(sale de `bloque-13-rediseno-visible` y la incluye). Sebas pidió fondos
+animados del estilo de reactbits.dev/backgrounds/micro-slats para dar
+profundidad. Se hizo la **cancha viva**: fibras de césped en perspectiva
+con olas de viento y crestas verde lima, detrás de Deportes y Contacto.
+Archivo nuevo `cancha-viva.js` (WebGL1, sin dependencias, se descarga sólo
+cerca de esas secciones). Reglas, guardián de rendimiento y números en
+`docs/ANIMACION-Y-VELOCIDAD.md` §2b. Si el fondo no puede correr, quedan
+las franjas de corte quietas (Deportes) y el fondo liso (Contacto).
+Verificado: botones de Deportes, formulario hasta WhatsApp con la cancha
+detrás, movimiento reducido (no descarga el archivo) y CLS (0,016 / 0).
+
+**Rama única desde el 09-12-2026:** Sebas pidió trabajar con una sola rama.
+Se trabaja en **`rediseno-visual`**, con un commit por paso. Las ramas
+`bloque-12/13/14` ya no sirven (ver punto 2: las borra Sebas en GitHub).
+
+**Cancha viva, ajuste (09-12-2026):** se sacó de Deportes y Contacto
+(competía con las fotos reales y con el formulario). Ahora vive sólo en una
+franja de cierre nueva antes de Contacto: "Tu cancha, lista para jugar" +
+"Pedí tu presupuesto" (mismo nombre que el botón del hero). Se mueve al
+entrar y después se queda quieta y deja de dibujar.
+
+**Bloque 15 — Tipografía deportiva (09-12-2026), rama `rediseno-visual`**
+Fase 1 de `docs/PLAN-IDENTIDAD.md`, combinación **B** elegida por Sebas.
+Fuentes alojadas en `fonts/` (OFL, licencias al lado), sin Google Fonts:
+- Sofia Sans Extra Condensed itálica 800–900 en mayúscula: títulos, logo, menú.
+- Sofia Sans: texto (cuerpo sube a 17px, bajadas a 18px, tarjetas a 16px).
+- Tourney itálica angosta: sólo etiquetas de los botones de deportes.
+- Anybody itálica ancha: sólo cifras cortas (pasos del Proceso, contador de tabs).
+Respaldos con medidas ajustadas (`Titulos Respaldo`, `Texto Respaldo`) para
+que el cambio de fuente no mueva nada. La CSP de `vercel.json` ya no permite
+dominios de Google. `main.js` espera a Sofia Sans Extra Condensed para partir
+"Grupo CESPAD" en letras.
+Medido contra `main`: CLS 0 en celu y compu (main: 0,061 en compu), LCP igual
+(≈350 ms), 60 fps. Inspector de gusto: 10 FAIL (main 12); los que quedan son
+de la fase 2 (etiquetas sobre títulos, numeración, vidrio, sombras).
+
+**Bloque 16 — Color con roles y Deportes estable (09-12-2026), rama `rediseno-visual`**
+- El lima queda como señal de acción: botones principales, lo elegido (raya
+  del tab, aro del color, columna recomendada) y links. Cejas, íconos,
+  números, puntos y la línea del Proceso pasan a tiza. Medido: de ~60
+  lugares con lima a 8.
+- Botón principal: rectángulo de 4 px, lima con la fibra de
+  `textura-pasto-tile.webp` en soft-light (opción B que se mostró a Sebas),
+  sin brillo. Contacto del menú igual y sin el anillo que latía.
+- Base verde noche `#0e1410`, superficies verdosas, texto tiza `#ebebe5`.
+- Comparativa sin vidrio: la recomendada por tono y raya lima arriba.
+- Deportes en celu/tablet: los colores de césped van arriba de la foto y la
+  foto tiene alto fijo, así el botón queda en el mismo lugar en los cinco
+  deportes (antes saltaba 170 px entre pádel/tenis y el resto).
+Medido: CLS 0, LCP ≈310–350 ms, formulario y colores andando.
+
+**Bloque 16b — Ajustes que pidió Sebas (09-12-2026)**
+- **A Sebas le gusta** la selección de colores de césped **dentro de la foto**
+  de cada deporte (celu y tablet, que se ven igual). Se mantiene así. Pidió
+  que tape menos la foto: pastilla más transparente (55 %) y círculos
+  visibles de 32 px, con el área táctil de 44 px intacta (padding
+  transparente + aro con outline hacia adentro). En compu los colores siguen
+  en el cuerpo de la tarjeta, como estaban.
+- **A Sebas le gusta el lima con césped** y lo quiere pulido: la fibra va en
+  una capa aparte (`::before`, soft-light al 60 %, 240 px) para conservar el
+  lima de la marca sin ensuciarlo. Al pasar el mouse la fibra se corre un
+  poco. Mismo tratamiento en Contacto del menú.
+
+**Bloque 17 — Fase 2, cejas fuera y hero ordenado (09-12-2026)**
+Sebas eligió la opción A de `docs/fase-2/cejas-propuesta.md` (capturas en
+`docs/fase-2/img/`), armada por dos subagentes Sonnet encadenados.
+- Se borraron las 10 cejas (7 visibles y 3 de secciones ocultas). Los títulos
+  que iban detrás bajaron un paso de `data-reveal-delay`.
+- Deportes: "Cada deporte pide una cancha distinta". Parquización: "Parquización
+  para tu casa" (a 375 px el título viejo daba 3 renglones).
+- Hero: la marca primero y debajo "Canchas de césped sintético en toda
+  Argentina" en Sofia Sans 600, sin mayúsculas espaciadas, dentro del `h1`.
+  Bajada reducida a una frase; la lista de deportes ya está en los paneles.
+  Sebas pidió menos texto en el medio del hero sin perder SEO.
+- SEO: `<title>` y `og:title` = "Canchas de césped sintético en Córdoba y
+  Argentina | Grupo CESPAD"; meta descripción con qué, deportes, dónde y
+  "presupuesto sin cargo"; `theme-color` verde noche.
+Medido: ningún título pasa de 2 renglones (375/390/1440), nombres de deportes
+del hero dentro de la primera pantalla (575 de 667, 752 de 844), CLS 0,
+LCP 300–304 ms (main 316–352), formulario hasta WhatsApp, tabs y movimiento
+reducido sin errores. Inspector: 8 FAIL (la ceja que queda es el badge).
+
+**Bloque 18 — Fase 2, sin marcas de plantilla (09-12-2026)**
+Sebas pidió sacar el cartel "Nuestro estándar" y seguir con la fase 2.
+- Fuera el cartel "Nuestro estándar" (se confundía con "Cancha estándar").
+- Proceso: números 1–4 sin el cero de relleno (la `<ol>` ya da el orden; el
+  número es `aria-hidden`). Botones de deportes en compu sin contador 01–05.
+- Sin vidrio en ningún lado: íconos del hero, tabs, panel y tarjetas de
+  Deportes, Por qué elegirnos, flechas del carrusel y header al scrollear.
+  Se separan por tono. Sin sombras en reposo salvo el botón de WhatsApp.
+- Formulario: campos llenos en `surface-2` con línea de 2 px abajo (lima al
+  enfocar), sin caja alrededor.
+- Etiquetas chicas a letra de lectura: cinta de deportes en 16 px sin
+  mayúsculas espaciadas, "Color de césped" a 14 px.
+- Columna recomendada de la Comparativa: raya lima como borde superior.
+- Links de texto con subrayado continuo (antes punteado). Sin rayas finas en
+  la cinta ni en el pie: los separa el tono.
+Medido: inspector de 8 FAIL a **2** (quedan la sombra de texto del hero, que
+sostiene la lectura sobre las fotos, y los nombres del hero que tapa el
+header o el botón de WhatsApp al scrollear). CLS 0 / 0,0008, LCP 268–284 ms
+(main 328–340), formulario, tabs y movimiento reducido sin errores.
+
+**Bloque 18b — WhatsApp que no tapa y sombra del hero (09-12-2026)**
+Pedido de Sebas: "no debería tapar el WhatsApp" y "la sombra muy sutil y
+profesional".
+- `main.js` módulo 13 (`initFab`): el botón de WhatsApp se esconde mientras
+  el hero o Contacto ocupan la franja del medio de la pantalla, y mientras un
+  botón principal pasa por la franja de abajo (15 % inferior), donde vive el
+  círculo. Sin JS aparece como antes. Escondido = `visibility: hidden` (sale
+  del orden de tabulación). Sombra más corta y sin halo verde; en celu 52 px a
+  16 px del borde, respetando la zona segura del iPhone.
+- Hero: sombra de texto mínima (`0 1px 2px` al 30–35 %, más un difuso al 22 %
+  en la marca) y una mancha oscura muy suave detrás del bloque de texto dentro
+  del velo (`radial-gradient` al 42 %), que sostiene la lectura sin que se vea
+  como forma. Inline y `styles.css` iguales.
+Medido: CLS 0 / 0,0016, LCP 184–288 ms (main 312–356), formulario, tabs y
+movimiento reducido sin errores. Inspector sigue en 2 FAIL: la sombra de
+texto (ahora mínima, a pedido) y "texto tapado", que es el menú fijo pasando
+por arriba de "Pádel" y "Hockey" al scrollear (logo a la izquierda, Contacto
+a la derecha): comportamiento normal de un menú fijo.
+
 ### Qué NO tocar
 Esto ya funciona y costó trabajo:
+- Los **colores de césped sobre la foto** de Deportes en celu y tablet, y el
+  **botón lima con fibra de césped**: los eligió Sebas (Bloque 16b).
 - El **hero de 5 paneles** con selector de deporte. Es lo más distintivo del
   sitio, nadie en el rubro lo hace.
 - El **deep-link** hero → tab de Deportes (medido: tab activo en 42ms).
@@ -554,8 +810,9 @@ escribir alguno, se respeta la sustancia listada acá, no la redacción vieja.
 - **Nosotros (sticker):** "Los mejores materiales".
 - **Nosotros (descripción):** "…proyectos de parquización que perduran en el
   tiempo. Combinamos conocimiento y los mejores materiales…".
-- **Deportes (título):** eyebrow "Deporte por deporte" + H2 "Cada uno pide una
-  cancha distinta". **No volver a enumerar los cinco deportes en el H2**, se
+- **Deportes (título):** H2 "Cada deporte pide una cancha distinta". (Hasta
+  la fase 2 era eyebrow "Deporte por deporte" + "Cada uno pide una cancha
+  distinta"; Sebas aprobó fundirlo el 2026-12-09.) **No volver a enumerar los cinco deportes en el H2**, se
   hace eterno y los nombres ya están en otros cinco lugares de la página.
 - **Deportes (subtítulo):** "Seleccioná tu deporte de interés y conocé los
   detalles de cada uno", con negrita en "Seleccioná tu deporte" y "detalles de
@@ -567,7 +824,13 @@ escribir alguno, se respeta la sustancia listada acá, no la redacción vieja.
 - **Rugby:** usos intensivos y la mejor absorción de impactos.
 - **Hockey:** superficies de arena y de agua, todo tipo de partido, alto nivel.
 - **Parquización:** el mismo césped de clubes adaptado a jardines, quinchos,
-  terrazas y comercios. El gancho es chicos, mascotas y no regar.
+  terrazas y comercios. El gancho es chicos, mascotas y no regar. Desde la
+  fase 2 el H2 es "Parquización para tu casa" y "la misma superficie que pisan
+  los clubes" va en la bajada.
+- **Hero:** h1 = "Grupo CESPAD" + "Canchas de césped sintético en toda
+  Argentina" (debajo, en letra de lectura). Bajada: "Del club profesional al
+  patio de tu casa." Los cinco deportes ya están nombrados en los paneles del
+  hero, en la meta descripción y en el JSON-LD.
 - **Por qué elegirnos:** Alta durabilidad / Instalación / Presupuesto sin cargo.
 - **Comparativa:** 4 ítems por lado. El de CESPAD cierra con postventa y
   seguimiento.
@@ -605,9 +868,8 @@ y desktop.
 ## 9. Qué falta
 
 ### Inmediato
-- **Logo.** Sebas lo está buscando/haciendo. El header ya tiene el slot: hay un
-  `<a class="logo">` con el texto de marca. Cuando esté el logo, va un `<img>`
-  adentro. Los logos viejos están en `img/_originales/logos/` (`Logo.png`,
+- ~~**Logo.**~~ **Hecho:** el header y el footer usan
+  `img/logo/logo-cespad-96.webp` (no se recolorea). Los logos viejos están en `img/_originales/logos/` (`Logo.png`,
   `Logo.jpg`, `logo1.jpeg`, `logo2.jpeg`) — rescatados de backups que se
   borraron, **son las únicas copias fuera del historial de git**.
 - **README.** Quedó reescrito el 20-09-2026 en primera persona para GitHub.
@@ -676,8 +938,7 @@ Es lo que más consultas va a traer ahora, y casi nada es código.
   Idea abierta: un botón "Materiales para encargar" que lleve a una **página
   aparte** dedicada al catálogo, en vez de una sección.
 ### No bloqueante
-- CLS desktop 0.191. Si desktop pasa a ser tráfico crítico, el fix requiere
-  `size-adjust` en `@font-face` o self-hosting de fuentes.
+- ~~CLS desktop 0.191~~ → resuelto: fuentes propias con `size-adjust` (Bloque 15).
 - Verificar visualmente que el swatch de tenis terracota se ve bien contra el
   verde y el azul.
 
@@ -695,8 +956,9 @@ El detalle largo está en la conversación; acá queda lo accionable.
   todo el sitio.
 - **Botones:** una sola receta (mismo radio, padding, tamaño y familia) en las
   3 variantes.
-- **Fondos:** alternancia disciplinada de 3 superficies (`#0a0a0a`, `#141414`,
-  verde-pasto `#0d130c`).
+- **Fondos:** alternancia disciplinada de 3 superficies (hoy `#0e1410`,
+  `#141b16` y verde-pasto `#0d130c`; hasta el Bloque 16 eran `#0a0a0a` y
+  `#141414`).
 - **Accesibilidad:** `:focus-visible` global de 3px, skip link, ARIA de tabs,
   targets de 44px. **Contraste AA verificado midiendo el pixel real** detrás
   del texto atenuado sobre el vidrio nuevo: 6.5:1, el 4B.2 no lo rompió.
@@ -797,6 +1059,11 @@ Qué aprender de eso:
 - El gusto de Sebas manda sobre cualquier regla de manual de diseño.
 - No aplicar recomendaciones de skills de diseño en masa. Se sintió como
   cambios "al pedo".
+
+**Lo que funcionó en el rediseño de diciembre (2026-12-09):** mostrar
+opciones con imágenes y que Sebas elija (tipografía, lima), cambios que se
+noten (el Bloque 12 fue "demasiado sutil"), capturas fijas y no videos, y medir
+cada bloque contra `main`. Detalle en `docs/DECISIONES.md` §3.
 
 ---
 

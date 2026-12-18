@@ -1,0 +1,136 @@
+/* Fase 4 · impacto: tres cintas. Se suma DESPUÉS de styles.css, con cinta.js.
+   Común: alto fijo (sin CLS), velocidad en px/s (--dur la calcula el JS), pausa al pasar el mouse,
+   quieta con "reducir movimiento" (styles.css ya apaga .marquee-track.is-ready). */
+.cinta { padding: 0; border: 0; overflow: hidden; position: relative; }
+.cinta .marquee-track.is-ready { animation-duration: var(--dur, 60s); }
+.cinta:hover .marquee-track { animation-play-state: paused; }
+.cinta .marquee-content { margin: 0; padding: 0; list-style: none; }
+.cinta .icon { width: 100%; height: 100%; }
+
+/* ---------- A · Ficha técnica: medidas reglamentarias entre dos líneas de cancha ---------- */
+.cinta--a {
+  height: 5.5rem;
+  display: flex;
+  align-items: center;
+  background: var(--color-bg);
+}
+/* las dos líneas de banda, con el mismo trazo de pintura del cierre */
+.cinta--a::before, .cinta--a::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 6px;
+  background: url('/img/linea/linea-h.webp') 0 0 / 200px 6px repeat-x;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.cinta--a::before { top: 0; }
+.cinta--a::after { bottom: 0; }
+.ct-ficha {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  padding-inline: var(--space-40);
+  white-space: nowrap;
+  position: relative;
+}
+/* separador: una raya corta de tiza, como la marca del centro de una línea de saque */
+.ct-ficha + .ct-ficha::before, .ct-ficha:first-child::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  width: 3px; height: 1.6rem;
+  transform: translateY(-50%);
+  background: rgba(235, 235, 229, 0.35);
+}
+.ct-ficha .ct-ico { align-self: center; width: 1.4rem; height: 1.4rem; color: var(--color-text-muted); }
+.ct-dep {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+.ct-med {
+  font-family: var(--font-num);
+  font-style: italic;
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+.ct-fuente { font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
+
+/* ---------- B · Rollo de césped: las muestras reales corren como un rollo ---------- */
+.cinta--b {
+  height: 6.5rem;
+  display: flex;
+  align-items: center;
+  background: var(--color-surface);
+}
+.ct-pasto { display: flex; align-items: center; gap: var(--space-16); padding-right: var(--space-48); }
+.ct-pasto img {
+  display: block;
+  width: 9rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: 4px;
+  /* canto del rollo: la fibra corta arriba, sombra corta abajo */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.ct-color {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-xl);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+/* ---------- C · Línea de cal: la marca pintada como una línea de cancha ---------- */
+.cinta--c {
+  height: 4.75rem;
+  display: flex;
+  align-items: center;
+  background: #e6e6df;            /* tiza, un punto bajo el blanco para no encandilar */
+  color: var(--color-bg);
+}
+/* grano de pintura sobre la tiza */
+.cinta--c::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/img/textura-cesped.webp') center / 460px 377px repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.08;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+.ct-frase {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  padding-right: var(--space-24);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.ct-frase .ct-ico { width: 1.6rem; height: 1.6rem; opacity: 0.55; }
+.ct-frase--marca { font-family: var(--font-num); font-stretch: 140%; font-weight: 900; letter-spacing: -0.01em; font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+
+@media (max-width: 759px) {
+  .cinta--a { height: 4.75rem; }
+  .ct-dep, .ct-med { font-size: var(--text-lg); }
+  .ct-ficha { padding-inline: var(--space-24); }
+  .cinta--b { height: 5.5rem; }
+  .ct-pasto img { width: 7rem; height: 3.5rem; }
+  .cinta--c { height: 4rem; }
+}

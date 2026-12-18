@@ -1,0 +1,26 @@
+# Control mínimo en cada cambio (DECISIONES §2.51): HTML válido y accesible
+# según html-validate, y que ningún .js tenga errores de sintaxis. Tarda menos
+# de un minuto. Las pruebas largas (herramientas/medir) siguen a mano.
+# Acciones fijadas por commit, no por etiqueta (guía de endurecimiento de
+# GitHub Actions): una etiqueta se puede mover, un commit no.
+name: Calidad
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  html-y-js:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: HTML válido y accesible
+        run: npx --yes html-validate@9 index.html privacidad.html
+      - name: Sintaxis de JavaScript
+        run: for f in *.js; do node --check "$f"; done
