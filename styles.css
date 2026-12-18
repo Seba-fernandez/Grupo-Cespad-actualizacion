@@ -7048,6 +7048,14 @@ button[type="submit"][hidden] + .form-nota { display: none; }
        fijo (scroll-margin-top): abajo se reserva ese alto para que los tabs
        no queden cortados al llegar. */
     padding-bottom: calc(var(--header-h) + var(--space-16));
+    /* §2.61 · El alto de pantalla sin barras (lvh): no cambia nunca, como
+       svh (§2.60), pero es el alto que se ve mientras se baja, con la barra
+       del navegador escondida. Ese aire extra queda arriba del título y es
+       el de la cancha pintada; con svh no alcanzaba en celus grandes como
+       el iPhone 16 Pro Max y la cancha no aparecía. 100vh es el respaldo
+       (en iOS ya es el alto sin barras). */
+    min-height: 100vh;
+    min-height: 100lvh;
   }
 }
 @media (max-width: 767px) and (max-height: 760px) {

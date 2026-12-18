@@ -984,6 +984,18 @@ Sebas probó `celu-fluido` en un iPhone 16 Pro Max y pidió ocho cosas. Regla nu
 - **Barra de scroll:** no se arma una propia. iOS y Android ya muestran su indicador al bajar, y una barra fija arrastrable competiría con los gestos de los bordes; en compu la del sistema funciona con rueda, teclado, lectores y la preferencia de cada persona. Sólo se le da el lima, fina, con mouse.
 - **Medición:** cuadros perdidos por sección con el método de Chrome (PipelineReporter en la traza), procesador frenado 4 veces; tareas largas por toque y por deslice; Lighthouse celu 96–97 (antes 96–98, ruido). PageSpeed Insights no puede medir esta rama porque la vista previa de Vercel pide inicio de sesión. Límite: el emulador no reproduce el GPU ni el WebKit de un iPhone; hay que confirmarlo en el teléfono.
 
+### 2.61 · La cancha pintada de Deportes vuelve en celus grandes (18 dic)
+
+Sebas, en su iPhone 16 Pro Max, después de pasar celu-fluido: "el dibujado de fondo de las canchas desapareció de nuevo". No fue una mezcla de commits: la versión anterior y la nueva miden igual en Chromium (430 x 800: sin cancha en las dos; 430 x 880: 109 px en las dos).
+
+**Causa.** La cancha vive en el aire que queda arriba del título (§2.55) y aparece si ese aire mide 40 px o más. La tarjeta y los tabs miden lo mismo en cualquier alto, así que el aire es lo que sobra de la pantalla. Antes de §2.60 Deportes medía 100dvh: cuando Safari escondía su barra al bajar, la sección crecía unos 80 a 90 px y ese aire alcanzaba para la cancha. §2.60 pasó a 100svh (el alto con la barra a la vista) para que la página no se acomodara al bajar, y en ese alto el aire queda en 0 a 40 px: sin cancha.
+
+**Arreglo.** Deportes en celu mide 100lvh, el alto con la barra escondida. Como svh, lvh no cambia nunca, así que la página no vuelve a acomodarse; y es el alto que se ve mientras se baja, con la barra escondida. El aire extra queda arriba del título: la cancha vuelve con el mismo tamaño que tenía cuando le gustó. 100vh queda de respaldo (en iOS ya es el alto sin barras).
+
+**Lo que cuesta y cómo se cubre.** Con la barra a la vista Deportes es unos 80 px más alto que la pantalla. Bajando a mano no se nota (al bajar la barra se esconde). Al llegar desde el menú o un ícono del hero, irA ahora baja lo justo para que los tabs queden a la vista sin esconder el título debajo del menú fijo. Simulando la barra (+90 px) en 430 x 746, 800 y 835: título a la vista (72 a 140 px) y tabs adentro (735 a 819 px de pantalla), cancha de 89 a 154 px. Sin barra simulada, en 746 y 800 los tabs ahora también quedan a la vista al llegar desde el menú (antes quedaban cortados unos píxeles).
+
+**No se tocó:** la transición de color de la foto (a Sebas le gustó: queda igual), la comparativa (la refina él hoy) ni el tamaño de la tarjeta.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

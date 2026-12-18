@@ -459,10 +459,25 @@ const irA = (() => {
     for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
     return y;
   };
+  // §2.61 · Deportes en celu mide el alto de pantalla sin barras (100lvh):
+  // con la barra del navegador a la vista es un poco más alto que lo que se
+  // ve. Al llegar desde el menú o el hero se baja lo justo para que los tabs
+  // queden a la vista, sin esconder el título debajo del menú fijo.
+  const celu = window.matchMedia('(max-width: 767px)');
   const destinoY = (el) => {
     const margen = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
     const max = raiz.scrollHeight - window.innerHeight;
-    return Math.max(0, Math.min(max, topeDe(el) - margen));
+    let y = topeDe(el) - margen;
+    if (el.id === 'deportes' && celu.matches) {
+      const tabs = el.querySelector('[role="tablist"]');
+      const cabeza = el.querySelector('.section-header');
+      if (tabs && cabeza) {
+        const verTabs = topeDe(tabs) + tabs.offsetHeight + 16 - window.innerHeight;
+        const verTitulo = topeDe(cabeza) - margen - 8;
+        y = Math.max(y, Math.min(verTabs, verTitulo));
+      }
+    }
+    return Math.max(0, Math.min(max, y));
   };
   // easeInOutCubic: la misma forma que --ir-curva (cubic-bezier(0.65, 0, 0.35, 1)).
   const curva = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
