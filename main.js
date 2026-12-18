@@ -981,6 +981,25 @@ function initCancha(section) {
 
   const cancha = initCancha(section);
   const n = tabs.length;
+
+  // §2.59 · El color del campo va en capas fijas, una por color, que se
+  // funden con opacidad (el navegador lo hace sin repintar la sección). Antes
+  // se cambiaba el background-color de toda la sección con :has(): en el
+  // celu repintaba la sección entera en cada cuadro y trababa el toque.
+  // Verde es el pasto de siempre (.bg-pasto): ninguna capa encendida.
+  const campo = document.createElement('div');
+  campo.className = 'deportes-campo';
+  campo.setAttribute('aria-hidden', 'true');
+  ['Azul', 'Rojo', 'Terracota', 'Negro'].forEach((c) => {
+    const capa = document.createElement('i');
+    capa.dataset.c = c;
+    campo.append(capa);
+  });
+  section.prepend(campo);
+  const ponerCampo = (detail) => {
+    const c = $('.color-swatch.is-active', detail)?.dataset.color || 'Verde';
+    campo.querySelectorAll('i').forEach((capa) => capa.classList.toggle('is-on', capa.dataset.c === c));
+  };
   const fotoDe = (i) => $('.deporte-detail-img', details[i]);
 
   // Todos los paneles a la pista; los que no se ven quedan inert (ni foco
@@ -1013,6 +1032,7 @@ function initCancha(section) {
       d.inert = k !== i;
     });
     cancha?.mostrar(tabs[i].dataset.sport);
+    ponerCampo(details[i]);
     precargar(i);
   }
 
@@ -1266,31 +1286,43 @@ function initCancha(section) {
   ['pointerenter', 'touchstart', 'focusin'].forEach((ev) => {
     section.addEventListener(ev, (e) => {
       const grupo = e.target.closest?.('.deporte-colores');
-      if (grupo) pedirFotos(grupo);
+      if (grupo) { pedirFotos(grupo); campo.classList.add('con-textura'); }
     }, { passive: true, capture: true });
   });
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
       if (!es[0].isIntersecting) return;
       io.disconnect();
-      const pide = () => $$('.deporte-detail.is-current .deporte-colores', section).forEach(pedirFotos);
+      const pide = () => {
+        $$('.deporte-detail.is-current .deporte-colores', section).forEach(pedirFotos);
+        campo.classList.add('con-textura');
+      };
       if ('requestIdleCallback' in window) requestIdleCallback(pide, { timeout: 2000 });
       else setTimeout(pide, 600);
     }, { rootMargin: '50% 0px' });
     io.observe(section);
   }
 
+  // §2.59 · Foto y campo en un solo movimiento: la foto nueva entra encima
+  // de la vieja con un fundido y el color del campo cambia en el mismo
+  // cuadro, con la misma duración y curva. Sólo opacidad: lo hace el
+  // compositor, sin repintar. Antes la foto entraba con una máscara curva
+  // que crecía (§2.38), que se repintaba en cada cuadro y en el celu
+  // congelaba la pantalla 250 a 430 ms en cada toque.
+  const FUNDIDO_MS = 260;
   const velos = new WeakMap();
-  function cambiarFoto(img, src) {
-    if (img.getAttribute('src') === src) return;
+  function cambiarFoto(img, src, alEmpezar) {
+    if (img.getAttribute('src') === src) { alEmpezar(); return; }
     const anterior = velos.get(img);
     if (anterior) { anterior.cancel(); }
     if (REDUCED_MOTION || !img.offsetWidth || !('animate' in img)) {
       img.src = src;
+      alEmpezar();
       return;
     }
     const velo = img.cloneNode(false);
     velo.removeAttribute('id');
+    velo.removeAttribute('loading');
     velo.alt = '';
     velo.setAttribute('aria-hidden', 'true');
     velo.classList.add('foto-velo');
@@ -1303,9 +1335,9 @@ function initCancha(section) {
     velo.src = src;
     const correr = () => {
       img.after(velo);
-      const a = velo.animate(
-        [{ webkitMaskSize: '0% 0%', maskSize: '0% 0%' }, { webkitMaskSize: '320% 320%', maskSize: '320% 320%' }],
-        { duration: 420, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' });
+      const a = velo.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: FUNDIDO_MS, easing: 'cubic-bezier(0.33, 0, 0.2, 1)', fill: 'forwards' });
+      alEmpezar();
       const limpiar = () => { velo.remove(); velos.delete(img); };
       velos.set(img, { cancel() { a.cancel(); img.src = src; limpiar(); } });
       a.onfinish = () => {
@@ -1315,7 +1347,8 @@ function initCancha(section) {
         (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(limpiar));
       };
     };
-    (velo.decode ? velo.decode() : Promise.resolve()).then(correr, () => { img.src = src; });
+    // Espera a que la foto nueva esté lista para que foto y campo arranquen juntos.
+    (velo.decode ? velo.decode() : Promise.resolve()).then(correr, () => { img.src = src; alEmpezar(); });
   }
 
   function selectColor(swatch) {
@@ -1331,8 +1364,11 @@ function initCancha(section) {
     });
 
     const img = $('.deporte-detail-img', detail);
+    const esActual = detail.classList.contains('is-current');
+    const alEmpezar = () => { if (esActual) ponerCampo(detail); };
+    if (!img || !swatch.dataset.image) alEmpezar();
     if (img && swatch.dataset.image) {
-      cambiarFoto(img, swatch.dataset.image);
+      cambiarFoto(img, swatch.dataset.image, alEmpezar);
       // El alt sigue al color elegido: antes quedaba "Cancha de pádel" con césped azul.
       const deporte = $('.deporte-detail-title', detail)?.textContent.trim().toLowerCase();
       if (deporte && swatch.dataset.color) img.alt = `Cancha de ${deporte} con césped ${swatch.dataset.color.toLowerCase()}`;
@@ -1485,6 +1521,58 @@ function initCancha(section) {
     if (entries.some((e) => e.isIntersecting)) { io.disconnect(); pedir(); }
   }, { rootMargin: '150% 0px' });
   io.observe(seccion);
+})();
+
+/* ------------------------------------------------------------
+   06c. FOTOS LISTAS ANTES DE LLEGAR (§2.59)
+   Pedido de Sebas: que las fotos no aparezcan "de golpe" al bajar.
+   - Con la página cargada (y el navegador libre) se piden todas las fotos
+     de las secciones visibles que todavía esperaban (loading="lazy"): son
+     pocas y livianas, y así ya están cuando la persona llega.
+   - Cada foto se decodifica una pantalla y media antes de entrar, para que
+     el primer cuadro en que aparece no tenga que hacerlo en pleno scroll.
+   - Si aun así una foto no llegó cuando entra (red lenta), no aparece a
+     medio cargar: entra con un fundido corto cuando ya está entera.
+   El hero y las fotos de Deportes ya van por su lado (eager e initFotosDeportes).
+   ------------------------------------------------------------ */
+(function initFotosListas() {
+  const fotos = $$('main img').filter((img) =>
+    !img.closest('#hero, #deportes, [hidden]') && !img.classList.contains('foto-velo'));
+  if (!fotos.length) return;
+
+  fotos.forEach((img) => {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add('foto-espera');
+    const mostrar = () => {
+      if (!img.classList.contains('foto-espera')) return;
+      img.classList.remove('foto-espera');
+      if (!REDUCED_MOTION && img.animate && img.getBoundingClientRect().bottom > 0) {
+        img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'cubic-bezier(0.33, 0, 0.2, 1)' });
+      }
+    };
+    img.addEventListener('load', () => {
+      (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(mostrar);
+    }, { once: true });
+    img.addEventListener('error', mostrar, { once: true });
+  });
+
+  const pedirTodas = () => fotos.forEach((img) => { if (img.loading === 'lazy') img.loading = 'eager'; });
+  const libre = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 800));
+  if (document.readyState === 'complete') libre(pedirTodas);
+  else window.addEventListener('load', () => libre(pedirTodas), { once: true });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const img = e.target;
+        if (img.loading === 'lazy') img.loading = 'eager';
+        if (img.decode) img.decode().catch(() => {});
+      });
+    }, { rootMargin: '150% 0px' });
+    fotos.forEach((img) => io.observe(img));
+  }
 })();
 
 /* ------------------------------------------------------------
@@ -1846,6 +1934,13 @@ function initCancha(section) {
   const ctx = lienzo?.getContext('2d');
   if (!capaE || !capaC || !riel || !tirador || !ctx) return;
 
+  // §2.59 · --cmp-pos va sólo en las piezas que lo leen (títulos de cada
+  // lado y el velo de las filas), no en toda la tabla: puesto en la raíz,
+  // cada cuadro obligaba a recalcular el estilo de toda la comparativa y
+  // al entrar (la pasada sola) el celu se trababa. Mismo valor, mismo efecto.
+  const conPos = $$('.cmp-capa--e :is(.cmp-cab, .cmp-t--e), .cmp-capa--c :is(.cmp-cab, .cmp-t--c), .cmp-capa--c .cmp-filas', comp);
+  let posEscrita = '';
+
   const fino = window.matchMedia('(pointer: fine)');
   // Resorte suelto (teclado, enganche, vaivén) y firme mientras el dedo arrastra: sin retraso.
   const K = 0.16, AMORT = 0.74, K_DEDO = 0.38, AMORT_DEDO = 0.62;
@@ -1899,7 +1994,11 @@ function initCancha(section) {
     if (velo) velo.style.transform = `translate3d(${xs}px, 0, 0)`;
     // El CSS esconde el texto CESPAD mientras sólo asoma una franja (no se
     // ven palabras cortadas) y lo va mostrando a medida que se abre.
-    comp.style.setProperty('--cmp-pos', pos.toFixed(3));
+    const ps = pos.toFixed(3);
+    if (ps !== posEscrita) {
+      posEscrita = ps;
+      conPos.forEach((el) => el.style.setProperty('--cmp-pos', ps));
+    }
     // El círculo va sobre la curva: en una cuadrática con el control al medio, y = t·H.
     const t = yTirador == null ? 0.5 : Math.min(1, Math.max(0, yTirador / H));
     tirador.style.translate = c ? `${(2 * t * (1 - t) * c).toFixed(1)}px 0` : '';
@@ -2112,10 +2211,16 @@ function initCancha(section) {
   // estándar, cruza hacia la CESPAD y vuelve al medio. Muestra que se mueve
   // sin una palabra. Al terminar, el círculo late dos veces. Si la persona
   // toca antes, se corta (intro = false).
+  // §2.59 · La pasada arranca cuando la persona deja de bajar (200 ms sin
+  // scroll) con la tabla a la vista: antes arrancaba en plena bajada y las
+  // dos cosas juntas cortaban el scroll en el celu.
   if (!REDUCED_MOTION && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => {
-      if (!es[0].isIntersecting) return;
+    let enVista = false, hecha = false, espera = 0;
+    const pasar = () => {
+      if (hecha || !enVista) return;
+      hecha = true;
       io.disconnect();
+      window.removeEventListener('scroll', alBajar);
       const pasada = compu.matches ? [[MAX, 300], [MIN, 1900]] : [[0.66, 250], [0.34, 950], [0.5, 1650]];
       pasada.forEach(([p, t]) => setTimeout(() => {
         if (intro) { objetivo = limitar(p); despertar(); }
@@ -2125,6 +2230,13 @@ function initCancha(section) {
         comp.classList.add('is-pista');
         setTimeout(() => comp.classList.remove('is-pista'), 2400);
       }, 2300);
+    };
+    const alBajar = () => { clearTimeout(espera); if (enVista) espera = setTimeout(pasar, 200); };
+    window.addEventListener('scroll', alBajar, { passive: true });
+    const io = new IntersectionObserver((es) => {
+      enVista = es[0].isIntersecting;
+      clearTimeout(espera);
+      if (enVista) espera = setTimeout(pasar, 200);
     }, { threshold: 0.45 });
     io.observe(comp);
   }

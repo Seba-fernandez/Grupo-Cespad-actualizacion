@@ -3527,29 +3527,48 @@ button {
 
 /* --- Deportes: el campo toma el color de césped elegido ---
    Sólo con Azul, Rojo, Terracota o Negro en el panel visible (Verde queda
-   como .bg-pasto). La textura real va en estas reglas y no en una siempre
-   activa, para que no se descargue hasta que alguien toca un color. Usa
-   ::before (el ::after es de las franjas) en soft-light: toma el color. */
-.deportes:has(.deporte-detail.is-current .color-swatch.is-active:is([data-color="Azul"], [data-color="Rojo"], [data-color="Terracota"], [data-color="Negro"])) {
-  isolation: isolate;
-  background-color: var(--campo);
-  background-image: none;
-  transition: background-color 0.35s ease;
+   como .bg-pasto).
+   §2.59 · Una capa por color (las arma main.js en .deportes-campo), encima
+   del pasto y debajo de todo lo demás. Cada capa es el color y la textura
+   real del césped en soft-light, aislada: se pinta una vez y después sólo
+   cambia su opacidad, que el navegador funde sin repintar. Mismos colores,
+   textura y opacidad que antes. La textura se pide al acercarse a la sección
+   (.con-textura), no con la página. */
+.deportes-campo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.deportes:has(.deporte-detail.is-current .color-swatch.is-active[data-color="Azul"])      { --campo: color-mix(in srgb, #112e9c 80%, #0e1410); }
-.deportes:has(.deporte-detail.is-current .color-swatch.is-active[data-color="Rojo"])      { --campo: color-mix(in srgb, #c41815 50%, #0e1410); }
-.deportes:has(.deporte-detail.is-current .color-swatch.is-active[data-color="Terracota"]) { --campo: color-mix(in srgb, #7f4628 55%, #0e1410); }
-.deportes:has(.deporte-detail.is-current .color-swatch.is-active[data-color="Negro"])     { --campo: color-mix(in srgb, #4e544d 50%, #0e1410); }
+.deportes-campo > i {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background-color: var(--campo);
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.33, 0, 0.2, 1);
+}
 
-.deportes:has(.deporte-detail.is-current .color-swatch.is-active:is([data-color="Azul"], [data-color="Rojo"], [data-color="Terracota"], [data-color="Negro"]))::before {
+.deportes-campo > i.is-on {
+  opacity: 1;
+}
+
+.deportes-campo.con-textura > i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: url('img/textura-cesped.webp') center / 460px 377px repeat;
   mix-blend-mode: soft-light;
   opacity: 0.4;
 }
 
+.deportes-campo > i[data-c="Azul"]      { --campo: color-mix(in srgb, #112e9c 80%, #0e1410); }
+.deportes-campo > i[data-c="Rojo"]      { --campo: color-mix(in srgb, #c41815 50%, #0e1410); }
+.deportes-campo > i[data-c="Terracota"] { --campo: color-mix(in srgb, #7f4628 55%, #0e1410); }
+.deportes-campo > i[data-c="Negro"]     { --campo: color-mix(in srgb, #4e544d 50%, #0e1410); }
+
 @media (prefers-reduced-motion: reduce) {
-  .deportes { transition: none !important; }
+  .deportes-campo > i { transition: none; }
 }
 
 /* --- Cancha viva (Bloque 14) ---
@@ -6393,14 +6412,7 @@ main > [tabindex="-1"]:focus {
   z-index: 0;
   margin: 0;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle at 0% 100%, black 52%, transparent 70%);
-  mask-image: radial-gradient(circle at 0% 100%, black 52%, transparent 70%);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: 0% 100%;
-  mask-position: 0% 100%;
-  -webkit-mask-size: 0% 0%;
-  mask-size: 0% 0%;
+  opacity: 0; /* §2.59: entra con un fundido (main.js cambiarFoto) */
 }
 
 /* ============================================================
@@ -7097,4 +7109,10 @@ button[type="submit"][hidden] + .form-nota { display: none; }
     justify-self: center;
     margin-inline: auto;
   }
+}
+
+/* §2.59 · Foto que todavía no llegó entera: invisible hasta estar lista
+   (main.js 06c la muestra con un fundido corto). Sin JS nunca se pone. */
+img.foto-espera {
+  opacity: 0 !important;
 }
