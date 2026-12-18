@@ -1028,7 +1028,14 @@ function initCancha(section) {
   /** Estado del deporte elegido: tabs, paneles, cancha y color del campo. */
   function marcar(i, forzar = false) {
     tabEncendido = i;
-    if (i === actual && !forzar) return;
+    if (i === actual && !forzar && !restoRaf) return;
+    marcarTabs(i);
+    if (restoRaf) { cancelAnimationFrame(restoRaf); restoRaf = 0; }
+    marcarResto(i);
+  }
+  /** El tab elegido (barato): estado, ARIA y orden de tabulación. */
+  function marcarTabs(i) {
+    tabEncendido = i;
     actual = i;
     tabs.forEach((tab, k) => {
       const on = k === i;
@@ -1036,6 +1043,14 @@ function initCancha(section) {
       tab.setAttribute('aria-selected', String(on));
       tab.tabIndex = on ? 0 : -1; // roving tabindex: el tablist es 1 sola parada de tabulación
     });
+  }
+  /** Lo pesado: paneles, cancha pintada, color del campo y fotos. */
+  let restoRaf = 0, restoPara = 0;
+  function marcarRestoLuego(i) {
+    restoPara = i;
+    if (!restoRaf) restoRaf = requestAnimationFrame(() => { restoRaf = 0; marcarResto(restoPara); });
+  }
+  function marcarResto(i) {
     details.forEach((d, k) => {
       d.classList.toggle('is-current', k === i);
       d.inert = k !== i;
@@ -1141,8 +1156,8 @@ function initCancha(section) {
     // tab; el resto del estado (paneles, cancha, campo) va en el cuadro
     // siguiente, así el toque responde en el mismo cuadro. asentar() lo
     // vuelve a confirmar al llegar.
-    marcarTab(i);
-    requestAnimationFrame(() => marcar(i));
+    marcarTabs(i);
+    marcarRestoLuego(i);
     destino = i;
     destinoHasta = performance.now() + 900;
     if (suave && salto === 1 && !REDUCED_MOTION) {
