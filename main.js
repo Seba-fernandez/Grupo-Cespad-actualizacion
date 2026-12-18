@@ -1657,17 +1657,22 @@ function initCancha(section) {
   const REQUERIDOS = [
     { id: 'nombre', label: 'Nombre completo' },
     { id: 'ciudad', label: 'Ciudad / Localidad' },
-    { id: 'deporte', label: 'Tipo de cancha' },
+    { id: 'deporte', label: 'Tipo de cancha', msg: 'Elegí al menos una cancha.' },
     { id: 'proyecto', label: 'Tipo de proyecto' },
   ];
 
-  // Texto o grupo de opciones: form.elements da el valor del radio marcado.
+  // Texto o grupo de opciones: form.elements da el valor del radio marcado;
+  // en un grupo de casillas (§2.60, canchas) se juntan las marcadas.
   const valor = (id) => {
     const el = form.elements.namedItem(id);
+    if (el && el.length && el[0].type === 'checkbox') {
+      return Array.from(el).filter((c) => c.checked).map((c) => c.value).join(', ');
+    }
     return (el && typeof el.value === 'string' ? el.value : '').trim();
   };
+  const GRUPO = '[role="radiogroup"], [role="group"]';
   // Donde va el foco: en un grupo de opciones, la marcada o la primera.
-  const focoDe = (el) => (el?.getAttribute('role') === 'radiogroup'
+  const focoDe = (el) => (el?.matches?.(GRUPO)
     ? el.querySelector('input:checked') || el.querySelector('input') : el);
 
   const setError = (input, mensaje) => {
@@ -1685,7 +1690,7 @@ function initCancha(section) {
       const input = $(`#${campo.id}`);
       if (!input) continue;
       const vacio = !valor(campo.id);
-      setError(input, vacio ? `${campo.label} es obligatorio.` : '');
+      setError(input, vacio ? (campo.msg || `${campo.label} es obligatorio.`) : '');
       if (vacio && !primerInvalido) primerInvalido = input;
     }
     return primerInvalido;
@@ -1693,7 +1698,7 @@ function initCancha(section) {
 
   // Delegación: input y change burbujean hasta el form.
   const limpiar = (e) => {
-    const campo = e.target.closest('[role="radiogroup"]') || e.target;
+    const campo = e.target.closest(GRUPO) || e.target;
     if (campo.id && campo.classList.contains('is-invalid')) setError(campo, '');
   };
   form.addEventListener('input', limpiar);
@@ -1745,7 +1750,7 @@ function initCancha(section) {
       '',
       `👤 *Nombre:* ${valor('nombre')}`,
       `📍 *Ciudad:* ${valor('ciudad')}`,
-      `⚽ *Tipo de cancha:* ${valor('deporte')}`,
+      `⚽ *Canchas:* ${valor('deporte')}`,
       `🏗️ *Tipo de proyecto:* ${valor('proyecto')}`,
     ];
 
@@ -1761,7 +1766,9 @@ function initCancha(section) {
     lineas.push('', 'Quedo a la espera de su respuesta. ¡Gracias!');
 
     // Si el tipo de cancha tiene un número asignado en CONFIG.ruteo, va ahí.
-    const destino = CONFIG.ruteo[valor('deporte')] || CONFIG.whatsapp;
+    // Con varias canchas marcadas, la primera que tenga número asignado.
+    const marcadas = valor('deporte').split(', ');
+    const destino = marcadas.map((d) => CONFIG.ruteo[d]).find(Boolean) || CONFIG.whatsapp;
     const url = waUrl(destino, lineas.join('\n'));
     // Sin 'noopener' en los features: con él window.open devuelve null
     // siempre, el fallback corría igual y WhatsApp se abría dos veces.
@@ -1905,7 +1912,7 @@ function initCancha(section) {
         .filter((c, i, todos) => c.type !== 'radio' || todos.findIndex((o) => o.name === c.name) === i);
       const i = campos.findIndex((c) => c === t || (t.type === 'radio' && c.name === t.name));
       const prox = campos[i + 1];
-      if (prox) focoDe(prox.closest('[role="radiogroup"]') || prox).focus();
+      if (prox) focoDe(prox.closest(GRUPO) || prox).focus();
       else if (actual < fieldsets.length - 1) avanzar();
       else form.requestSubmit?.();
     });

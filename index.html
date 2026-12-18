@@ -2338,15 +2338,16 @@
             <legend class="form-paso-titulo"><span class="form-paso-num" aria-hidden="true">2</span>Tu proyecto</legend>
             <div class="form-fila form-fila--opciones">
               <div class="form-group">
-                <p class="form-label" id="lbl-deporte">¿Qué tipo de cancha te interesa? <span class="required-mark" aria-hidden="true">*</span></p>
-                <div class="form-opciones" id="deporte" role="radiogroup" aria-labelledby="lbl-deporte" aria-required="true" aria-describedby="err-deporte">
-                  <label class="form-opcion"><input type="radio" name="deporte" value="Fútbol" /><span>Fútbol</span></label>
-                  <label class="form-opcion"><input type="radio" name="deporte" value="Pádel" /><span>Pádel</span></label>
-                  <label class="form-opcion"><input type="radio" name="deporte" value="Tenis" /><span>Tenis</span></label>
-                  <label class="form-opcion"><input type="radio" name="deporte" value="Rugby" /><span>Rugby</span></label>
-                  <label class="form-opcion"><input type="radio" name="deporte" value="Hockey" /><span>Hockey</span></label>
-                  <label class="form-opcion"><input type="radio" name="deporte" value="Parquización / Espacios verdes" /><span>Parquización / Espacios verdes</span></label>
-                  <label class="form-opcion"><input type="radio" name="deporte" value="Otro" /><span>Otro / No lo sé aún</span></label>
+                <p class="form-label" id="lbl-deporte">¿Qué canchas te interesan? <span class="required-mark" aria-hidden="true">*</span> <span class="label-opcional">Podés marcar más de una</span></p>
+                <!-- §2.60 · Varias a la vez: un club o un predio suele armar más de una cancha (fútbol 5 y pádel, por ejemplo). -->
+                <div class="form-opciones form-opciones--varias" id="deporte" role="group" aria-labelledby="lbl-deporte" aria-describedby="err-deporte">
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Fútbol" /><span>Fútbol</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Pádel" /><span>Pádel</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Tenis" /><span>Tenis</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Rugby" /><span>Rugby</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Hockey" /><span>Hockey</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Parquización / Espacios verdes" /><span>Parquización / Espacios verdes</span></label>
+                  <label class="form-opcion"><input type="checkbox" name="deporte" value="Otro" /><span>Otro / No lo sé aún</span></label>
                 </div>
                 <span class="form-error" id="err-deporte" role="alert"></span>
               </div>

@@ -23,7 +23,7 @@ se entera. Ése es el primer hueco que el panel tiene que tapar.
 |---|---|---|---|
 | `nombre` | sí | texto | libre |
 | `ciudad` | sí | texto | libre |
-| `deporte` | sí | radio | Fútbol, Pádel, Tenis, Rugby, Hockey, Parquización / Espacios verdes, Otro |
+| `deporte` | sí (al menos una) | casillas (varias, §2.60): llegan separadas por coma | Fútbol, Pádel, Tenis, Rugby, Hockey, Parquización / Espacios verdes, Otro |
 | `proyecto` | sí | radio | Club / complejo deportivo, Casa particular, Jardín / bar / espacio urbano, Municipio / institución, Otro |
 | `etapa` | no | radio | Recién explorando ideas, Comparando presupuestos, Listo para avanzar |
 | `espacio` | no | texto | medidas aproximadas |

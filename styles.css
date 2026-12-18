@@ -7138,3 +7138,22 @@ button[type="submit"][hidden] + .form-nota { display: none; }
 img.foto-espera {
   opacity: 0 !important;
 }
+
+/* §2.60 · Opciones múltiples (canchas): la marcada lleva un tilde a la
+   izquierda, así se lee que se pueden sumar más (los chips de filtro de
+   Material hacen lo mismo). Las de una sola opción quedan como estaban. */
+.form-opciones--varias .form-opcion span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.form-opciones--varias .form-opcion input:checked + span::before {
+  content: '';
+  inline-size: 0.32em;
+  block-size: 0.62em;
+  margin-block-start: -0.12em;
+  border: solid currentColor;
+  border-width: 0 0.13em 0.13em 0;
+  rotate: 45deg;
+}
