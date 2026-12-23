@@ -1,6 +1,6 @@
 # Reel 2: "Pelota tenés. Te falta la cancha."
 
-Estado: plan, pendiente de aprobación. Nada generado.
+Estado: aprobado. Voz (toma 3 de Franco) y fotos hechas, videos en curso. En `cuadros/` están las fotos de partida, hechas con IA.
 
 **Idea:** una pelota gira en el aire porque abajo no hay cancha. Llega el césped, pica y empieza el juego.
 **Objetivo:** que el interesado escriba. Queda claro qué se vende antes del segundo 5.
