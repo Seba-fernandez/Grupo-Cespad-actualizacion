@@ -1032,7 +1032,7 @@ Sebas probó §2.62 en el celu: larga, con mucho texto, la barrera cruzaba de pu
 - **Efectos, reducidos:** rebote del 3 % (el original pasaba el 20 %), la línea se comba hasta 11 px (antes hasta 9 % del ancho) y suelta hasta 16 puntos de tiza (en equipos modestos, ninguno). El texto que sale se apaga antes de que entre el otro.
 - **Copy de los detalles:** 10 frases de 35 a 46 letras, mismo hecho, una idea cada una. Los titulares no cambiaron. Reglas: las de `CONTEXTO_CLAUDE.md` punto 7 y las de la investigación de copy de Manfarita (dato antes que adjetivo, oración corta, sin relleno).
 - **Referencias:** Beamy (Awwwards), guías de comparadores antes/después (arrancar al medio, los dos nombres siempre a la vista, zona de toque ancha con botón chico), anuncios "nosotros vs. ellos" (3 a 5 diferencias, mismas filas de los dos lados) y NN/g.
-- **Medido** (celu con procesador frenado 4 veces, placa simulada): 25 a 31 fps arrastrando sin parar; el original, 11 a 15.
+- **Medido** (celu con procesador frenado 4 veces, placa simulada): 23 a 31 fps arrastrando sin parar; el original, 11 a 15.
 
 ## 3. Lecciones de proceso
 
