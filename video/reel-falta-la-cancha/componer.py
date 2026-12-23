@@ -144,28 +144,27 @@ def solo_pelota(im, m):
 DEP = dict(
     padel=dict(tr=[(35, 51, 17, 1.18, 530, 1300), (95, 102, 19, 1.75, 600, 830)], t='PÁDEL', col=TIZA, dx=1),
     tenis=dict(tr=[(11, 45, 36, 1.22, 560, 1330)], t='TENIS', col=TIZA, dx=-1),
-    futbol=dict(tr=[(14, 27, 14, 1.15, 540, 1400), (93, 114, 22, 1, 0, 0)], t='FÚTBOL', col=LIMA, dx=1),
-    rugby=dict(tr=[(13, 21, 9, 1.12, 520, 1400), (74, 100, 27, 1.12, 540, 1050)], t='RUGBY', col=TIZA, dx=-1),
-    hockey=dict(tr=[(41, 50, 10, 1.45, 480, 1230), (95, 120, 26, 1, 0, 0)], t='HOCKEY', col=FONDO, col0=TIZA, dx=1))
+    futbol=dict(tr=[(14, 27, 14, 1.5, 395, 1180), (93, 114, 22, 1.23, 560, 1920)], t='FÚTBOL', col=LIMA, dx=1),
+    rugby=dict(tr=[(13, 44, 36, 1.46, 385, 1000)], t='RUGBY', col=TIZA, dx=-1),
+    hockey=dict(tr=[(41, 50, 10, 1.45, 480, 1230), (95, 120, 26, 1.27, 540, 1920)], t='HOCKEY', col=TIZA, dx=1))
 def deporte(nom, f, n, c):
-    d = DEP[nom]; a0 = 0
+    d = DEP[nom]; a0 = 0; nom = d.get('clip', nom)
     for g, (a, b, q, z, cx, cy) in enumerate(d['tr']):
         if f < a0 + q: break
         a0 += q
     fl = f - a0; k = a + (b - a) * fl / max(1, q - 1); i = int(k + 1e-6); fr = k - i
     def cuad(i):
         im, m = clip(nom, i), mate(nom, i)
-        if nom in ('rugby', 'futbol', 'hockey') and g == 1:
-            z = m
-            if nom == 'rugby': z = m.copy(); z[1050:1300, 800:] = 1                                  # el short queda fuera del recorte cuando apoya la pelota
-            im = sin_marcas(im, z)
-        if g == 0 and nom in ('padel', 'tenis', 'futbol'): m = solo_pelota(im, m)
+        if nom == 'rugby': z = m.copy(); z[:745] = 0; z[:, :620] = 0; im = sin_marcas(im, z)
+        if nom in ('futbol', 'hockey') and g == 1:                                                 # sólo ropa y palo: nunca toca la cabeza
+            y0 = dict(futbol=350, hockey=700)[nom]; z = m.copy(); z[:y0] = 0; im = np.concatenate([im[:y0], sin_marcas(im, z)[y0:]])
+        if g == 0 and nom in ('padel', 'tenis', 'futbol', 'rugby'): m = solo_pelota(im, m)
         if nom == 'futbol' and i >= 110:                                                           # la pelota pateada va siempre adelante
             Y = im.max(2); b = cv2.morphologyEx(((Y > .16) & (im.max(2) - im.min(2) < .2) & (xx < 640) & (yy < 1010)).astype('u1'), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61)))
             cs = sorted(cv2.findContours(b, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
             if cs and cv2.contourArea(cs[-1]) > 20000: z0 = np.zeros((H, W), np.float32); cv2.ellipse(z0, cv2.fitEllipse(cv2.convexHull(cs[-1])), 1., -1, cv2.LINE_AA); m = np.maximum(m, cv2.GaussianBlur(z0, (0, 0), 7))
         if nom == 'rugby':                                                                         # repara la línea y el césped del pique con el pedazo de al lado
-            for x0, x1, y0, y1, dx in ((395, 690, 1335, 1490, 330), (455, 600, 1130, 1250, -170 if g == 0 else 230)):
+            for x0, x1, y0, y1, dx in ((395, 690, 1335, 1490, 330), (440, 640, 1020, 1250, -190)):
                 w = np.zeros((H, W), np.float32); w[y0:y1, x0:x1] = 1; w = cv2.GaussianBlur(w, (0, 0), 10) * (1 - np.clip(m * 1.3, 0, 1)); im = im * (1 - w[..., None]) + mover(im, -dx) * w[..., None]
         if nom == 'padel' and g == 1:                                                              # saca la segunda pelota: la cámara está fija
             if 'pl' not in c: c['pl'] = np.median(np.stack([clip('padel', j)[1000:] for j in range(0, 121, 8)]), 0).astype(np.float32)
@@ -178,10 +177,13 @@ def deporte(nom, f, n, c):
     if zz > 1.5: im = np.clip(im + .5 * (im - cv2.GaussianBlur(im, (0, 0), 2)), 0, 1)
     if 'l' not in c: c['l'] = letras(d['t'], 300, 66, 690, ancho=945, aire=5)[0]
     s = np.zeros((H, W), np.float32)
-    for j, l in enumerate(c['l']): s = np.maximum(s, moverb(l, lambda u, j=j: (0, (1 - back((f + u - j * .6) / 6, 1.1)) * -430)) * clamp((f + 1 - j * .6) / 2))
+    pz = 5 if len(c['l']) == 2 else .6
+    for j, l in enumerate(c['l']): s = np.maximum(s, moverb(l, lambda u, j=j: (0, (1 - back((f + u - j * pz) / 6, 1.1)) * -430)) * clamp((f + 1 - j * pz) / 2))
     s = s * (1 - m); fondo = im
     col = d.get('col0', d['col']) if g == 0 else d['col']
     im = im * (1 - (.30 if col is not FONDO else 0) * (bl(s, 24) * (1 - m))[..., None]); im = poner(im, s * .985, col)
+    if 'col2' in d and len(c['l']) == 2:                                                           # segunda línea en otro color, con más sombra
+        s2 = moverb(c['l'][1], lambda u: (0, (1 - back((f + u - pz) / 6, 1.1)) * -430)) * clamp((f + 1 - pz) / 2) * (1 - m); im = im * (1 - .45 * (bl(s, 14) * (1 - np.maximum(s, m)))[..., None]); im = poner(im, s2, d['col2'])
     im = golpe(im, f, .9, .07, .22)
     if a0: 
         if fl < 4: im = camara(im, 1 + .05 * (1 - fl / 4)) * (1 + .10 * (1 - fl / 4))

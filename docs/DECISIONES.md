@@ -1017,6 +1017,12 @@ Reemplaza al de §2.62. Sebas lo rechazó: voz ronca, "ace" y "CESPAD" mal pronu
 - **Césped:** cada deporte con su fibra, tomada de las fotos macro reales de `img/_originales/`. Alturas y aspecto en `video/reel-falta-la-cancha/PLAN.md`.
 - **Límite:** en tenis la jugadora queda de fondo, en guardia; la IA no resolvió bien el golpe.
 
+### 2.64 · Reel de recambio de césped, y "Pelota tenés" sin caras (23 dic)
+
+- **Recambio:** Sebas pidió rehacer el reel viejo, que se sentía de plantilla: ruido blanco como efectos, líneas rectas y puntos animados, sin voz. Se mantiene el guion y se agrega "La cancha ya la tenés. Cambiale el césped.", que sigue al reel anterior. Fuentes en `video/reel-recambio/`.
+- **Caras:** en "Pelota tenés" se veían deformadas en hockey y rugby. Parte era de la IA y parte del filtro que borraba logos, que también tocaba ojos y pelo. Ahora el filtro se limita a la ropa y ningún plano muestra caras.
+- **Regla para los próximos:** encuadrar del cuello para abajo, de espaldas o sólo pelota y césped; sonidos sin ruido sintético.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

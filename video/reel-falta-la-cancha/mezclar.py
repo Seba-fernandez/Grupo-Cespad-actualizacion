@@ -32,18 +32,18 @@ def efe(f, t, g, at=0., rec=None, vel=1., agudo=None):
     sumar(fx, fund(x, .001, .06), t - at, db(g))
 imp = cargar(f'{S}/gen/x-impacto.mp3'); imp /= np.abs(imp).max()
 def golpe(t, g, r): x = imp[:int(r*SR)].copy(); x *= np.exp(-np.arange(len(x)) / SR * 2.2 / r)[:, None]; sumar(fx, fund(x, .0005, .15), t - .008, db(g))
-def pique(t, g, f0, dur, ruido=.25):
+def pique(t, g, f0, dur, ruido=0.):
     """pelota contra el césped: cuerpo grave que cae de tono y roce de fibra"""
     n = int(.45 * SR); tt = np.arange(n) / SR; y = np.sin(2*np.pi*(f0*tt + f0*.9*(1 - np.exp(-tt*38))/38)) * np.exp(-tt / dur); r = rng.normal(0, 1, n) * np.exp(-tt / .022) * ruido
     x = np.stack([y + r, y + r], 1); sumar(fx, fund(filt(x, 'low', 6500), .0006, .05), t, db(g))
 golpe(0, -13, 1.0)
 for c in (18, 28, 38, 48, 60): efe('whoosh', F(c), -13, .24)
 sube = imp[:int(1.1*SR)][::-1].copy(); sube *= (np.linspace(0, 1, len(sube)) ** 2.6)[:, None]; sumar(fx, filt(sube, 'high', 140), 3.4, db(-10))
-n = int(.75 * SR); roll = filt(filt(rng.normal(0, 1, (n, 2)), 'low', 1900), 'high', 160) * (np.hanning(n) ** .7 * (1 + .5 * np.sin(np.arange(n) / SR * 2 * np.pi * 21)))[:, None]; sumar(fx, roll / np.abs(roll).max(), F(80), db(-15))   # el césped se desenrolla
+rl = cargar(f'{S}/r3/s-rollo2.mp3')[int(1.2*SR):int(3.45*SR)]; rl /= np.abs(rl).max(); n = int(.8*SR); rl = np.stack([np.interp(np.linspace(0, len(rl)-1, n), np.arange(len(rl)), rl[:, c]) for c in (0, 1)], 1); sumar(fx, fund(rl, .05, .10), F(80), db(-11))   # césped que se desenrolla (grabación, no ruido)
 pique(4.5, -3, 165, .07); golpe(4.5, -7, 1.8); efe('padel', F(108 + 17 + 16), -6, .060)
 pique(F(144 + 4), -4, 150, .07); golpe(6.0, -15, .8)
-pique(F(180 + 2), -3, 92, .10); golpe(7.5, -15, .8); golpe(F(180 + 31), -8, .7); pique(F(180 + 31), -2, 80, .09, .5)
-pique(F(216 + 2), -4, 84, .10); efe('rugby', F(216 + 21), -6, .184); golpe(9.0, -15, .8)
+pique(F(180 + 2), -3, 92, .10); golpe(7.5, -15, .8); golpe(F(180 + 31), -8, .7); pique(F(180 + 31), -2, 80, .09)
+pique(F(216 + 2), -4, 84, .10); golpe(9.0, -15, .8)
 efe('hockey', F(252 + 1), -15, .636, .5, .8); efe('hockey', F(252 + 13), -4, .636); golpe(10.5, -16, .8)
 for t in (6, 7.5, 9, 10.5, 12, 13.5): efe('whoosh', t, -15, .25)
 golpe(12.0, -9, 1.0)
@@ -57,7 +57,7 @@ for i in range(N): y = e[i] if e[i] > y else y*al + e[i]*(1-al); s[i] = y
 duck = np.convolve(1 - .55*np.clip(s/.10, 0, 1), np.ones(960)/960, 'same')[:, None]
 lugar = np.interp(np.arange(N) / SR, (12.02, 12.10, 13.10, 13.25), (1, .6, .6, 1))[:, None]          # aire para «Grupo CESPAD»
 mix = (mus*duck + fx*(1 - .30*(1 - duck)/.55))*lugar + voz*1.2
-mix = filt(mix, 'high', 28); mix[-int(.12*SR):] *= np.linspace(1, 0, int(.12*SR))[:, None]; pk = np.abs(mix).max(); mix = np.tanh(mix/pk*1.25)/np.tanh(1.25)*.89
+mix = filt(mix, 'high', 28); mix[-int(.12*SR):] *= np.linspace(1, 0, int(.12*SR))[:, None]; mix *= .8 / np.abs(mix).max()
 mix.astype('f4').tofile(f'{S}/r2/mix.f32'); raw = ['-f', 'f32le', '-ar', str(SR), '-ac', '2']
 def medir(f, *x): o = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', *x, '-i', f, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; return json.loads(o[o.rindex('{'):])
 g = -14 - float(medir(f'{S}/r2/mix.f32', *raw)['input_i'])
