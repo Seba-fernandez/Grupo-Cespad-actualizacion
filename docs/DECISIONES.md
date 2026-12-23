@@ -996,6 +996,17 @@ Sebas, en su iPhone 16 Pro Max, después de pasar celu-fluido: "el dibujado de f
 
 **No se tocó:** la transición de color de la foto (a Sebas le gustó: queda igual), la comparativa (la refina él hoy) ni el tamaño de la tarjeta.
 
+### 2.62 · Reel de Instagram rehecho: "Antes de todo está la cancha" (23 dic)
+
+Sebas pidió rehacer el reel desde cero, con nivel de campaña de marca deportiva: el anterior se sentía pobre y viejo. Pasó tres afiches como inspiración, sin copiarlos.
+
+- **Idea:** cinco deportes, cada uno en el instante previo (punto, ace, gol, try, corto), y la respuesta es la cancha vacía. Cierra con la marca, los colores de césped y el presupuesto sin cargo.
+- **Sistema de marca:** Sofia Sans Extra Condensed itálica, tiza, lima y fondo oscuro; los paneles usan la inclinación de las piezas del logo. El logo va en su variante oficial de letras blancas, sin recolorear.
+- **Palabras dentro de la escena:** impresas en la pelota, detrás de la pierna, pintadas en el pasto con perspectiva real.
+- **Descartado:** las fotos de pádel del repo, porque muestran la marca de un torneo; la primera toma de voz, porque la D de CESPAD casi no se oía.
+- **Límite:** las tomas deportivas son generadas con IA y no se presentan como obras propias.
+- Fuentes y pasos en `video/reel-antes-de-todo/`. El MP4 queda fuera del repo por peso.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

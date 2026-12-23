@@ -12,6 +12,9 @@ img/_originales/
 # Herramientas de medición y sus salidas
 herramientas/
 
+# Fuentes del reel
+video/
+
 # Salidas de herramientas
 .taste-skill/
 .claude/
