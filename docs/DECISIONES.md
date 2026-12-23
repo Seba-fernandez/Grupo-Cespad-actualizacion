@@ -1007,6 +1007,16 @@ Sebas pidió rehacer el reel desde cero, con nivel de campaña de marca deportiv
 - **Límite:** las tomas deportivas son generadas con IA y no se presentan como obras propias.
 - Fuentes y pasos en `video/reel-antes-de-todo/`. El MP4 queda fuera del repo por peso.
 
+### 2.63 · Reel definitivo: "Pelota tenés. Te falta la cancha." (23 dic)
+
+Reemplaza al de §2.62. Sebas lo rechazó: voz ronca, "ace" y "CESPAD" mal pronunciados, copy cliché y canchas que no parecían sintéticas (la de tenis parecía polvo de ladrillo).
+
+- **Idea:** las pelotas giran en el aire porque abajo no hay cancha; se desenrolla el césped, la pelota pica y entran los jugadores. La imagen de las pelotas y el pique es de Sebas.
+- **Descartado:** "La cancha no la grita nadie", por cursi.
+- **Voz:** Franco, enérgico. "CESPAD" se dice "Céspad", con acento en la primera sílaba.
+- **Césped:** cada deporte con su fibra, tomada de las fotos macro reales de `img/_originales/`. Alturas y aspecto en `video/reel-falta-la-cancha/PLAN.md`.
+- **Límite:** en tenis la jugadora queda de fondo, en guardia; la IA no resolvió bien el golpe.
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

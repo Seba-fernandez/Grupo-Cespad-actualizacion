@@ -1,6 +1,6 @@
 # Reel 2: "Pelota tenés. Te falta la cancha."
 
-Estado: aprobado. Voz (toma 3 de Franco) y fotos hechas, videos en curso. En `cuadros/` están las fotos de partida, hechas con IA.
+Estado: terminado el 2026-12-23. El MP4 (47 MB) y los clips quedan fuera del repo por peso; `cuadros/` tiene las fotos de partida, hechas con IA.
 
 **Idea:** una pelota gira en el aire porque abajo no hay cancha. Llega el césped, pica y empieza el juego.
 **Objetivo:** que el interesado escriba. Queda claro qué se vende antes del segundo 5.
@@ -27,3 +27,13 @@ Referencia de textura: fotos macro reales en `img/_originales/` (azul, verde, te
 
 Fuentes: FIH (Hockey Turf and Field Standards), World Rugby (Regulation 22), Realturf y Polytan (fútbol), tiendapadelpoint.com (pádel).
 Las medidas son del rubro, para guiar la imagen. No se publican como ficha de CESPAD sin confirmación de Marcelo.
+
+## Cómo se arma
+
+1. Clips de Kling 3 Pro (5 s cada uno) a partir de `cuadros/`, y voz de Franco (toma 3).
+2. `recortes/`: pelotas sueltas para la apertura y jugadores para que el nombre del deporte pase por detrás.
+3. `python componer.py <toma> todo`: pelotas, falta, padel, tenis, futbol, rugby, hockey, marca, producto, cierre. Usa las herramientas de `../reel-antes-de-todo/componer.py`.
+4. `python mezclar.py` y `./exportar.sh salida.mp4`.
+
+El montaje borra logos ajenos que la IA dibujó en la ropa, la segunda pelota que apareció en pádel y repara la línea en rugby.
+Las tomas deportivas son hechas con IA: no se presentan como obras de CESPAD.
