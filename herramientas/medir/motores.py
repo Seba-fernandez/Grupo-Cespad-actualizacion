@@ -11,7 +11,7 @@ Qué revisa, en la rama:
 - Hero: la marca y el resto terminan visibles.
 - Deportes en el celu: deslizar la pista a fútbol marca la pestaña de fútbol,
   la tarjeta queda centrada y su foto cargada.
-- Comparativa: la franja se mueve con Fin e Inicio.
+- Comparativa: en celu la franja responde a teclado y a toques en los bordes, y no fuera de ella; en tablet y compu va quieta.
 - Cartas: la sección de abajo se hunde al taparla (con animation-timeline o
   con el respaldo en JS, según lo que tenga el motor).
 Deja capturas por sección en salida/motores/<motor>/. Sale con 1 si algo falla.
@@ -120,22 +120,33 @@ def deportes(browser, url):
 
 
 def comparativa(browser, url, ancho, alto):
+    """Celu: teclado, toque en el borde de la pantalla y lejos del círculo, y
+    toque fuera de la franja (no mueve). Desde 768 px: quieta y sin franja."""
     ctx, page, errores = abrir(browser, ancho, alto)
     page.goto(url, wait_until="load")
     page.wait_for_timeout(1200)
-    page.evaluate("document.querySelector('.cmp').scrollIntoView()")
+    page.evaluate("document.documentElement.style.scrollBehavior='auto'; scrollBy(0, document.querySelector('.cmp').getBoundingClientRect().top - 120)")
     page.wait_for_timeout(3000)
+    if ancho >= 768:
+        r = page.evaluate("""() => ({ franja: document.querySelector('.cmp-riel').offsetParent !== null,
+          textos: [...document.querySelectorAll('.cmp-capa--e .cmp-t--e:not(.cmp-abierta), .cmp-capa--c .cmp-t--c:not(.cmp-abierta)')]
+            .filter(t => t.offsetHeight && getComputedStyle(t).opacity === '1').length })""")
+        ctx.close()
+        return not r["franja"] and r["textos"] == 10 and not errores, f"quieta · {r['textos']} textos a la vista · errores {errores or 0}"
     valor = lambda: page.evaluate("+document.querySelector('.cmp [role=slider]').getAttribute('aria-valuenow')")
+    pasos = []
+    def paso(nombre, accion, ok):
+        accion()
+        page.wait_for_timeout(1300)
+        pasos.append((nombre, valor(), ok(valor())))
     page.focus(".cmp [role=slider]")
-    page.keyboard.press("End")
-    page.wait_for_timeout(1800)
-    fin = valor()
-    page.keyboard.press("Home")
-    page.wait_for_timeout(1800)
-    inicio = valor()
+    paso("Fin", lambda: page.keyboard.press("End"), lambda v: v > 80)
+    paso("Inicio", lambda: page.keyboard.press("Home"), lambda v: v < 20)
+    paso("borde izq", lambda: page.mouse.click(4, alto * 0.85), lambda v: v > 80)
+    paso("borde der", lambda: page.mouse.click(ancho - 4, alto * 0.3), lambda v: v < 20)
+    paso("fuera", lambda: page.mouse.click(ancho * 0.7, alto * 0.5), lambda v: v < 20)
     ctx.close()
-    bien = fin > 80 and inicio < 20 and not errores
-    return bien, f"Fin {fin} · Inicio {inicio} · errores {errores or 0}"
+    return all(p[2] for p in pasos) and not errores, " · ".join(f"{n} {v}" for n, v, _ in pasos) + f" · errores {errores or 0}"
 
 
 def cartas(browser, url):
@@ -187,7 +198,7 @@ def main():
         print(f"motor: {MOTOR} {browser.version}")
         resultados = [(f"general {a}x{h}", *general(browser, url, a, h)) for a, h in TAM]
         resultados.append(("deportes celu", *deportes(browser, url)))
-        resultados += [(f"comparativa {a}", *comparativa(browser, url, a, h)) for a, h in ((390, 844), (1440, 900))]
+        resultados += [(f"comparativa {a}", *comparativa(browser, url, a, h)) for a, h in ((384, 832), (820, 1180), (1440, 900))]
         resultados.append(("cartas 1440", *cartas(browser, url)))
         resultados += [(f"reducir movimiento {a}", *reveals(browser, url, a)) for a in (390, 1440)]
         browser.close()

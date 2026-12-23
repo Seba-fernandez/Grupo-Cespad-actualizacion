@@ -2013,289 +2013,170 @@ function initCancha(section) {
 })();
 
 /* ------------------------------------------------------------
-   09b. COMPARADOR — una sola tabla con franja que se arrastra
-   (integración, 2026-12-16). Motor del comparador elástico de NEXUS
-   (06-motion/micro/comparador-elastico): resorte, línea que se curva con
-   la velocidad, desenfoque con separación de color en la capa que entra
-   y chispas desde la línea. Arranca a la mitad (revisión integral,
-   §2.48): estándar a la izquierda, CESPAD a la derecha. Al entrar en
-   pantalla hace una pasada sola (enseña que se mueve) y el círculo
-   late dos veces. Arrastrada cerca de un margen se engancha ahí como un telón (nunca pegada al borde: los
-   gestos de volver del celu viven en los bordes). En el celu se arrastra
-   de cualquier lado de la tabla con un gesto horizontal (el vertical
-   sigue bajando la página); con mouse, un clic lleva la franja ahí.
-   Círculo: role="slider", flechas 5 % (10 % con Shift), Inicio/Fin.
-   Con "reducir movimiento": sin curva, sin filtro, sin chispas, sin vaivén.
+   09b. COMPARADOR — franja que se toca o se desliza (sólo celu)
+   Rehecho el 2026-12-23 (DECISIONES §2.62). Desde 768 px la tabla va quieta
+   en dos columnas y acá no corre nada.
+   - Se toca o se arrastra desde cualquier altura de la franja (zona de
+     136 px, .cmp-riel::before); el círculo va solo a la altura del dedo.
+     Un toque la manda al otro lado. El gesto vertical baja la página.
+   - Sólo transform: la tapa CESPAD se corre y su contenido se corre al
+     revés (parece un recorte y no repinta nada). Los textos cambian por
+     estado (data-lado) con una transición de opacidad del CSS.
+   - Al frenar con la tabla a la vista hace un vaivén chico, una vez.
+   Círculo: role="slider"; flechas 5 % (10 % con Shift), Inicio/Fin, y Enter
+   o Espacio cambian de lado. Con "reducir movimiento" salta sin animar.
    ------------------------------------------------------------ */
 (function initComparador() {
   const comp = $('[data-cmp]');
   if (!comp) return;
   const capaE = $('.cmp-capa--e', comp);
+  const tapa = $('.cmp-tapa', comp);
   const capaC = $('.cmp-capa--c', comp);
   const riel = $('.cmp-riel', comp);
   const tirador = $('.cmp-tirador', comp);
-  const lienzo = $('.cmp-chispas', comp);
-  const velo = $('.cmp-velo', comp);
-  const ctx = lienzo?.getContext('2d');
-  if (!capaE || !capaC || !riel || !tirador || !ctx) return;
+  if (!capaE || !tapa || !capaC || !riel || !tirador) return;
 
-  // §2.59 · --cmp-pos va sólo en las piezas que lo leen (títulos de cada
-  // lado y el velo de las filas), no en toda la tabla: puesto en la raíz,
-  // cada cuadro obligaba a recalcular el estilo de toda la comparativa y
-  // al entrar (la pasada sola) el celu se trababa. Mismo valor, mismo efecto.
-  const conPos = $$('.cmp-capa--e :is(.cmp-cab, .cmp-t--e), .cmp-capa--c :is(.cmp-cab, .cmp-t--c), .cmp-capa--c .cmp-filas', comp);
-  let posEscrita = '';
+  // Lado abierto: una copia de cada texto que usa el ancho entero y muestra
+  // el detalle. Es repetida para el lector de pantalla: aria-hidden.
+  const copiar = (el, clase) => {
+    const copia = el.cloneNode(true);
+    copia.classList.add(clase);
+    copia.setAttribute('aria-hidden', 'true');
+    el.after(copia);
+  };
+  $$('.cmp-t--e', capaE).concat($$('.cmp-t--c', capaC)).forEach((t) => copiar(t, 'cmp-abierta'));
+  $$('.cmp-rot', capaC).forEach((t) => copiar(t, 'cmp-rot-abierta'));
+  copiar($('.cmp-cab-c', capaC), 'cmp-cab-abierta');
 
-  const fino = window.matchMedia('(pointer: fine)');
-  // Resorte suelto (teclado, enganche, vaivén) y firme mientras el dedo arrastra: sin retraso.
-  const K = 0.16, AMORT = 0.74, K_DEDO = 0.38, AMORT_DEDO = 0.62;
-  const CURVA_MAX = 0.09;
-  const UMBRAL = 0.35;
-  const IMAN = 0.18; // a menos de 18 % de un margen, se engancha
-
-  let W = 0, H = 0, MIN = 0.1, MAX = 0.9;
-  let objetivo = 0.5, pos = 0.5, vel = 0, curva = 0;
+  const compu = window.matchMedia('(min-width: 768px)');
+  let W = 0, MIN = 0.15, MAX = 0.85;
+  let objetivo = 0.5, pos = 0.5, vel = 0;
+  let alturaObj = 0, altura = 0;   // cuánto se corre el círculo de su lugar para ir al dedo
+  let estX = 0, estY = 0, apretado = false;
   let arrastrando = false, raf = 0, ultimo = 0, intro = true;
-  let valorAria = -1;
-  const chispas = [];
+  let lado = '', valorAria = -1;
 
   const limitar = (v) => Math.min(MAX, Math.max(MIN, v));
-  // §2.60 · Regla de Sebas: al llegar al tope y seguir tirando hay
-  // resistencia. Mientras el dedo arrastra, la franja pasa el tope cada vez
-  // menos (curva de goma, hasta 6 % del ancho) y al soltar vuelve sola.
+  // Regla de Sebas (§2.60): pasado el tope hay resistencia, hasta 6 % del ancho.
   const goma6 = (x) => (1 - 1 / ((x * 0.55) / 0.06 + 1)) * 0.06;
   const blando = (v) => (v < MIN ? MIN - goma6(MIN - v) : v > MAX ? MAX + goma6(v - MAX) : v);
-  // Safari viejo y algunos navegadores de TV no aceptan path(): ahí el corte
-  // va recto con inset(), sin la curva.
-  const conCurva = window.CSS && CSS.supports && CSS.supports('clip-path', "path('M 0 0 L 1 0 L 1 1 Z')");
 
-  function medir() {
-    W = comp.clientWidth;
-    H = comp.clientHeight;
-    if (!W || !H) return;
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const seguro = (parseFloat(getComputedStyle(comp).getPropertyValue('--cmp-seguro')) || 3.5) * rem;
-    MIN = Math.min(0.45, seguro / W);
-    MAX = 1 - MIN;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    lienzo.width = Math.round(W * dpr);
-    lienzo.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    objetivo = limitar(objetivo);
-    pos = limitar(pos);
-    riel.style.left = '0';
-    pintar();
-    ctx.clearRect(0, 0, W, H);
-    dibujarLinea();
-  }
-
-  function pintar(yTirador) {
-    if (!Number.isFinite(pos)) pos = limitar(objetivo);
-    if (!Number.isFinite(curva)) curva = 0;
-    const x = pos * W;
-    const c = REDUCED_MOTION ? 0 : curva;
-    const my = H / 2;
-    const cx = (x + c).toFixed(1);
-    const xs = x.toFixed(1);
-    capaC.style.clipPath = conCurva
-      ? `path('M ${W} 0 L ${xs} 0 Q ${cx} ${my} ${xs} ${H} L ${W} ${H} Z')`
-      : `inset(0 0 0 ${xs}px)`;
-    riel.style.transform = `translate3d(${xs}px, 0, 0)`;
-    if (velo) velo.style.transform = `translate3d(${xs}px, 0, 0)`;
-    // El CSS esconde el texto CESPAD mientras sólo asoma una franja (no se
-    // ven palabras cortadas) y lo va mostrando a medida que se abre.
-    const ps = pos.toFixed(3);
-    if (ps !== posEscrita) {
-      posEscrita = ps;
-      conPos.forEach((el) => el.style.setProperty('--cmp-pos', ps));
-    }
-    // El círculo va sobre la curva: en una cuadrática con el control al medio, y = t·H.
-    const t = yTirador == null ? 0.5 : Math.min(1, Math.max(0, yTirador / H));
-    tirador.style.translate = c ? `${(2 * t * (1 - t) * c).toFixed(1)}px 0` : '';
-    comp.classList.toggle('is-enganchado', pos <= MIN + 0.004);
+  function pintar(avisar = true) {
+    const x = (pos * W).toFixed(1);
+    tapa.style.transform = `translate3d(${x}px, 0, 0)`;
+    capaC.style.transform = `translate3d(${-x}px, 0, 0)`;
+    riel.style.transform = `translate3d(${x}px, 0, 0)`;
+    tirador.style.translate = altura ? `0 ${altura.toFixed(1)}px` : '';
+    // Líquido, muy leve: el círculo se estira hacia donde va y se afina al
+    // costado, según la velocidad (hasta 16 %). Apretado, se hunde un poco.
+    const base = apretado ? 0.94 : 1;
+    tirador.style.scale = estX || estY || apretado
+      ? `${(base * (1 + estX - estY * 0.6)).toFixed(3)} ${(base * (1 + estY - estX * 0.6)).toFixed(3)}` : '';
+    // Cada texto se apaga antes de que la franja lo corte.
+    const l = pos < 0.28 ? 'c' : pos < 0.43 ? 'hacia-c' : pos <= 0.57 ? 'medio' : pos <= 0.72 ? 'hacia-e' : 'e';
+    if (l !== lado) comp.dataset.lado = lado = l;
+    // Al lector de pantalla se le avisa al llegar, no en cada cuadro.
     const v = Math.round(pos * 100);
-    if (v !== valorAria) {
+    if (avisar && v !== valorAria) {
       valorAria = v;
       tirador.setAttribute('aria-valuenow', String(v));
       tirador.setAttribute('aria-valuetext',
-        pos <= MIN + 0.01 ? 'Franja a la izquierda: se ve la cancha CESPAD entera'
-          : pos >= MAX - 0.01 ? 'Franja a la derecha: se ve la cancha estándar entera'
-            : `Franja al ${v} %: a la izquierda la cancha estándar, a la derecha la CESPAD`);
+        l === 'c' ? 'Se ve la cancha CESPAD entera'
+          : l === 'e' ? 'Se ve la cancha estándar entera'
+            : 'A la izquierda la cancha estándar, a la derecha la CESPAD');
     }
   }
 
-  // Ronda 2026-12-16 (§2.49): el desenfoque ya no va sobre toda la capa CESPAD
-  // (se distorsionaba la sección entera al agarrar el tirador). Ahora es una
-  // franja angosta pegada a la línea (.cmp-velo, backdrop-filter) que sólo
-  // se enciende con la velocidad, más los filos de color dibujados en el
-  // lienzo junto a la línea. Fuera de la franja, el texto queda quieto y nítido.
-  let veloNivel = -1;
-  function efectos(vx) {
-    const activo = !REDUCED_MOTION && !LIVIANO && velo && Math.abs(vx) > UMBRAL;
-    const nivel = activo ? Math.min(6, Math.ceil(Math.abs(vx) / 5)) : 0;
-    if (nivel === veloNivel) return;
-    veloNivel = nivel;
-    if (velo) velo.style.opacity = (nivel / 6).toFixed(2);
-  }
-  function soltarChispas(vx, yMedio) {
-    if (REDUCED_MOTION || LIVIANO || Math.abs(vx) < 2) return;
-    const n = Math.min(fino.matches ? 6 : 3, Math.floor(Math.abs(vx) / 3));
-    const x = pos * W;
-    for (let i = 0; i < n; i++) {
-      const t = Math.random();
-      const px = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * (x + curva) + t * t * x;
-      const py = t * H;
-      chispas.push({
-        x: px, y: py,
-        vx: Math.sign(vx) * (1.5 + Math.random() * Math.abs(vx) * 0.25),
-        vy: (py - yMedio) / H * 2 + (Math.random() - 0.5) * 1.2,
-        vida: 1, dec: 0.022 + Math.random() * 0.02, r: 0.8 + Math.random() * 1.6,
-      });
+  function medir() {
+    if (compu.matches) {
+      W = 0;
+      [tapa, capaC, riel].forEach((el) => { el.style.transform = ''; });
+      return;
     }
-  }
-
-  // La línea de tiza va en el mismo lienzo que las chispas. Con velocidad,
-  // dos filos de color a los lados de la línea (aberración sutil, sólo ahí).
-  let velLinea = 0;
-  function dibujarLinea() {
-    const x = pos * W;
-    const c = REDUCED_MOTION ? 0 : curva;
-    const f = REDUCED_MOTION || LIVIANO ? 0 : Math.min(1, Math.abs(velLinea) / 24);
-    if (f > 0.05) {
-      const d = 2 + 4 * f;
-      ctx.save();
-      ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.55 * f;
-      ctx.strokeStyle = 'rgb(255, 70, 150)';
-      ctx.beginPath(); ctx.moveTo(x - d, 0); ctx.quadraticCurveTo(x - d + c, H / 2, x - d, H); ctx.stroke();
-      ctx.strokeStyle = 'rgb(70, 210, 255)';
-      ctx.beginPath(); ctx.moveTo(x + d, 0); ctx.quadraticCurveTo(x + d + c, H / 2, x + d, H); ctx.stroke();
-      ctx.restore();
-    }
-    ctx.save();
-    ctx.strokeStyle = 'rgba(235, 235, 229, 0.92)';
-    ctx.lineWidth = 3;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-    ctx.shadowBlur = 6;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.quadraticCurveTo(x + c, H / 2, x, H);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function pintarChispas(dt) {
-    ctx.clearRect(0, 0, W, H);
-    dibujarLinea();
-    const x = pos * W;
-    for (let i = chispas.length - 1; i >= 0; i--) {
-      const p = chispas[i];
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      p.vx *= Math.pow(0.94, dt); p.vy = p.vy * Math.pow(0.96, dt) + 0.03 * dt;
-      p.vida -= p.dec * dt;
-      if (p.vida <= 0) { chispas.splice(i, 1); continue; }
-      ctx.globalAlpha = p.vida * 0.9;
-      ctx.fillStyle = p.x > x ? '#c8f135' : '#ebebe5'; // lima del lado CESPAD, tiza del lado estándar
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * (0.6 + p.vida * 0.4), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
+    W = comp.clientWidth;
+    if (!W) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    MIN = Math.min(0.45, (3.5 * rem) / W); // 56 px: los gestos de volver del celu viven en el borde
+    MAX = 1 - MIN;
+    objetivo = pos = limitar(objetivo);
+    pintar();
   }
 
   function cuadro(ahora) {
-    if (!W || !H) { raf = 0; ultimo = 0; return; } // sin medidas todavía: sin cuentas que den NaN
-    // Lecturas primero (una por cuadro), escrituras después.
-    const rc = comp.getBoundingClientRect();
-    const rt = tirador.getBoundingClientRect();
-    const yTirador = rt.top + rt.height / 2 - rc.top;
-    // Dos cuadros con la misma marca de tiempo darían dt = 0 y una curva NaN
-    // (la línea y el recorte dejaban de dibujarse): dt nunca baja de 1/4 de cuadro.
-    const dt = Math.max(0.25, Math.min(3, ultimo ? (ahora - ultimo) / 16.667 : 1));
+    if (!W) { raf = 0; ultimo = 0; return; }
+    const dt = Math.max(0.25, Math.min(2, ultimo ? (ahora - ultimo) / 16.667 : 1));
     ultimo = ahora;
-    const antes = pos * W;
-    if (REDUCED_MOTION) { pos = objetivo; vel = 0; }
+    const xAntes = pos * W, yAntes = altura;
+    if (REDUCED_MOTION || arrastrando) { pos = objetivo; vel = 0; } // con el dedo: pegada, sin retraso
     else {
-      const k = arrastrando ? K_DEDO : K, a = arrastrando ? AMORT_DEDO : AMORT;
-      vel = (vel + (objetivo - pos) * W * k * dt) * Math.pow(a, dt);
-      pos = arrastrando ? blando(pos + (vel * dt) / W) : limitar(pos + (vel * dt) / W);
+      // Resorte sin rebote: sale rápido y frena suave.
+      vel = (vel + (objetivo - pos) * 0.09 * dt) * Math.pow(0.62, dt);
+      pos += vel * dt;
     }
-    const vx = (pos * W - antes) / dt;
-    velLinea = vx;
-    const curvaObj = Math.max(-1, Math.min(1, -vx / 30)) * CURVA_MAX * W;
-    curva += (curvaObj - curva) * Math.min(1, 0.35 * dt);
-    if (!Number.isFinite(curva) || !Number.isFinite(pos)) { curva = 0; vel = 0; pos = limitar(objetivo); }
-    pintar(yTirador);
-    efectos(vx);
-    soltarChispas(vx, H / 2);
-    pintarChispas(dt);
-    const quieto = Math.abs(objetivo - pos) * W < 0.3 && Math.abs(vel) < 0.05 && Math.abs(curva) < 0.3 && !chispas.length;
-    if (quieto && !arrastrando) {
-      pos = objetivo; curva = 0; velLinea = 0; pintar(yTirador); efectos(0); ctx.clearRect(0, 0, W, H); dibujarLinea();
-      raf = 0; ultimo = 0;
-      return;
+    altura += (alturaObj - altura) * (REDUCED_MOTION ? 1 : Math.min(1, 0.35 * dt));
+    if (Math.abs(alturaObj - altura) < 0.5) altura = alturaObj;
+    if (!REDUCED_MOTION) {
+      const estirar = (v) => Math.min(0.16, Math.abs(v) / dt / 160);
+      estX += (estirar(pos * W - xAntes) - estX) * Math.min(1, 0.4 * dt);
+      estY += (estirar(altura - yAntes) - estY) * Math.min(1, 0.4 * dt);
+      if (estX < 0.003) estX = 0;
+      if (estY < 0.003) estY = 0;
     }
+    const quieto = Math.abs(objetivo - pos) * W < 0.4 && Math.abs(vel) * W < 0.2 && altura === alturaObj && !estX && !estY;
+    if (quieto) { pos = objetivo; vel = 0; }
+    pintar(quieto);
+    if (quieto) { raf = 0; ultimo = 0; return; }
     raf = requestAnimationFrame(cuadro);
   }
-  const despertar = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(cuadro); };
+  const despertar = () => { if (!raf) raf = requestAnimationFrame(cuadro); };
+  const alternar = () => { objetivo = objetivo > 0.5 ? MIN : objetivo < 0.5 ? MAX : MIN; intro = false; despertar(); };
 
-  // ---- Arrastre ----
-  let puntero = null, tipo = '', x0 = 0, y0 = 0, pos0 = 0;
-  const irA = (clientX) => {
-    objetivo = limitar((clientX - comp.getBoundingClientRect().left) / W);
-    despertar();
+  // ---- Dedo y mouse, sólo desde la franja ----
+  let puntero = null, x0 = 0, y0 = 0, pos0 = 0;
+  const alDedo = (e) => {
+    const r = tirador.getBoundingClientRect(), c = comp.getBoundingClientRect(), m = r.height / 2;
+    const y = Math.min(c.bottom - m - 8, Math.max(c.top + m + 8, e.clientY));
+    alturaObj = altura + y - (r.top + m);
   };
-  const empezar = (e) => {
-    arrastrando = true; intro = false;
-    comp.classList.add('is-arrastrando');
-    try { comp.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya suelto */ }
-    x0 = e.clientX; pos0 = objetivo;
+  riel.addEventListener('pointerdown', (e) => {
+    if (!W || e.button !== 0 || puntero !== null) return;
+    puntero = e.pointerId; x0 = e.clientX; y0 = e.clientY; pos0 = pos; intro = false; apretado = true;
+    if (e.pointerType === 'mouse') e.preventDefault(); // sin selección de texto
+    try { riel.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya suelto */ }
+    alDedo(e);
     despertar();
-  };
-  comp.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || puntero !== null) return;
-    if (e.target.closest('a')) return;
-    puntero = e.pointerId; tipo = e.pointerType; x0 = e.clientX; y0 = e.clientY;
-    const enTirador = tirador.contains(e.target);
-    if (tipo === 'mouse') {
-      e.preventDefault(); // sin selección de texto al arrastrar
-      empezar(e);
-      if (!enTirador) irA(e.clientX);
-      else tirador.focus({ preventScroll: true });
-    } else if (enTirador) {
-      empezar(e);
-    }
-    // Dedo sobre la tabla: se decide en el primer movimiento (horizontal = arrastre).
   });
-  comp.addEventListener('pointermove', (e) => {
+  riel.addEventListener('pointermove', (e) => {
     if (e.pointerId !== puntero) return;
+    const dx = e.clientX - x0;
     if (!arrastrando) {
-      const dx = e.clientX - x0, dy = e.clientY - y0;
-      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) empezar(e);
-      else if (Math.abs(dy) > 10) puntero = null; // es scroll: no se toca la franja
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - y0)) return;
+      arrastrando = true; x0 = e.clientX;
+      comp.classList.add('is-arrastrando');
       return;
     }
-    if (tipo === 'mouse') irA(e.clientX);
-    else { objetivo = blando(pos0 + (e.clientX - x0) / W); despertar(); }
+    objetivo = blando(pos0 + dx / W);
+    despertar();
   });
   const fin = (e) => {
     if (e.pointerId !== puntero) return;
-    puntero = null;
-    if (!arrastrando) return;
+    puntero = null; apretado = false;
+    despertar();
+    if (!arrastrando) {
+      // Sin moverse es un toque. Si el navegador lo tomó para bajar la página, llega pointercancel.
+      if (e.type === 'pointerup' && Math.abs(e.clientY - y0) < 10) alternar();
+      return;
+    }
     arrastrando = false;
     comp.classList.remove('is-arrastrando');
-    // Telón: cerca del margen izquierdo se engancha; cerca del derecho, también.
-    // En compu (§2.50) siempre va a un extremo: CESPAD entera o estándar entera.
-    if (window.matchMedia('(min-width: 992px)').matches) objetivo = objetivo < 0.5 ? MIN : MAX;
-    else if (objetivo - MIN < IMAN) objetivo = MIN;
-    else if (MAX - objetivo < IMAN) objetivo = MAX;
+    // Al soltar va al descanso más cercano: siempre queda un estado que se lee entero.
+    objetivo = [MIN, 0.5, MAX].reduce((a, b) => (Math.abs(b - objetivo) < Math.abs(a - objetivo) ? b : a));
     despertar();
   };
-  comp.addEventListener('pointerup', fin);
-  comp.addEventListener('pointercancel', fin);
-  comp.addEventListener('lostpointercapture', fin);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => riel.addEventListener(t, fin));
 
   tirador.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); return; }
     const paso = e.shiftKey ? 0.1 : 0.05;
     const mapa = { ArrowLeft: -paso, ArrowDown: -paso, ArrowRight: paso, ArrowUp: paso, PageDown: -0.25, PageUp: 0.25 };
     if (e.key in mapa) objetivo = limitar(objetivo + mapa[e.key]);
@@ -2305,56 +2186,34 @@ function initCancha(section) {
     e.preventDefault(); intro = false; despertar();
   });
 
-  // Compu (§2.50, elegido por Sebas): antes y después en el mismo lugar.
-  // Arranca con el telón a la izquierda (se ve la CESPAD entera); al tirar
-  // del telón hacia la derecha aparece la estándar en el mismo renglón.
-  // Celu y tablet: dos columnas desde la mitad (§2.48).
-  const compu = window.matchMedia('(min-width: 992px)');
-  const reposo = () => (compu.matches ? MIN : 0.5);
-  new ResizeObserver(alCuadro(() => { medir(); })).observe(comp);
+  new ResizeObserver(alCuadro(medir)).observe(comp);
+  compu.addEventListener?.('change', () => { objetivo = 0.5; medir(); });
   medir();
-  objetivo = pos = reposo();
-  pintar();
-  compu.addEventListener?.('change', () => { medir(); objetivo = reposo(); despertar(); });
 
-  // Pasada de presentación, una vez, al entrar: la franja va hacia la
-  // estándar, cruza hacia la CESPAD y vuelve al medio. Muestra que se mueve
-  // sin una palabra. Al terminar, el círculo late dos veces. Si la persona
-  // toca antes, se corta (intro = false).
-  // §2.59 · La pasada arranca cuando la persona deja de bajar (200 ms sin
-  // scroll) con la tabla a la vista: antes arrancaba en plena bajada y las
-  // dos cosas juntas cortaban el scroll en el celu.
-  if (!REDUCED_MOTION && 'IntersectionObserver' in window) {
-    let enVista = false, hecha = false, espera = 0;
-    const pasar = () => {
-      if (hecha || !enVista) return;
-      hecha = true;
-      io.disconnect();
-      window.removeEventListener('scroll', alBajar);
-      const pasada = compu.matches ? [[MAX, 300], [MIN, 1900]] : [[0.66, 250], [0.34, 950], [0.5, 1650]];
-      pasada.forEach(([p, t]) => setTimeout(() => {
-        if (intro) { objetivo = limitar(p); despertar(); }
-      }, t));
-      setTimeout(() => {
-        if (!intro) return;
-        comp.classList.add('is-pista');
-        setTimeout(() => comp.classList.remove('is-pista'), 2400);
-      }, 2300);
-    };
-    const alBajar = () => { clearTimeout(espera); if (enVista) espera = setTimeout(pasar, 200); };
-    window.addEventListener('scroll', alBajar, { passive: true });
-    const io = new IntersectionObserver((es) => {
-      enVista = es[0].isIntersecting;
-      clearTimeout(espera);
-      if (enVista) espera = setTimeout(pasar, 200);
-    }, { threshold: 0.45 });
-    io.observe(comp);
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; ultimo = 0; }
-    else despertar();
-  });
-  // Mientras se baja la página el círculo se corre por sticky: la curva sigue en 0 quieta.
+  // Vaivén de presentación: una vez, chico (6 % del ancho), cuando la persona
+  // deja de bajar 200 ms con la tabla a la vista (§2.59: nunca durante el
+  // scroll). Al volver a bajar, el círculo vuelve a su lugar en la pantalla.
+  if (!('IntersectionObserver' in window)) return;
+  let enVista = false, espera = 0, hecha = REDUCED_MOTION;
+  const pasar = () => {
+    if (hecha || !enVista || !W) return;
+    hecha = true;
+    [[0.44, 0], [0.55, 420], [0.5, 840]].forEach(([p, t]) => setTimeout(() => {
+      if (intro && W) { objetivo = p; despertar(); }
+    }, t));
+    setTimeout(() => { if (intro) comp.classList.add('is-pista'); }, 1300);
+  };
+  const alBajar = () => {
+    if (puntero === null && alturaObj) { alturaObj = 0; despertar(); }
+    clearTimeout(espera);
+    if (!hecha) espera = setTimeout(pasar, 200);
+  };
+  new IntersectionObserver((es) => {
+    const antes = enVista;
+    enVista = es[0].isIntersecting;
+    if (enVista && !antes) { window.addEventListener('scroll', alBajar, { passive: true }); alBajar(); }
+    else if (!enVista && antes) window.removeEventListener('scroll', alBajar);
+  }, { rootMargin: '-30% 0px -30% 0px' }).observe(comp);
 })();
 
 /* ------------------------------------------------------------
@@ -3145,5 +3004,8 @@ function initCancha(section) {
   actualizar();
   zonas.forEach((z) => io.observe(z));
   // Lo mismo con los tabs y los colores de césped de Deportes.
-  $$('.btn--primary, .deportes-tabs, .deporte-colores').forEach((b) => ioBotones.observe(b));
+  // En celu y tablet, tampoco los textos de la comparativa, que usan todo el
+  // ancho (§2.62); la sección cierra con su propio enlace al presupuesto.
+  const tapables = '.btn--primary, .deportes-tabs, .deporte-colores' + (window.matchMedia('(max-width: 991px)').matches ? ', .cmp' : '');
+  $$(tapables).forEach((b) => ioBotones.observe(b));
 })();

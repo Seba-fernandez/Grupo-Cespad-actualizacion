@@ -996,6 +996,22 @@ Sebas, en su iPhone 16 Pro Max, después de pasar celu-fluido: "el dibujado de f
 
 **No se tocó:** la transición de color de la foto (a Sebas le gustó: queda igual), la comparativa (la refina él hoy) ni el tamaño de la tarjeta.
 
+### 2.62 Comparativa rehecha: franja sólo en el celu, enfrentadas en tablet y compu (2026-12-23)
+
+Marcelo la probó en compu y sintió lag; Sebas además vio que a lo ancho el telón de lado a lado no se justificaba. Pidió: que en el celu la franja se entienda y responda sin pensarlo, íconos profesionales, jerarquía clara, un rojo menos pálido, movimiento más chico y que la sección se sienta parte de la web.
+
+- **Causa del lag:** apenas se dejaba de bajar, el telón cruzaba solo toda la tabla y repintaba el recorte, un lienzo del tamaño de la tabla y un desenfoque en cada cuadro.
+- **Tablet y compu (desde 768 px):** las dos canchas enfrentadas y quietas, el rubro en el eje bajo el "vs". Entran las dos, así que tapar una no suma. En tablet la marca va arriba del texto; en compu, al costado, y el titular CESPAD un cuerpo más grande. Reemplaza §2.50.
+- **Celu:** la franja se toca o se arrastra desde cualquier altura, en 136 px de ancho (llega al borde de la pantalla con el lado abierto). El círculo va solo a la altura del dedo, con un estirón leve según la velocidad (hasta 16 %). Un toque la manda al otro lado. Al soltar va al descanso más cercano. Fuera de la franja no se mueve. El lado abierto usa todo el ancho y muestra el detalle, que en el celu antes no se veía.
+- **Presentación:** vaivén de 6 % del ancho (antes cruzaba 32 %).
+- **La línea quedó libre:** los íconos estaban centrados sobre ella y el círculo los tapaba al bajar. El botón de WhatsApp también se corre mientras la tabla pasa por abajo (celu y tablet).
+- **Íconos:** Tabler Icons (MIT), una sola familia: aguja con hilo, capas, grúa, lámpara, auriculares y flecha doble.
+- **Color:** `--color-oxido` pasa de #b4673f a #d6382b. Filo rojo y ficha rojiza en la estándar, espejo del lima en la CESPAD.
+- **Forma:** en celu es una carta con el radio y la esquina suave de las demás (`--radio-tarjeta`). Negritas con el criterio de Por qué elegirnos; el copy no cambió, salvo la línea nueva "Tocá o deslizá la franja".
+- **Motor:** sin lienzo, sin chispas, sin desenfoque y sin recorte: sólo `transform`. Los estilos de seis rondas quedaron en un bloque.
+- **Medido** (procesador frenado 4 veces, placa simulada): arrastrando la franja en 384 x 832, de 11–15 a 36–38 fps y la mitad de trabajo del hilo principal; bajando por la comparativa en compu, de 23–25 a 41–46 fps. En el resto de la página se probó apagar de a uno desenfoques, cartas, mezclas y video: ninguno cambió más que el ruido, así que no se tocaron. Límite: hay que confirmarlo en un teléfono real (A34 de Sebas).
+- **Fuentes:** NN/g, tablas comparativas; WCAG 2.2, criterio 2.5.7 (lo que se arrastra también se hace con un toque).
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que
