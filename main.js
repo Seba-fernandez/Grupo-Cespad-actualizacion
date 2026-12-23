@@ -399,7 +399,7 @@ const conTransicion = (els) => els.forEach((e) => { e.style.transition = ''; });
   // Al tocar un link interno o un ícono del hero (lleva a Deportes). En captura:
   // corre antes de que el navegador o el módulo de Deportes empiecen a scrollear.
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-sport-goto]')) { preparar($('#deportes')); return; }
+    if (e.target.closest('.sport-panel')) { preparar($('#deportes')); return; }
     const a = e.target.closest('a[href^="#"]');
     const id = a && a.getAttribute('href').slice(1);
     if (id) preparar(document.getElementById(id));
@@ -1491,7 +1491,8 @@ function initCancha(section) {
 
   // Deep-link: los íconos del hero eligen el deporte y bajan a la sección.
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-sport-goto]');
+    // §2.63 · Toda la foto del deporte lleva a su cancha, no sólo el ícono.
+    const btn = e.target.closest('.sport-panel')?.querySelector('[data-sport-goto]');
     if (!btn) return;
     const i = tabs.findIndex((t) => t.dataset.sport === btn.dataset.sportGoto);
     if (i < 0) return;

@@ -1012,6 +1012,14 @@ Marcelo la probó en compu y sintió lag; Sebas además vio que a lo ancho el te
 - **Medido** (procesador frenado 4 veces, placa simulada): arrastrando la franja en 384 x 832, de 11–15 a 36–38 fps y la mitad de trabajo del hilo principal; bajando por la comparativa en compu, de 23–25 a 41–46 fps. En el resto de la página se probó apagar de a uno desenfoques, cartas, mezclas y video: ninguno cambió más que el ruido, así que no se tocaron. Límite: hay que confirmarlo en un teléfono real (A34 de Sebas).
 - **Fuentes:** NN/g, tablas comparativas; WCAG 2.2, criterio 2.5.7 (lo que se arrastra también se hace con un toque).
 
+### 2.63 Lo que parece tocable responde (2026-12-23)
+
+Sebas miró a su papá usar la web: iba a tocar cosas y no pasaba nada. Recorrido de todo lo que tiene forma de botón, foto o ficha en 384 y 1440 px, tocando de verdad.
+- **Hero:** la foto de cada deporte ocupa casi toda la pantalla y sólo respondía el ícono. Ahora lleva toda la foto.
+- **Por qué elegirnos:** la tarjeta "Presupuesto sin cargo" lleva al formulario. Las otras dos quedan sin acción: no tienen un destino propio.
+- **Links sueltos** (presupuesto de la comparativa, cómo usamos tus datos, privacidad): medían 17 a 19 px de alto; ahora 44 px táctiles sin cambiar cómo se ven.
+- **Sin cambios:** fotos de Nosotros y números de Proceso (se leen como contenido).
+
 ## 3. Lecciones de proceso
 
 - **Cambios visibles, no sutiles.** El Bloque 12 se rechazó por "no veo que

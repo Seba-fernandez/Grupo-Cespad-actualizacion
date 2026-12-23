@@ -7017,3 +7017,17 @@ html {
   }
 }
 
+/* §2.63 · Lo que parece tocable responde (2026-12-23).
+   Hero: la foto entera de cada deporte lleva a su cancha. Por qué elegirnos:
+   la tarjeta de presupuesto lleva al formulario. Links sueltos: 44 px de alto
+   táctil sin mover el texto. */
+.sport-panel { cursor: pointer; }
+.sport-panel:active .sport-panel-icon { scale: 0.92; }
+.por-que-link { color: inherit; text-decoration: none; }
+.por-que-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-md); }
+.por-que-link:focus-visible { outline: none; }
+.por-que-link:focus-visible::after { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.por-que-item:has(.por-que-link) { transition: scale var(--soltar-dur, 0.3s) var(--soltar, ease-out), transform var(--transition-normal), box-shadow var(--transition-normal); }
+.por-que-item:has(.por-que-link):active { scale: 0.98; }
+:is(.vs-pie, .form-nota, .footer-copy) a { position: relative; }
+:is(.vs-pie, .form-nota, .footer-copy) a::before { content: ''; position: absolute; inset: 50% 0 auto; height: var(--tap); transform: translateY(-50%); }
