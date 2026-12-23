@@ -4518,15 +4518,16 @@ button {
 .vs-cierre { padding: var(--space-40) var(--container-pad) var(--space-64); }
 .vs-pie { max-width: 30rem; margin-inline: auto; text-align: center; text-wrap: balance; }
 
-/* Celu y tablet: el título de la sección queda para lectores de pantalla
-   (lo dicen los encabezados de la tabla y el círculo de la franja). */
+/* Celu: el título son las dos mitades enfrentadas y nombra las columnas de
+   la tabla que sigue. */
 @media (max-width: 767px) {
-  .vs { --circ: 6.25rem; }
+  .vs { --circ: 3.25rem; --vs-t: clamp(2.1rem, 11vw, 4.5rem); }
   .vs-fondo { display: none; }
-  .vs-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* bajada como entrada de la sección: la primera frase manda, la segunda acompaña */
-  .vs-bajada { --vs-lh: 1.3; max-width: 26rem; margin-top: 0; color: var(--color-text-muted); text-wrap: balance; }
-  .vs-bajada-1 { display: block; margin-bottom: var(--space-8); font-size: var(--text-xl); font-weight: 600; line-height: var(--vs-lh); color: var(--color-white); }
+  .vs-titulo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--space-8); padding-inline: var(--space-12); }
+  .vs-t { line-height: 0.92; }
+  .vs-x { margin: 0; border-width: 3px; }
+  .vs-bajada { margin-top: var(--space-16); font-size: var(--text-md); text-wrap: balance; }
+  .vs-cierre { padding-block: var(--space-32) var(--space-48); }
 }
 
 @media (min-width: 768px) {
@@ -6514,7 +6515,7 @@ main > [tabindex="-1"]:focus {
   }
 
   .comparativa {
-    padding-top: 4.5rem;
+    padding-top: 3.5rem;
   }
 }
 
@@ -6575,13 +6576,12 @@ main > [tabindex="-1"]:focus {
 .cmp-marca, .cmp-sello { flex: none; border-radius: 50%; stroke-width: 3.6; }
 .cmp-capa--e :is(.cmp-marca, .cmp-sello) { background: var(--color-oxido); color: var(--color-white); }
 .cmp-capa--c .cmp-marca { background: var(--color-accent); color: var(--color-bg); }
-.cmp-ayuda { display: none; }
 
-/* ---- Celu: una franja, dos canchas ---- */
+/* ---- Celu: una franja, dos canchas (§2.64: entra en una pantalla) ---- */
 @media (max-width: 767px) {
   .cmp {
-    --tir: 4rem;                                    /* círculo de 64 px */
-    --borde: 3.5rem;                                /* 56 px: la franja abierta queda lejos de los gestos del celu */
+    --tir: 3.5rem;                                  /* círculo de 56 px */
+    --borde: 5.25rem;                               /* tira del lado cerrado: entra su nombre sin que el círculo lo pise */
     --pad: var(--space-16);
     --medio: calc(50% + var(--tir) / 2 + var(--space-8));
     --lado: calc(var(--borde) + var(--tir) / 2 + var(--space-12) - var(--pad));
@@ -6589,70 +6589,87 @@ main > [tabindex="-1"]:focus {
     margin: var(--space-20) var(--space-12) 0;
   }
   .cmp-carta { position: relative; border-radius: var(--radio-tarjeta); overflow: clip; }
-  .cmp-ayuda {
-    display: block;
-    margin: var(--space-20) auto 0;
-    padding-inline: var(--container-pad);
-    text-align: center;
-    font-size: var(--text-md);
-    font-weight: 600;
-    color: var(--color-accent);
-  }
 
-  .cmp-capa { padding: var(--space-24) var(--pad); }
+  .cmp-capa { padding: var(--space-8) var(--pad); }
   .cmp-capa::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .cmp-capa--e { background: var(--color-gris); border-top: 4px solid var(--color-oxido); padding-top: calc(var(--space-24) - 4px); }
-  .cmp-capa--c { height: 100%; background: var(--campo); border-top: 4px solid var(--color-accent); padding-top: calc(var(--space-24) - 4px); }
+  .cmp-capa--e { background: var(--color-gris); border-top: 4px solid var(--color-oxido); }
+  .cmp-capa--c { height: 100%; background: var(--campo); border-top: 4px solid var(--color-accent); }
   .cmp-capa--c::before { background: url('/img/textura-cesped.webp') center / 460px 377px repeat; mix-blend-mode: soft-light; opacity: 0.45; }
   /* La tapa se corre y su contenido se corre al revés (main.js): parece un
      recorte, y la placa mueve dos capas ya dibujadas sin repintar. */
   .cmp-tapa { position: absolute; inset: 0; z-index: 1; overflow: hidden; transform: translateX(50%); will-change: transform; }
   .cmp-tapa > .cmp-capa--c { transform: translateX(-50%); will-change: transform; }
 
-  .cmp-cab { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--tir) + var(--space-16)); margin-bottom: var(--space-20); font-size: clamp(1.75rem, 8.4vw, 2.75rem); }
-  .cmp-cab > .cmp-cab-e { grid-area: 1 / 1; }
-  .cmp-cab > .cmp-cab-c { grid-area: 1 / 2; }
-  .cmp-cab > .cmp-cab-abierta { grid-column: 1 / -1; margin-left: var(--lado); }
+  /* El título grande de arriba nombra las dos mitades: queda para lectores. */
+  .cmp-cab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  .cmp-fila { row-gap: var(--space-12); padding-block: var(--space-20) var(--space-24); }
-  .cmp-rot { grid-area: 1 / 1; justify-self: start; gap: var(--space-8); font-size: 1rem; }
+  .cmp-fila { row-gap: 0.375rem; padding-block: 0.875rem; }
+  .cmp-fila:first-child { border-top-color: transparent; }
+  .cmp-rot { grid-area: 1 / 1; justify-self: start; gap: 0.4rem; font-size: 0.95rem; }
   .cmp-capa--e .cmp-rot { color: var(--color-gris-tit); }
   .cmp-capa--c .cmp-rot { margin-left: var(--medio); color: var(--color-accent); }
   .cmp-capa--c .cmp-rot-abierta { margin-left: var(--lado); }
-  .cmp-ico { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; }
-  .cmp-ico .icon { width: 1.6rem; height: 1.6rem; }
-  .cmp-capa--e .cmp-ico { background: color-mix(in srgb, var(--color-oxido) 24%, var(--color-gris)); color: #ffb3a8; }
-  .cmp-capa--c .cmp-ico { background: var(--color-accent); color: var(--color-bg); }
-  .cmp-ico .cmp-sello { position: absolute; right: -0.35rem; bottom: -0.35rem; width: 1.15rem; height: 1.15rem; padding: 0.22rem; }
-  .cmp-capa--c .cmp-sello { background: var(--color-bg); color: var(--color-accent); }
-  .cmp-marca { display: none; }
+  .cmp-ico .icon { width: 1.4rem; height: 1.4rem; }
+  .cmp-capa--e .cmp-ico { color: #ff8d80; }
+  .cmp-sello, .cmp-marca { display: none; }
 
   .cmp-txts { grid-area: 2 / 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--tir) + var(--space-16)); }
   .cmp-t--e { grid-area: 1 / 1; }
   .cmp-t--c { grid-area: 1 / 2; }
-  .cmp-tt { font-size: clamp(1.3rem, 5.9vw, 1.75rem); }
-  .cmp-det { display: none; }
+  .cmp-tt { font-size: clamp(1.3rem, 6.2vw, 1.75rem); }
+  .cmp-det { display: none; font-size: var(--text-md); line-height: 1.3; }
   /* Lado abierto (copias que arma main.js): el ancho entero y el detalle.
      Comparte celda con las columnas, así la fila no cambia de alto. */
   .cmp-txts > .cmp-abierta { grid-area: 1 / 1 / 2 / 3; }
   .cmp-abierta .cmp-det { display: block; }
-  .cmp-capa--e .cmp-abierta { margin-right: var(--lado); }
-  .cmp-capa--c .cmp-abierta { margin-left: var(--lado); }
+  .cmp-t--e.cmp-abierta { margin-right: var(--lado); }
+  .cmp-t--c.cmp-abierta { margin-left: var(--lado); }
 
   /* Qué texto se ve según dónde está la franja (data-lado, main.js). */
-  .cmp-t, .cmp-cab-c, .cmp-capa--c .cmp-rot { transition: opacity 0.16s linear; }
-  .cmp:not([data-lado="c"]) .cmp-capa--c :is(.cmp-abierta, .cmp-rot-abierta, .cmp-cab-abierta),
-  .cmp:not([data-lado="e"]) .cmp-capa--e .cmp-abierta,
+  .cmp-t, .cmp-capa--c .cmp-rot, .cmp-nombre { transition: opacity 0.2s linear 0.1s; }
+  .cmp:not([data-lado="c"]) :is(.cmp-capa--c :is(.cmp-abierta, .cmp-rot-abierta), .cmp-nombre--e),
+  .cmp:not([data-lado="e"]) :is(.cmp-capa--e .cmp-abierta, .cmp-nombre--c),
   .cmp:is([data-lado="c"], [data-lado="hacia-c"], [data-lado="e"]) .cmp-capa--e .cmp-t:not(.cmp-abierta),
-  .cmp:is([data-lado="c"], [data-lado="hacia-e"], [data-lado="e"]) .cmp-capa--c :is(.cmp-t:not(.cmp-abierta), .cmp-rot:not(.cmp-rot-abierta), .cmp-cab-c:not(.cmp-cab-abierta)) { opacity: 0; }
+  .cmp:is([data-lado="c"], [data-lado="hacia-e"], [data-lado="e"]) .cmp-capa--c :is(.cmp-t:not(.cmp-abierta), .cmp-rot:not(.cmp-rot-abierta)) { opacity: 0; transition: opacity 0.1s linear; } /* sale rápido y recién ahí entra el otro: nunca dos textos encimados */
   .cmp-capa--e > * { transition: opacity 0.2s linear; }
   .cmp[data-lado="c"] .cmp-capa--e > * { opacity: 0; }
 
-  /* Franja: se toca o desliza desde cualquier altura, en 136 px de ancho
-     (llega al borde de la pantalla con el lado abierto). */
-  .cmp-riel { position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; width: 0; padding-block: 5.5rem 1.5rem; transform: translateX(calc(50vw - var(--space-12))); touch-action: pan-y; cursor: grab; will-change: transform; }
-  .cmp-riel::before { content: ''; position: absolute; top: 0; bottom: 0; left: -4.25rem; width: 8.5rem; }
-  .cmp-riel::after { content: ''; position: absolute; top: 0; bottom: 0; left: -1.5px; width: 3px; background: var(--color-tiza); box-shadow: 0 0 8px rgba(0, 0, 0, 0.45); pointer-events: none; }
+  /* Franja: 80 px de zona de toque en todo el alto; con un lado cerrado, la
+     tira entera. */
+  .cmp-riel { position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; width: 0; padding-block: 1.5rem; transform: translateX(calc(50vw - var(--space-12))); touch-action: pan-y; cursor: grab; will-change: transform; }
+  .cmp-riel::before { content: ''; position: absolute; top: 0; bottom: 0; left: -2.5rem; width: 5rem; }
+  .cmp[data-lado="c"] .cmp-riel::before { left: calc(-1 * var(--borde) - var(--space-12)); width: calc(var(--borde) + var(--space-12) + 2rem); }
+  .cmp[data-lado="e"] .cmp-riel::before { left: -2rem; width: calc(var(--borde) + var(--space-12) + 2rem); }
+
+  /* Línea de tiza que se comba apenas con la velocidad (main.js). La onda
+     pinta el huequito entre la curva y el borde recto de la tapa. */
+  .cmp-linea { position: absolute; top: 0; left: -20px; width: 40px; max-width: none; height: 100%; overflow: visible; pointer-events: none; }
+  .cmp-tiza { fill: none; stroke: var(--color-tiza); stroke-width: 3; }
+  .cmp-onda { fill: #235c31; }
+  .cmp-onda.es-gris { fill: #1f2225; }
+
+  /* Nombre del lado cerrado: grande, vertical y centrado en su tira. Baja
+     con la pantalla igual que el círculo. */
+  .cmp-nombre { position: absolute; top: 0; bottom: 0; width: calc(var(--borde) - var(--tir) / 2); padding-block: 1.5rem; pointer-events: none; }
+  .cmp-nombre--e { right: calc(var(--tir) / 2); color: var(--color-gris-txt); }
+  .cmp-nombre--c { left: calc(var(--tir) / 2); color: var(--color-accent); }
+  .cmp-nombre span {
+    position: sticky;
+    top: calc(50svh - 5.5rem);
+    display: grid;
+    place-items: center;
+    height: 11rem;
+    writing-mode: vertical-rl;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 900;
+    font-size: 2.9rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .cmp-nombre--e span { rotate: 180deg; }
+
   .cmp-tirador {
     position: sticky;
     top: calc(50svh - var(--tir) / 2);
@@ -6663,32 +6680,30 @@ main > [tabindex="-1"]:focus {
     height: var(--tir);
     margin-left: calc(var(--tir) / -2);
     border-radius: 50%;
-    background: var(--color-accent);
+    background: var(--color-tiza);
     color: var(--color-bg);
-    box-shadow: 0 0 0 4px var(--color-bg), 0 6px 18px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     will-change: translate, scale;
   }
-  .cmp-tirador .icon { width: 2.25rem; height: 2.25rem; stroke-width: 2.4; }
-  .cmp-tirador:focus-visible { outline: 3px solid var(--color-white); outline-offset: 5px; }
+  .cmp-tirador .icon { width: 2rem; height: 2rem; stroke-width: 2; }
+  .cmp-tirador:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
   .cmp.is-arrastrando { -webkit-user-select: none; user-select: none; }
+
+  /* Polvo de tiza que suelta la línea al moverse rápido. */
+  .cmp-polvo { position: absolute; left: 0; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--color-tiza); opacity: 0; pointer-events: none; }
 }
 /* 320 a 374 px: la columna no llega a 120 px. */
 @media (max-width: 374px) {
-  .cmp { --tir: 3.25rem; }
-  .cmp-rot { gap: 0.4rem; font-size: 0.85rem; letter-spacing: 0; }
+  .cmp { --tir: 3.25rem; --borde: 4.75rem; }
+  .cmp-rot { font-size: 0.85rem; letter-spacing: 0.02em; }
   .cmp-tt { font-size: 1.2rem; }
 }
-/* Aviso después del vaivén: un aro que se abre, dos veces. */
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .cmp.is-pista .cmp-tirador::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--color-accent); animation: cmp-aro 1.1s var(--ease-out) 2 both; }
-  @keyframes cmp-aro { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
-}
 @media (max-width: 767px) and (scripting: none) {
-  .cmp-ayuda, .cmp-riel { display: none; }
+  .cmp-riel { display: none; }
   .cmp-tapa, .cmp-tapa > .cmp-capa--c { position: relative; transform: none; }
-  .cmp-capa--e :is(.cmp-cab-c, .cmp-t--c), .cmp-capa--c :is(.cmp-cab-e, .cmp-t--e) { display: none; }
+  .cmp-capa--e .cmp-t--c, .cmp-capa--c .cmp-t--e { display: none; }
   .cmp-capa--c .cmp-rot { margin-left: 0; }
-  .cmp-cab > .cmp-cab-c, .cmp-t { grid-area: 1 / 1 / 2 / 3; }
+  .cmp-t { grid-area: 1 / 1 / 2 / 3; }
   .cmp-det { display: block; }
 }
 
@@ -6702,7 +6717,7 @@ main > [tabindex="-1"]:focus {
     padding-inline: var(--container-pad);
   }
   .cmp-tapa { position: absolute; inset: 0 var(--container-pad); pointer-events: none; }
-  .cmp-riel, .cmp-sello, .cmp-abierta, .cmp-rot-abierta, .cmp-cab-abierta { display: none; }
+  .cmp-riel, .cmp-sello, .cmp-abierta, .cmp-rot-abierta { display: none; }
   /* El título grande de arriba ya nombra las dos canchas: queda para lectores. */
   .cmp-cab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cmp-fila { align-items: center; padding-block: var(--space-24); }
@@ -6741,7 +6756,7 @@ main > [tabindex="-1"]:focus {
 /* Compu: marca al costado, contra el eje, y la CESPAD un cuerpo más grande. */
 @media (min-width: 992px) {
   .cmp { --eje: 11rem; }
-  .cmp-fila { min-height: 8.5rem; }
+  .cmp-fila { min-height: 7rem; padding-block: var(--space-16); }
   .cmp-rot { font-size: var(--text-xl); }
   .cmp-ico .icon { width: 2.5rem; height: 2.5rem; }
   .cmp-txts { column-gap: calc(var(--eje) + 2 * var(--space-32)); align-items: center; }
@@ -7018,16 +7033,9 @@ html {
 }
 
 /* §2.63 · Lo que parece tocable responde (2026-12-23).
-   Hero: la foto entera de cada deporte lleva a su cancha. Por qué elegirnos:
-   la tarjeta de presupuesto lleva al formulario. Links sueltos: 44 px de alto
+   Hero: la foto entera de cada deporte lleva a su cancha. Links sueltos: 44 px de alto
    táctil sin mover el texto. */
 .sport-panel { cursor: pointer; }
 .sport-panel:active .sport-panel-icon { scale: 0.92; }
-.por-que-link { color: inherit; text-decoration: none; }
-.por-que-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-md); }
-.por-que-link:focus-visible { outline: none; }
-.por-que-link:focus-visible::after { outline: 3px solid var(--color-accent); outline-offset: 3px; }
-.por-que-item:has(.por-que-link) { transition: scale var(--soltar-dur, 0.3s) var(--soltar, ease-out), transform var(--transition-normal), box-shadow var(--transition-normal); }
-.por-que-item:has(.por-que-link):active { scale: 0.98; }
 :is(.vs-pie, .form-nota, .footer-copy) a { position: relative; }
 :is(.vs-pie, .form-nota, .footer-copy) a::before { content: ''; position: absolute; inset: 50% 0 auto; height: var(--tap); transform: translateY(-50%); }

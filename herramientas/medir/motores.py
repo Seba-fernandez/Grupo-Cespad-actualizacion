@@ -140,11 +140,13 @@ def comparativa(browser, url, ancho, alto):
         page.wait_for_timeout(1300)
         pasos.append((nombre, valor(), ok(valor())))
     page.focus(".cmp [role=slider]")
-    paso("Fin", lambda: page.keyboard.press("End"), lambda v: v > 80)
-    paso("Inicio", lambda: page.keyboard.press("Home"), lambda v: v < 20)
-    paso("borde izq", lambda: page.mouse.click(4, alto * 0.85), lambda v: v > 80)
-    paso("borde der", lambda: page.mouse.click(ancho - 4, alto * 0.3), lambda v: v < 20)
-    paso("fuera", lambda: page.mouse.click(ancho * 0.7, alto * 0.5), lambda v: v < 20)
+    alto_, bajo, medio = (lambda v: v > 68), (lambda v: v < 32), (lambda v: 48 <= v <= 52)
+    paso("Fin", lambda: page.keyboard.press("End"), alto_)
+    paso("tira CESPAD", lambda: page.mouse.click(ancho - 4, alto * 0.7), medio)
+    paso("izq de la línea", lambda: page.mouse.click(ancho / 2 - 34, alto * 0.3), alto_)
+    paso("Inicio", lambda: page.keyboard.press("Home"), bajo)
+    paso("tira estándar", lambda: page.mouse.click(4, alto * 0.7), medio)
+    paso("fuera", lambda: page.mouse.click(ancho * 0.8, alto * 0.5), medio)
     ctx.close()
     return all(p[2] for p in pasos) and not errores, " · ".join(f"{n} {v}" for n, v, _ in pasos) + f" · errores {errores or 0}"
 

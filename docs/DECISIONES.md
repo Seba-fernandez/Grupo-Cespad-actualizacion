@@ -1016,9 +1016,23 @@ Marcelo la probó en compu y sintió lag; Sebas además vio que a lo ancho el te
 
 Sebas miró a su papá usar la web: iba a tocar cosas y no pasaba nada. Recorrido de todo lo que tiene forma de botón, foto o ficha en 384 y 1440 px, tocando de verdad.
 - **Hero:** la foto de cada deporte ocupa casi toda la pantalla y sólo respondía el ícono. Ahora lleva toda la foto.
-- **Por qué elegirnos:** la tarjeta "Presupuesto sin cargo" lleva al formulario. Las otras dos quedan sin acción: no tienen un destino propio.
+- **Por qué elegirnos:** la tarjeta "Presupuesto sin cargo" llevó al formulario por un rato; Sebas la sintió como un error y volvió a ser sólo contenido (§2.64).
 - **Links sueltos** (presupuesto de la comparativa, cómo usamos tus datos, privacidad): medían 17 a 19 px de alto; ahora 44 px táctiles sin cambiar cómo se ven.
 - **Sin cambios:** fotos de Nosotros y números de Proceso (se leen como contenido).
+
+### 2.64 Comparativa en celu: título a primera vista, una pantalla de alto y efectos de vuelta, más chicos (2026-12-23)
+
+Sebas probó §2.62 en el celu: larga, con mucho texto, la barrera cruzaba de punta a punta con un toque, el botón lima no le gustó y extrañó los efectos y el nombre grande del lado cerrado. Pidió mirar las mejores comparativas y revisar el copy.
+
+- **Título:** en el celu también se ve "Cancha estándar vs cancha CESPAD", partido en dos mitades sobre las columnas que nombra. Reemplaza los encabezados de la tabla. La bajada queda en una oración: "El precio inicial no siempre refleja el costo real."
+- **Alto en 384 px:** la sección pasa de 1405 a 988 px y la tabla de 985 a 659: entra en una pantalla.
+- **Lado cerrado:** una tira de 84 px con el nombre grande, vertical y centrado ("CESPAD" o "ESTÁNDAR"); el círculo nunca lo pisa.
+- **Toque:** avanza un descanso. Con un lado abierto vuelve al medio; desde el medio abre el lado tocado. Zona de 80 px (era 136: agarraba toques que no eran para la franja).
+- **Botón:** blanco tiza con la flecha doble. Sin línea de ayuda: el nombre en la tira y el botón alcanzan.
+- **Efectos, reducidos:** rebote del 3 % (el original pasaba el 20 %), la línea se comba hasta 11 px (antes hasta 9 % del ancho) y suelta hasta 16 puntos de tiza (en equipos modestos, ninguno). El texto que sale se apaga antes de que entre el otro.
+- **Copy de los detalles:** 10 frases de 35 a 46 letras, mismo hecho, una idea cada una. Los titulares no cambiaron. Reglas: las de `CONTEXTO_CLAUDE.md` punto 7 y las de la investigación de copy de Manfarita (dato antes que adjetivo, oración corta, sin relleno).
+- **Referencias:** Beamy (Awwwards), guías de comparadores antes/después (arrancar al medio, los dos nombres siempre a la vista, zona de toque ancha con botón chico), anuncios "nosotros vs. ellos" (3 a 5 diferencias, mismas filas de los dos lados) y NN/g.
+- **Medido** (celu con procesador frenado 4 veces, placa simulada): 25 a 31 fps arrastrando sin parar; el original, 11 a 15.
 
 ## 3. Lecciones de proceso
 

@@ -2018,8 +2018,8 @@ function initCancha(section) {
    Rehecho el 2026-12-23 (DECISIONES §2.62). Desde 768 px la tabla va quieta
    en dos columnas y acá no corre nada.
    - Se toca o se arrastra desde cualquier altura de la franja (zona de
-     136 px, .cmp-riel::before); el círculo va solo a la altura del dedo.
-     Un toque la manda al otro lado. El gesto vertical baja la página.
+     80 px, .cmp-riel::before); el círculo va solo a la altura del dedo. Un
+     toque avanza un descanso. El gesto vertical baja la página.
    - Sólo transform: la tapa CESPAD se corre y su contenido se corre al
      revés (parece un recorte y no repinta nada). Los textos cambian por
      estado (data-lado) con una transición de opacidad del CSS.
@@ -2035,7 +2035,9 @@ function initCancha(section) {
   const capaC = $('.cmp-capa--c', comp);
   const riel = $('.cmp-riel', comp);
   const tirador = $('.cmp-tirador', comp);
-  if (!capaE || !tapa || !capaC || !riel || !tirador) return;
+  const onda = $('.cmp-onda', comp);
+  const tiza = $('.cmp-tiza', comp);
+  if (!capaE || !tapa || !capaC || !riel || !tirador || !onda || !tiza) return;
 
   // Lado abierto: una copia de cada texto que usa el ancho entero y muestra
   // el detalle. Es repetida para el lector de pantalla: aria-hidden.
@@ -2045,11 +2047,11 @@ function initCancha(section) {
     copia.setAttribute('aria-hidden', 'true');
     el.after(copia);
   };
-  $$('.cmp-t--e', capaE).concat($$('.cmp-t--c', capaC)).forEach((t) => copiar(t, 'cmp-abierta'));
+  $$('.cmp-t', comp).forEach((t) => copiar(t, 'cmp-abierta'));
   $$('.cmp-rot', capaC).forEach((t) => copiar(t, 'cmp-rot-abierta'));
-  copiar($('.cmp-cab-c', capaC), 'cmp-cab-abierta');
 
   const compu = window.matchMedia('(min-width: 768px)');
+  let H = 0, curva = 0, curvaDibujada = null;
   let W = 0, MIN = 0.15, MAX = 0.85;
   let objetivo = 0.5, pos = 0.5, vel = 0;
   let alturaObj = 0, altura = 0;   // cuánto se corre el círculo de su lugar para ir al dedo
@@ -2061,6 +2063,41 @@ function initCancha(section) {
   // Regla de Sebas (§2.60): pasado el tope hay resistencia, hasta 6 % del ancho.
   const goma6 = (x) => (1 - 1 / ((x * 0.55) / 0.06 + 1)) * 0.06;
   const blando = (v) => (v < MIN ? MIN - goma6(MIN - v) : v > MAX ? MAX + goma6(v - MAX) : v);
+
+  // La línea se comba hacia atrás con la velocidad, hasta 11 px en el medio
+  // (antes 9 % del ancho). Es un SVG de 40 px: no repinta la tabla.
+  function combar() {
+    const c = Math.round(curva * 2) / 2;
+    if (c === curvaDibujada) return;
+    curvaDibujada = c;
+    const d = `M20 0Q${20 + c} ${H / 2} 20 ${H}`;
+    tiza.setAttribute('d', d);
+    onda.setAttribute('d', c ? d + 'Z' : '');
+    onda.classList.toggle('es-gris', c > 0);
+  }
+
+  // Polvo de tiza: pocos puntos, sólo con velocidad, animados por la placa.
+  const polvo = REDUCED_MOTION || LIVIANO || !riel.animate ? [] : Array.from({ length: 16 }, () => {
+    const p = document.createElement('i');
+    p.className = 'cmp-polvo';
+    p.setAttribute('aria-hidden', 'true');
+    riel.append(p);
+    return p;
+  });
+  let turno = 0, ultimoPolvo = 0;
+  function soltarPolvo(vx, ahora) {
+    if (!polvo.length || Math.abs(vx) < 5 || ahora - ultimoPolvo < 24) return;
+    ultimoPolvo = ahora;
+    const p = polvo[turno++ % polvo.length];
+    const r = riel.getBoundingClientRect();
+    const y = Math.min(H - 20, Math.max(20, innerHeight * (0.15 + Math.random() * 0.7) - r.top));
+    const x = -Math.sign(vx) * (16 + Math.random() * 34);
+    p.style.top = `${y.toFixed(0)}px`;
+    p.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: 0.95 },
+      { transform: `translate(${x.toFixed(0)}px, ${(-10 - Math.random() * 22).toFixed(0)}px) scale(0.2)`, opacity: 0 },
+    ], { duration: 480 + Math.random() * 260, easing: 'ease-out' });
+  }
 
   function pintar(avisar = true) {
     const x = (pos * W).toFixed(1);
@@ -2074,7 +2111,8 @@ function initCancha(section) {
     tirador.style.scale = estX || estY || apretado
       ? `${(base * (1 + estX - estY * 0.6)).toFixed(3)} ${(base * (1 + estY - estX * 0.6)).toFixed(3)}` : '';
     // Cada texto se apaga antes de que la franja lo corte.
-    const l = pos < 0.28 ? 'c' : pos < 0.43 ? 'hacia-c' : pos <= 0.57 ? 'medio' : pos <= 0.72 ? 'hacia-e' : 'e';
+    const l = pos < MIN + 0.05 ? 'c' : pos < 0.44 ? 'hacia-c' : pos <= 0.56 ? 'medio' : pos <= MAX - 0.05 ? 'hacia-e' : 'e';
+    combar();
     if (l !== lado) comp.dataset.lado = lado = l;
     // Al lector de pantalla se le avisa al llegar, no en cada cuadro.
     const v = Math.round(pos * 100);
@@ -2097,7 +2135,10 @@ function initCancha(section) {
     W = comp.clientWidth;
     if (!W) return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    MIN = Math.min(0.45, (3.5 * rem) / W); // 56 px: los gestos de volver del celu viven en el borde
+    // La tira del lado cerrado (--borde): entra su nombre y queda lejos de los gestos del borde.
+    MIN = Math.min(0.4, ((parseFloat(getComputedStyle(comp).getPropertyValue('--borde')) || 5.25) * rem) / W);
+    H = comp.clientHeight;
+    curvaDibujada = null;
     MAX = 1 - MIN;
     objetivo = pos = limitar(objetivo);
     pintar();
@@ -2110,27 +2151,37 @@ function initCancha(section) {
     const xAntes = pos * W, yAntes = altura;
     if (REDUCED_MOTION || arrastrando) { pos = objetivo; vel = 0; } // con el dedo: pegada, sin retraso
     else {
-      // Resorte sin rebote: sale rápido y frena suave.
-      vel = (vel + (objetivo - pos) * 0.09 * dt) * Math.pow(0.62, dt);
+      // Resorte con un rebote apenas visible, cerca del 3 % (el original pasaba el 20 %).
+      vel = (vel + (objetivo - pos) * 0.05 * dt) * Math.pow(0.75, dt);
       pos += vel * dt;
     }
     altura += (alturaObj - altura) * (REDUCED_MOTION ? 1 : Math.min(1, 0.35 * dt));
     if (Math.abs(alturaObj - altura) < 0.5) altura = alturaObj;
     if (!REDUCED_MOTION) {
+      const vx = (pos * W - xAntes) / dt;
+      curva += (Math.max(-22, Math.min(22, -vx * 1.4)) - curva) * Math.min(1, 0.3 * dt);
+      if (Math.abs(curva) < 0.3) curva = 0;
+      soltarPolvo(vx, ahora);
       const estirar = (v) => Math.min(0.16, Math.abs(v) / dt / 160);
       estX += (estirar(pos * W - xAntes) - estX) * Math.min(1, 0.4 * dt);
       estY += (estirar(altura - yAntes) - estY) * Math.min(1, 0.4 * dt);
       if (estX < 0.003) estX = 0;
       if (estY < 0.003) estY = 0;
     }
-    const quieto = Math.abs(objetivo - pos) * W < 0.4 && Math.abs(vel) * W < 0.2 && altura === alturaObj && !estX && !estY;
+    const quieto = Math.abs(objetivo - pos) * W < 0.4 && Math.abs(vel) * W < 0.2 && altura === alturaObj && !estX && !estY && !curva;
     if (quieto) { pos = objetivo; vel = 0; }
     pintar(quieto);
     if (quieto) { raf = 0; ultimo = 0; return; }
     raf = requestAnimationFrame(cuadro);
   }
   const despertar = () => { if (!raf) raf = requestAnimationFrame(cuadro); };
-  const alternar = () => { objetivo = objetivo > 0.5 ? MIN : objetivo < 0.5 ? MAX : MIN; intro = false; despertar(); };
+  // Un toque avanza un descanso: con un lado abierto vuelve al medio; desde el
+  // medio abre el lado que se tocó. Nunca cruza la tabla de punta a punta.
+  const alternar = (haciaE = false) => {
+    objetivo = Math.abs(objetivo - 0.5) > 0.02 ? 0.5 : haciaE ? MAX : MIN;
+    intro = false;
+    despertar();
+  };
 
   // ---- Dedo y mouse, sólo desde la franja ----
   let puntero = null, x0 = 0, y0 = 0, pos0 = 0;
@@ -2165,7 +2216,10 @@ function initCancha(section) {
     despertar();
     if (!arrastrando) {
       // Sin moverse es un toque. Si el navegador lo tomó para bajar la página, llega pointercancel.
-      if (e.type === 'pointerup' && Math.abs(e.clientY - y0) < 10) alternar();
+      if (e.type === 'pointerup' && Math.abs(e.clientY - y0) < 10) {
+        const r = tirador.getBoundingClientRect();
+        alternar(e.clientX < r.left);
+      }
       return;
     }
     arrastrando = false;
@@ -2202,7 +2256,6 @@ function initCancha(section) {
     [[0.44, 0], [0.55, 420], [0.5, 840]].forEach(([p, t]) => setTimeout(() => {
       if (intro && W) { objetivo = p; despertar(); }
     }, t));
-    setTimeout(() => { if (intro) comp.classList.add('is-pista'); }, 1300);
   };
   const alBajar = () => {
     if (puntero === null && alturaObj) { alturaObj = 0; despertar(); }
